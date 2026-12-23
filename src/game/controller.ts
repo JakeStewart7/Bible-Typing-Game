@@ -4,7 +4,7 @@ import { renderText } from '../ui/renderer';
 import { updateCaretPosition, type CaretMovement } from '../ui/caret';
 import { positionReaderAtActiveRange, renderChapterReader } from '../ui/chapter-reader';
 import { renderStats } from '../ui/hud';
-import { calculateStats } from './stats';
+import { calculateStats, getTypingProgressLength, journeyPerformance } from './stats';
 import { fetchChapter, fetchRange } from '../bible-api';
 import { playComplete, playKey, playReady } from '../audio/effects';
 import { advanceEnemy, buyUpgrade, completeDefense, createDefenseState, typeCharacter } from './minigame';
@@ -44,7 +44,6 @@ import {
 import { createFrameScheduler } from '../shared/frame-scheduler';
 import { renderTypingChrome, updateTypingInput } from '../typing/session';
 import { ActiveTypingTracker } from './active-typing';
-import { getTypingProgressLength } from './stats';
 
 type Controls = {
   hudEl: HTMLElement; textEl: HTMLElement; chapterReaderEl: HTMLElement;
@@ -250,8 +249,9 @@ export function initGameControllers(
       text: textEl,
       typedBar: typedBarEl,
       progressFill: progressFillEl,
-      hud: updateHud ? hudEl : undefined
+      hud: updateHud && !campaignChunk ? hudEl : undefined
     }, caretMovement);
+    if (campaignChunk) renderJourneyStats();
     caretMovement = 'track';
   }
 
@@ -314,8 +314,8 @@ export function initGameControllers(
     }
     window.clearInterval(hudInterval);
     hudInterval = window.setInterval(() => {
-      renderStats(hudEl, calculateStats(game));
-      renderJourneyAdvancedStats();
+      if (campaignChunk) renderJourneyStats();
+      else renderStats(hudEl, calculateStats(game));
     }, 250);
     focusInput();
     if (!campaignAutoAdvance) showReadyIndicator();
@@ -338,6 +338,7 @@ export function initGameControllers(
         elapsedMs: Math.max(1, (game.completedAt ?? Date.now()) - (game.startTime ?? Date.now()))
       };
       campaignRun ??= emptyCampaignRun(campaignChunk);
+      campaignRun.performance = journeyPerformance(game, campaignRun.performance);
       campaignRun.chars += segmentStats.chars;
       campaignRun.accuracyCorrect += segmentStats.accuracyCorrect;
       campaignRun.accuracyTotal += segmentStats.accuracyTotal;
@@ -361,7 +362,7 @@ export function initGameControllers(
     resultStatsEl.innerHTML = [
       [`${stats.wpm}`, 'WPM'],
       [`${stats.accuracy}%`, 'Accuracy'],
-      [`${stats.time}s`, 'Time']
+      campaignChunk && campaignRun ? [campaignRun.performance.cleanWords, 'Clean words'] : [`${stats.time}s`, 'Time']
     ].map(([value, label]) => `<div class="result-stat"><strong>${value}</strong><span>${label}</span></div>`).join('');
     const previousSession = sessionHistory.readPrevious();
     const analysis = analyzeSession(game, stats, previousSession);
@@ -693,7 +694,6 @@ export function initGameControllers(
       setMode();
       restartGame();
       campaignAutoAdvance = false;
-      renderJourneyAdvancedStats();
     },
     setCampaignHooks: (hooks: NonNullable<typeof campaignHooks>) => {
       campaignHooks = hooks;
@@ -704,7 +704,7 @@ export function initGameControllers(
     setJourneyAdvancedStatsEnabled: (enabled: boolean) => {
       journeyAdvancedStatsEnabled = enabled;
       stateRepository.writeJourneyAdvancedStats(enabled);
-      renderJourneyAdvancedStats();
+      renderJourneyStats();
     },
     getActivePassage: (): PassageReference | null => activePassage ? { ...activePassage } : null,
     loadPassage,
@@ -718,7 +718,7 @@ export function initGameControllers(
       fixButton?.classList.add('is-hidden');
       campaignRun = null;
       campaignAutoAdvance = false;
-      renderJourneyAdvancedStats();
+      renderJourneyStats();
     },
     stop: () => {
       defenseScheduler.cancel();
@@ -735,32 +735,31 @@ export function initGameControllers(
     playReady();
   }
 
-  function renderJourneyAdvancedStats(): void {
-    const visible = journeyAdvancedStatsEnabled && campaignChunk !== null && campaignRun !== null;
+  function renderJourneyStats(): void {
+    const visible = campaignChunk !== null && campaignRun !== null;
     journeyAdvancedStatsEl.classList.toggle('is-hidden', !visible);
     if (!visible || !campaignRun) return;
     const timing = campaignRun.activeTyping.snapshot();
-    const activeSeconds = timing.activeMs / 1000;
+    const elapsed = campaignRun.elapsedMs + (hasCompleted || !game.startTime ? 0 : Date.now() - game.startTime);
+    const duration = journeyAdvancedStatsEnabled ? timing.activeMs : elapsed;
     const currentChars = hasCompleted ? 0 : getTypingProgressLength(game);
     const totalChars = campaignRun.chars + currentChars;
-    const activeWpm = activeSeconds > 0
-      ? Math.round(((totalChars / 5) / activeSeconds) * 60)
-      : 0;
+    const wpm = duration >= 1000 ? Math.round(totalChars * 12000 / duration) : 0;
     const accuracyTotal = campaignRun.accuracyTotal + (hasCompleted ? 0 : game.accuracyTotal);
     const accuracyCorrect = campaignRun.accuracyCorrect + (hasCompleted ? 0 : game.accuracyCorrect);
     const accuracy = accuracyTotal === 0
       ? 100
       : Math.round(accuracyCorrect / accuracyTotal * 100);
-    const items = [
-      ['Net', `${activeWpm} WPM`],
-      ['Active', formatActiveTime(activeSeconds)],
-      ['Accuracy', `${accuracy}%`],
-      ['Pauses', `${timing.pauses}`]
-    ];
-    journeyAdvancedStatsEl.innerHTML = items.map(([label, value]) =>
-      `<div><span>${label}</span><strong>${value}</strong></div>`
-    ).join('');
-    journeyAdvancedStatsEl.classList.toggle('is-idle', timing.idle && campaignRun.chars > 0);
+    const { cleanWords, streak } = hasCompleted
+      ? campaignRun.performance : journeyPerformance(game, campaignRun.performance);
+    const progress = hasCompleted ? 100 : game.maxProgress;
+    const values = [wpm, `${accuracy}%`, cleanWords, streak, accuracyTotal - accuracyCorrect,
+      journeyAdvancedStatsEnabled ? timing.pauses : `${progress}%`];
+    journeyAdvancedStatsEl.classList.toggle('active-speed', journeyAdvancedStatsEnabled);
+    journeyAdvancedStatsEl.querySelectorAll('dd').forEach((field, index) => {
+      const next = String(values[index]);
+      if (field.textContent !== next) field.textContent = next;
+    });
   }
 
   function updateHintState(): void {
@@ -866,6 +865,7 @@ function nextCampaignChapterChunk(chunk: CampaignChunk): CampaignChunk | null {
 }
 
 type CampaignRunStats = {
+  performance: ReturnType<typeof journeyPerformance>;
   book: string;
   chars: number;
   accuracyCorrect: number;
@@ -878,6 +878,7 @@ type CampaignRunStats = {
 
 function emptyCampaignRun(chunk: CampaignChunk): CampaignRunStats {
   return {
+    performance: { cleanWords: 0, streak: 0 },
     book: chunk.book,
     chars: 0,
     accuracyCorrect: 0,
@@ -900,9 +901,4 @@ function summarizeCampaignRun(
     accuracy: run.accuracyTotal === 0 ? 100 : Math.round(run.accuracyCorrect / run.accuracyTotal * 100),
     progress: 100
   };
-}
-
-function formatActiveTime(seconds: number): string {
-  const rounded = Math.floor(seconds);
-  return `${Math.floor(rounded / 60)}:${String(rounded % 60).padStart(2, '0')}`;
 }

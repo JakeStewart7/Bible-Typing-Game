@@ -66,7 +66,14 @@ export function practiceWorkspaceMarkup(developerControls: string): string {
           </div>
         </section>
         <div id="hud" class="hud"></div>
-        <div id="journey-advanced-stats" class="journey-advanced-stats is-hidden" role="group" aria-label="Active typing statistics"></div>
+        <dl id="journey-advanced-stats" class="journey-advanced-stats is-hidden" aria-label="Journey typing performance">
+          <div title="Words per minute across this run"><dt><span class="active-only">Active </span>WPM</dt><dd>0</dd></div>
+          <div title="Percentage of characters correct on the first try"><dt>Accuracy</dt><dd>100%</dd></div>
+          <div title="Whole words typed correctly on the first try"><dt>Clean words</dt><dd>0</dd></div>
+          <div title="Consecutive characters correct on the first try"><dt>Char streak</dt><dd>0</dd></div>
+          <div title="Characters missed on the first try, including corrected mistakes"><dt>Mistakes</dt><dd>0</dd></div>
+          <div><dt><span class="standard-only">Complete</span><span class="active-only">Pauses</span></dt><dd>0%</dd></div>
+        </dl>
         <div id="challenge-banner" class="challenge-banner is-hidden"></div>
         <article id="typing-card" class="typing-card card">
           <div class="passage-heading">

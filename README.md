@@ -34,6 +34,11 @@ first mistake without losing later text, or use Backspace as usual.
 Journey saves each finished verse on this device. **Chapters** returns to the
 current chapter, and **Continue** resumes at a verse boundary, not partway through a verse.
 
+Journey tracks first-try accuracy, clean words, consecutive correct characters
+and mistakes across chapters. Correcting a mistake lets you continue without
+erasing the original miss. Enable **Journey active stats** to exclude idle
+breaks from WPM and see pauses instead of the completion percentage.
+
 ## Stronghold
 
 Choose **Stronghold** from the main menu or sidebar to play a local cooperative

@@ -58,7 +58,7 @@ export function initControls(config: AppConfig) {
               </div>
               <div class="setting-row">
                 <div><strong>Journey active stats</strong><small>Active WPM without idle time</small></div>
-                <button id="journey-stats-toggle" class="sound-switch" aria-label="Toggle Journey active typing stats" aria-pressed="false" title="Show WPM, active time, and pause count in Journey mode."><i></i><span>Off</span></button>
+                <button id="journey-stats-toggle" class="sound-switch" aria-label="Toggle Journey active typing stats" aria-pressed="false" title="Exclude idle time from WPM and show pauses instead of completion."><i></i><span>Off</span></button>
               </div>
               <div class="setting-row journey-reader-settings">
                 <div><strong>Journey reading</strong><small>Text size and type style</small></div>
