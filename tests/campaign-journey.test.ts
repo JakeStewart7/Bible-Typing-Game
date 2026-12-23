@@ -61,13 +61,13 @@ test('journey books are grouped into canonical testaments', () => {
   ]);
 });
 
-test('journey unlocks starting books and progresses deterministically', () => {
+test('journey makes every Bible book available immediately', () => {
   equal(isJourneyBookUnlocked('Matthew', {}), true);
   equal(isJourneyBookUnlocked('Genesis', {}), true);
   equal(isJourneyBookUnlocked('Psalms', {}), true);
-  equal(isJourneyBookUnlocked('Mark', {}), false);
-  const completedMatthew = Object.fromEntries(createCampaignChunks('Matthew').map(chunk => [chunk.id, 1]));
-  equal(isJourneyBookUnlocked('Mark', completedMatthew), true);
+  equal(isJourneyBookUnlocked('Mark', {}), true);
+  equal(isJourneyBookUnlocked('Revelation', {}), true);
+  equal(isJourneyBookUnlocked('Not a book', {}), false);
 });
 
 test('journey currency counts unique completed verses without using stars', () => {

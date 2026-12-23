@@ -10,11 +10,6 @@ export type JourneyBookGroup = {
 };
 
 const NEW_TESTAMENT_INDEX = BOOKS.indexOf('Matthew');
-const STARTING_BOOKS = new Set(['Matthew', 'Genesis', 'Psalms']);
-const UNLOCK_ORDER = [
-  ...BOOKS.slice(NEW_TESTAMENT_INDEX),
-  ...BOOKS.slice(0, NEW_TESTAMENT_INDEX)
-].filter(book => !STARTING_BOOKS.has(book));
 
 export function groupJourneyBooks(books: readonly string[] = BOOKS): JourneyBookGroup[] {
   return [
@@ -34,11 +29,8 @@ export function filterJourneyBooks(query: string, books: readonly string[] = BOO
 }
 
 export function isJourneyBookUnlocked(book: string, progress: CampaignProgress): boolean {
-  if (STARTING_BOOKS.has(book)) return true;
-  const index = UNLOCK_ORDER.indexOf(book);
-  if (index < 0) return false;
-  const previousBook = index === 0 ? 'Matthew' : UNLOCK_ORDER[index - 1];
-  return isBookComplete(previousBook, progress);
+  void progress;
+  return BOOKS.includes(book as typeof BOOKS[number]);
 }
 
 export function journeyCurrency(progress: CampaignProgress): number {
@@ -60,11 +52,6 @@ export function findJourneyContinuation(
     if (chunk) return chunk;
   }
   return null;
-}
-
-function isBookComplete(book: string, progress: CampaignProgress): boolean {
-  const chunks = createCampaignChunks(book);
-  return chunks.length > 0 && chunks.every(chunk => (progress[chunk.id] ?? 0) > 0);
 }
 
 function normalize(value: string): string {

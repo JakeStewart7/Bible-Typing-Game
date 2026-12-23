@@ -1,4 +1,4 @@
-import { BOOKS } from './bible-data';
+import { BOOKS, getChapterCount } from './bible-data';
 import { fetchChapter } from './bible-api';
 import type { ChapterVerse } from './typing/chapter-reader';
 import {
@@ -79,14 +79,13 @@ export function createCampaignController(
 
   function createBookTile(book: string): HTMLButtonElement {
       const summary = getBookProgress(book, progress);
-      const unlocked = isJourneyBookUnlocked(book, progress);
+      const chapterCount = getChapterCount(book);
       const button = document.createElement('button');
-      button.className = `book-tile${summary.percent === 100 ? ' complete' : ''}${unlocked ? '' : ' locked'}`;
-      button.disabled = !unlocked;
+      button.className = `book-tile${summary.percent === 100 ? ' complete' : ''}`;
       button.innerHTML = `
         <span class="book-order">${String(BOOKS.indexOf(book) + 1).padStart(2, '0')}</span>
         <strong>${book}</strong>
-        <span>${unlocked ? `${summary.completed}/${summary.total} verses` : 'Locked · complete the prior book'}</span>
+        <span>${chapterCount} ${chapterCount === 1 ? 'chapter' : 'chapters'}</span>
         <i><b style="width:${summary.percent}%"></b></i>`;
       button.addEventListener('click', () => renderBook(book));
       return button;
