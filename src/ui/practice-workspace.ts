@@ -66,11 +66,12 @@ export function practiceWorkspaceMarkup(developerControls: string): string {
           </div>
         </section>
         <div id="hud" class="hud"></div>
-        <div id="journey-advanced-stats" class="journey-advanced-stats is-hidden" aria-live="polite"></div>
+        <div id="journey-advanced-stats" class="journey-advanced-stats is-hidden" role="group" aria-label="Active typing statistics"></div>
         <div id="challenge-banner" class="challenge-banner is-hidden"></div>
         <article id="typing-card" class="typing-card card">
           <div class="passage-heading">
             <div class="passage-heading-copy"><small>NOW TYPING</small><div><h3 id="passage-title">John 3:16</h3></div></div>
+            <button id="journey-chapters" class="ghost-btn" type="button">← Chapters</button>
             <div class="reader-tools">
               <fieldset class="text-visibility">
                 <legend>Memory mode</legend>

@@ -54,6 +54,15 @@ test('campaign summary counts completed books', () => {
   equal(getCampaignProgress(progress).completedChapters, 1);
 });
 
+test('one missing verse keeps a long book and its last chapter unfinished', () => {
+  const chunks = createCampaignChunks('Psalms');
+  const progress = Object.fromEntries(chunks.slice(0, -1).map(chunk => [chunk.id, 1]));
+  const summary = getCampaignProgress(progress);
+  equal(summary.completedBooks, 0);
+  equal(summary.completedChapters, 149);
+  equal(findJourneyContinuation(progress, chunks.at(-1)), chunks.at(-1));
+});
+
 test('journey search supports fuzzy typed matching', () => {
   equal(filterJourneyBooks('mthw').slice(0, 1), ['Matthew']);
   equal(filterJourneyBooks('song sol').slice(0, 1), ['Song of Solomon']);

@@ -116,11 +116,11 @@ export function initGameControllers(
   });
   let campaignChunk: CampaignChunk | null = null;
   let campaignHooks: {
-    save: (chunk: CampaignChunk, stars: number) => void;
+    checkpoint: (chunk: CampaignChunk, next: CampaignChunk) => void;
     savePassage: (passage: PassageReference, stars: number) => void;
     progress: () => CampaignProgress;
     celebrateBook: (book: string) => void;
-    returnToMenu: (book: string) => void;
+    returnToMenu: (book: string, chapter: number) => void;
     startNext: (chunk: CampaignChunk) => void;
   } | null = null;
   let playlistHooks: {
@@ -141,6 +141,8 @@ export function initGameControllers(
     updateCaretPosition(textEl, game);
   });
   let campaignAutoAdvance = false;
+  let verseBoundaries: { end: number; verse: number }[] = [];
+  let savedVerses = 0;
   let campaignRun: CampaignRunStats | null = null;
   let journeyAdvancedStatsEnabled = stateRepository.readJourneyAdvancedStats();
 
@@ -371,7 +373,7 @@ export function initGameControllers(
         getVerseCount(activePassage.book, activePassage.chapter),
         followingChapter(activePassage.book, activePassage.chapter)
       );
-    if (resultsTitle) resultsTitle.textContent = campaignChunk ? `${campaignChunk.book} complete` : mode === 'defense' ? 'Arcade complete' : 'Passage complete';
+    if (resultsTitle) resultsTitle.textContent = campaignChunk ? `End of ${campaignChunk.book}` : mode === 'defense' ? 'Arcade complete' : 'Passage complete';
     if (resultsCopy) {
       resultsCopy.textContent = playlistCompletion?.completedCycle
         ? 'Playlist complete. Your next round will begin at the first passage.'
@@ -391,13 +393,11 @@ export function initGameControllers(
     const earnedXp = Math.max(25, Math.round((stats.wpm + stats.accuracy + game.text.length / 10) * MODE_BONUSES[mode]));
     rewardMessageEl.textContent = `✦ +${earnedXp} XP · ${gameModeEl.options[gameModeEl.selectedIndex].text.split(' — ')[0]} completed`;
     if (campaignChunk && campaignHooks) {
-      rewardMessageEl.textContent = 'Full book run complete';
-      if (getBookProgressComplete(campaignChunk.book, campaignHooks.progress())) campaignHooks.celebrateBook(campaignChunk.book);
-      if (nextButton) {
-        nextButton.textContent = 'Back to book';
-        nextButton.classList.remove('is-hidden');
-      }
-      if (chapterSelectButton) chapterSelectButton.textContent = 'Back to selection';
+      const complete = getBookProgressComplete(campaignChunk.book, campaignHooks.progress());
+      rewardMessageEl.textContent = complete ? 'Book complete' : 'Journey progress saved';
+      if (complete) campaignHooks.celebrateBook(campaignChunk.book);
+      nextButton?.classList.add('is-hidden');
+      if (chapterSelectButton) chapterSelectButton.textContent = 'Back to chapters';
       updatePickerVerseProgress();
     } else if (activePassage && mode !== 'defense' && campaignHooks) {
       campaignHooks.savePassage(activePassage, 1);
@@ -413,7 +413,16 @@ export function initGameControllers(
   inputEl.addEventListener('input', () => {
     const mode = gameModeEl.value;
     const inputUpdate = updateTypingInput(game, inputEl.value);
-    if (campaignChunk && campaignRun) campaignRun.activeTyping.recordInput();
+    if (campaignChunk && campaignRun) {
+      campaignRun.activeTyping.recordInput();
+      const validated = inputUpdate.validatedLength;
+      while (savedVerses < verseBoundaries.length && validated >= verseBoundaries[savedVerses]!.end) {
+        const { book, chapter } = campaignChunk;
+        const verse = verseBoundaries[savedVerses++]!.verse;
+        const chunkAt = (v: number) => ({ book, chapter, startVerse: v, endVerse: v, id: `${book}:${chapter}:${v}-${v}` });
+        campaignHooks?.checkpoint(chunkAt(verse), chunkAt(verse + 1));
+      }
+    }
     if (game.typed.length >= revealedHintEnd) {
       revealedHintWordIndex = null;
       revealedHintEnd = -1;
@@ -443,6 +452,9 @@ export function initGameControllers(
   });
 
   textEl.addEventListener('click', focusInput);
+  document.getElementById('journey-chapters')?.addEventListener('click', () => {
+    if (campaignChunk) campaignHooks?.returnToMenu(campaignChunk.book, campaignChunk.chapter);
+  });
   document.getElementById('restart')?.addEventListener('click', restartGame);
   if (config.isDevelopment) {
     document.getElementById('dev-complete-passage')?.addEventListener('click', () => {
@@ -455,11 +467,14 @@ export function initGameControllers(
       finishGame();
     });
   }
-  document.getElementById('try-again')?.addEventListener('click', restartGame);
+  document.getElementById('try-again')?.addEventListener('click', () => {
+    if (campaignChunk) campaignRun = emptyCampaignRun(campaignChunk);
+    restartGame();
+  });
   document.getElementById('chapter-select')?.addEventListener('click', () => {
     resultsEl.classList.add('is-hidden');
     if (campaignChunk && campaignHooks) {
-      campaignHooks.returnToMenu(campaignChunk.book);
+      campaignHooks.returnToMenu(campaignChunk.book, campaignChunk.chapter);
       return;
     }
     document.querySelector('.passage-panel')?.scrollIntoView({ behavior: 'smooth' });
@@ -467,7 +482,7 @@ export function initGameControllers(
   document.getElementById('next-passage')?.addEventListener('click', () => {
     if (campaignChunk && campaignHooks) {
       const completed = campaignChunk;
-      campaignHooks.returnToMenu(completed.book);
+      campaignHooks.returnToMenu(completed.book, completed.chapter);
       resultsEl.classList.add('is-hidden');
       return;
     }
@@ -622,6 +637,12 @@ export function initGameControllers(
         translation: 'kjv'
       };
       chapterReader = createChapterReader(verses, activePassage);
+      let offset = 0;
+      savedVerses = 0;
+      verseBoundaries = chapterReader.verses.filter(verse => verse.isActive).slice(0, -1).map(verse => {
+        offset += verse.text.length + 1;
+        return { end: offset - 1, verse: verse.verse };
+      });
       game.text = chapterReader.activeText;
       game.chars = game.text.split('');
       passageTitleEl.textContent = `${chunk.book} · Chapter ${chunk.chapter}`;
@@ -648,7 +669,13 @@ export function initGameControllers(
     showPracticeReader: () => {
       if (chapterReader && gameModeEl.value !== 'defense') queueReaderPosition();
     },
-    leaveCampaign: () => { campaignChunk = null; },
+    leaveCampaign: () => {
+      if (!campaignChunk) return;
+      campaignChunk = null;
+      campaignRun = null;
+      campaignAutoAdvance = false;
+      renderJourneyAdvancedStats();
+    },
     stop: () => {
       defenseScheduler.cancel();
       readerPositionScheduler.cancel();

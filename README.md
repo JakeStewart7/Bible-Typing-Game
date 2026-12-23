@@ -22,6 +22,14 @@ repeated inline captions. Labels, prices, levels, timers, errors and active
 gameplay status remain visible. Memory visibility buttons describe their preset
 and percentage; Together's input also exposes the typing rule to screen readers.
 
+## Journey
+
+Search for a book and press Enter to open the first result. Use the chapter
+list or arrow buttons to navigate, then start the chapter or pick a numbered
+verse. Check marks show completed verses. Journey saves each finished verse
+on this device; **Chapters** returns to the current chapter, and **Continue
+Journey** resumes at a verse boundary, not partway through a verse.
+
 ## Stronghold
 
 Choose **Stronghold** from the main menu or sidebar to play a local cooperative

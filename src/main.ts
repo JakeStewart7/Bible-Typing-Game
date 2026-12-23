@@ -104,15 +104,13 @@ startCampaignChunk = (chunk, verses) => {
   gameController.startCampaignChunk(chunk, verses);
 };
 gameController.setCampaignHooks({
-  save: campaignController.saveChunk,
+  checkpoint: campaignController.checkpoint,
   savePassage: campaignController.savePassage,
   progress: campaignController.getProgress,
   celebrateBook: campaignController.celebrateBook,
-  returnToMenu: book => {
-    const journeyPosition = stateRepository.readJourneyPosition();
+  returnToMenu: (book, chapter) => {
     showWorkspace('campaign');
-    if (journeyPosition) campaignController.renderBook(journeyPosition.book);
-    campaignController.renderBook(book);
+    campaignController.renderBook(book, chapter);
   },
   startNext: chunk => {
     void fetchCampaignChunk(chunk);
@@ -145,6 +143,7 @@ async function fetchCampaignChunk(chunk: CampaignChunk): Promise<void> {
 }
 
 function showWorkspace(workspace: string, selectedMode?: string): void {
+  if (workspace !== 'campaign-play') gameController.leaveCampaign();
   const homeScreen = document.getElementById('home-screen');
   const gameScreen = document.getElementById('game-screen');
   homeScreen?.classList.toggle('is-hidden', workspace !== 'home');
@@ -175,13 +174,9 @@ function showWorkspace(workspace: string, selectedMode?: string): void {
       mode.dispatchEvent(new Event('change'));
     }
   } else if (workspace === 'practice') {
-    gameController.leaveCampaign();
     gameController.showPracticeReader();
   } else if (workspace === 'multiplayer') {
-    gameController.leaveCampaign();
     multiplayerController.show();
-  } else if (workspace === 'stronghold') {
-    gameController.leaveCampaign();
   } else if (workspace === 'campaign') campaignController.renderBooks();
 }
 

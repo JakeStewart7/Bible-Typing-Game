@@ -130,7 +130,7 @@ export function initControls(config: AppConfig) {
         </header>
         <div class="campaign-toolbar">
           <button id="campaign-back" class="secondary-btn is-hidden">← All books</button>
-          <div id="campaign-breadcrumb">66 books · 1,189 chapters</div>
+          <div id="campaign-breadcrumb" role="status">Choose a book</div>
           <label class="campaign-search" for="campaign-search"><span>Search books</span><input id="campaign-search" type="search" placeholder="Type a book name…" autocomplete="off"></label>
           ${journeyDeveloperToggle}
         </div>

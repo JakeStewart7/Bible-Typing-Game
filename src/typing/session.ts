@@ -8,6 +8,7 @@ import { renderTypedBar } from '../ui/typedBar';
 
 export type TypingInputUpdate = {
   hadStarted: boolean;
+  validatedLength: number;
   previousLength: number;
   advanced: boolean;
   lastCharacterCorrect: boolean | null;
@@ -29,6 +30,7 @@ export function updateTypingInput(game: Game, value: string, now = Date.now()): 
   const lastIndex = game.typed.length - 1;
   return {
     hadStarted,
+    validatedLength: update.validatedLength,
     previousLength,
     advanced,
     lastCharacterCorrect: advanced
