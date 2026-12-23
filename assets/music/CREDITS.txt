@@ -1,0 +1,14 @@
+Bible-typing background music
+
+"Skye Cuillin" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+
+ISRC: USUAN1100346
+Official track page:
+https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100346
+Original recording:
+https://incompetech.com/music/royalty-free/mp3-royaltyfree/Skye%20Cuillin.mp3
+
+The recording is unmodified. The player loops it and applies playback volume
+and a fade-in without changing the bundled audio file.

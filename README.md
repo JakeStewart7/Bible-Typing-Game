@@ -1,6 +1,19 @@
 # Bible-Typing-Game
 A typing game for the Bible.
 
+## Background music
+
+The Bible-typing player uses **Skye Cuillin** by Kevin MacLeod (incompetech.com),
+a gentle, uplifting Celtic recording with harp, whistle, fiddle, strings,
+synths and choir. Enable it with **Music** in settings; it loops locally,
+fades in and starts at 12% volume. The volume slider remains adjustable.
+Stronghold retains its separate seasonal soundtrack.
+
+The unmodified recording is bundled in `assets/music/skye-cuillin.mp3` under
+[Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
+Settings includes track and license links; full source details are in
+`assets/music/CREDITS.txt`.
+
 ## Interface help
 
 Mode descriptions, settings explanations, passage-picker guidance, recall options,

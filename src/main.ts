@@ -27,11 +27,10 @@ import { LocalStrongholdConnection } from './stronghold/infrastructure/local-con
 import { readDeveloperOptions, writeDeveloperOptions } from './stronghold/infrastructure/developer-options.ts';
 import { initTooltips } from './ui/tooltips.ts';
 
-import trackDetermination from '../assets/music/determination.mp3';
-import trackApple from '../assets/music/apple_cider.ogg';
+import trackSkyeCuillin from '../assets/music/skye-cuillin.mp3';
 
 // bundle tracks for the music module to consume
-(window as Window & { __bundledMusic?: string[] }).__bundledMusic = [trackDetermination, trackApple];
+(window as Window & { __bundledMusic?: string[] }).__bundledMusic = [trackSkyeCuillin];
 
 const controls = initControls(appConfig);
 const tooltips = initTooltips();

@@ -82,6 +82,7 @@
 .top-actions, .music-controls { display: flex; align-items: center; gap: 8px; }
 .icon-btn, .music-btn { border: 1px solid var(--border); background: white; color: var(--ink); min-width: 40px; height: 40px; border-radius: 12px; padding: 0 12px; }
 .volume-slider { width: 76px; accent-color: var(--green); }
+.music-credit { display: block; margin-top: 8px; color: var(--muted); font-size: var(--text-small); }
 .header-profile { position: absolute; left: 50%; top: 50%; width: 360px; height: 3.25rem; display: grid; grid-template-columns: 115px 1fr; align-items: center; column-gap: 14px; transform: translate(-50%, -50%); font-size: .68rem; }
 .level-summary { height: 100%; display: flex; justify-content: center; align-items: center; }
 .level-summary strong { font-size: 1.25rem; }
