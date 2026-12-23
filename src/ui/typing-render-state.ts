@@ -8,6 +8,7 @@ export type TypingRenderState = {
   caretWordIndex: number | null;
   firstErrorIndex: number;
   lastTypedIndex: number;
+  journeyCursor?: number | null;
 };
 
 export function createTypingRenderState(
@@ -60,11 +61,19 @@ export function updateCharacterElement(
   if (hidden) classes.push('memory-hidden');
   if (wordIndex === state.caretWordIndex) classes.push('letter-underline');
   if (characterIndex <= state.lastTypedIndex) {
-    classes.push(state.firstErrorIndex === -1 || characterIndex < state.firstErrorIndex
-      ? 'correct'
-      : 'error-highlight');
+    const typed = game.typed[characterIndex]!;
+    const correct = state.journeyCursor != null
+      ? typed === sourceCharacter
+      : state.firstErrorIndex === -1 || characterIndex < state.firstErrorIndex;
+    classes.push(correct ? 'correct' : 'error-highlight');
+    if (state.journeyCursor != null) {
+      const echo = !correct && typed === ' ' ? '␣' : typed;
+      if (element.dataset.typed !== echo) element.dataset.typed = echo;
+    }
+  } else if (element.hasAttribute('data-typed')) {
+    element.removeAttribute('data-typed');
   }
-  if (characterIndex === game.typed.length) classes.push('current');
+  if (characterIndex === (state.journeyCursor ?? game.typed.length)) classes.push('current');
   if (characterIndex === game.lastPressedIndex) classes.push('pressed');
   const className = classes.join(' ');
   if (element.className !== className) element.className = className;

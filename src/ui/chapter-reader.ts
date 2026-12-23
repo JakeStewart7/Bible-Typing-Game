@@ -30,7 +30,8 @@ export function renderChapterReader(
   revealedWordIndex: number | null = null,
   promptedWordIndex: number | null = null,
   animatedRevealWordIndex: number | null = null,
-  revealAnimationElapsedMs = 0
+  revealAnimationElapsedMs = 0,
+  journeyCursor: number | null = null
 ): void {
   if (readerEl.parentElement !== container) container.replaceChildren(readerEl);
   let rendered = renderedChapters.get(readerEl);
@@ -50,6 +51,7 @@ export function renderChapterReader(
     renderedChapters.set(readerEl, rendered);
   }
   const state = createTypingRenderState(container, game, revealedWordIndex);
+  state.journeyCursor = journeyCursor;
   rendered.wordElements.forEach((element, wordIndex) => {
     updateWordElement(
       element,
@@ -62,7 +64,7 @@ export function renderChapterReader(
   rendered.characterElements.forEach((element, characterIndex) => {
     updateCharacterElement(element, characterIndex, state);
   });
-  const currentIndex = Math.min(game.typed.length, Math.max(0, game.chars.length - 1));
+  const currentIndex = Math.min(journeyCursor ?? game.typed.length, Math.max(0, game.chars.length - 1));
   const currentVerse = rendered.verseElements.find(item => currentIndex >= item.start && currentIndex <= item.end)
     ?? rendered.verseElements.at(-1);
   const currentVerseNumber = currentVerse ? Number(currentVerse.element.dataset.verse) : null;

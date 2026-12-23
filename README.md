@@ -28,8 +28,10 @@ Search for a book and press Enter to open the best match, or enter a reference
 like `John 3:16` to start typing there. Select a chapter number, then start
 or resume the chapter or choose a verse. Check marks show completed books,
 chapters and verses. Settings offers five text sizes and defaults to Mono.
-Journey saves each finished verse
-on this device; **Chapters** returns to the current chapter, and **Continue
+Your typing appears above each line. Red marks show mismatches, including
+misplaced spaces (␣). Choose **Fix** and type the replacement to correct the
+first mistake without losing later text, or use Backspace as usual.
+Journey saves each finished verse on this device; **Chapters** returns to the current chapter, and **Continue
 Journey** resumes at a verse boundary, not partway through a verse.
 
 ## Stronghold

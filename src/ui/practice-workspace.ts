@@ -91,6 +91,7 @@ export function practiceWorkspaceMarkup(developerControls: string): string {
             <div id="chapter-reader" class="chapter-reader" role="region" aria-label="Chapter reader; highlighted verses are typeable"></div>
           </div>
           <div class="typed-area">
+            <button id="journey-fix" type="button" class="is-hidden" aria-live="polite"></button>
             <div id="typed-bar" class="typed-bar" aria-hidden="true"></div>
             <div id="recall-prompt" class="recall-prompt is-hidden" role="status"><kbd>Ctrl + H</kbd></div>
             <input id="input" class="typing-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the passage here">
