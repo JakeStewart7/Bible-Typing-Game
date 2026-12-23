@@ -9,7 +9,6 @@ import { fetchChapter, fetchRange } from '../bible-api';
 import { playComplete, playKey, playReady } from '../audio/effects';
 import { advanceEnemy, buyUpgrade, completeDefense, createDefenseState, typeCharacter } from './minigame';
 import type { DefenseState, UpgradeId } from './minigame';
-import { nextChunk } from '../campaign';
 import type { CampaignChunk, CampaignProgress } from '../campaign';
 import { createCampaignChunks } from '../campaign';
 import { MODE_BONUSES, MODE_LABELS, parseGameMode } from './modes';
@@ -301,7 +300,7 @@ export function initGameControllers(
     window.clearInterval(hudInterval);
     hudInterval = window.setInterval(() => renderStats(hudEl, calculateStats(game)), 250);
     focusInput();
-    showReadyIndicator();
+    if (!campaignAutoAdvance) showReadyIndicator();
     updateHintState();
   }
 
@@ -325,13 +324,16 @@ export function initGameControllers(
       campaignRun.accuracyCorrect += segmentStats.accuracyCorrect;
       campaignRun.accuracyTotal += segmentStats.accuracyTotal;
       campaignRun.elapsedMs += segmentStats.elapsedMs;
-      campaignRun.verses++;
+      campaignRun.verses += activePassage
+        ? activePassage.endVerse - activePassage.startVerse + 1
+        : 1;
       campaignRun.chapters.add(campaignChunk.chapter);
-      campaignHooks.save(campaignChunk, 1);
-      const following = nextChunk(campaignChunk);
+      if (activePassage) campaignHooks.savePassage(activePassage, 1);
+      const following = nextCampaignChapterChunk(campaignChunk);
       if (following) {
         campaignAutoAdvance = true;
-        statusEl.textContent = `Continuing to ${formatPassageLabel(following)}…`;
+        passageTitleEl.textContent = `Continuing to ${following.book} ${following.chapter}`;
+        statusEl.textContent = 'Preparing the next chapter…';
         campaignHooks.startNext(following);
         return;
       }
@@ -456,9 +458,7 @@ export function initGameControllers(
   document.getElementById('next-passage')?.addEventListener('click', () => {
     if (campaignChunk && campaignHooks) {
       const completed = campaignChunk;
-      const following = nextChunk(completed);
-      if (following) campaignHooks.startNext(following);
-      else campaignHooks.returnToMenu(completed.book);
+      campaignHooks.returnToMenu(completed.book);
       resultsEl.classList.add('is-hidden');
       return;
     }
@@ -603,16 +603,24 @@ export function initGameControllers(
     restartGame,
     startCampaignChunk: (chunk: CampaignChunk, verses: ChapterVerse[]) => {
       if (!campaignAutoAdvance || campaignRun?.book !== chunk.book) campaignRun = emptyCampaignRun(chunk);
-      campaignAutoAdvance = false;
-      campaignChunk = chunk;
-      chapterReader = createChapterReader(verses, chunk);
+      campaignChunk = { ...chunk };
+      const chapterEnd = getVerseCount(chunk.book, chunk.chapter);
+      activePassage = {
+        book: chunk.book,
+        chapter: chunk.chapter,
+        startVerse: chunk.startVerse,
+        endVerse: chapterEnd,
+        translation: 'kjv'
+      };
+      chapterReader = createChapterReader(verses, activePassage);
       game.text = chapterReader.activeText;
       game.chars = game.text.split('');
-      passageTitleEl.textContent = formatPassageLabel(chunk);
-      activePassage = { book: chunk.book, chapter: chunk.chapter, startVerse: chunk.startVerse, endVerse: chunk.endVerse, translation: 'kjv' };
+      passageTitleEl.textContent = `${chunk.book} · Chapter ${chunk.chapter}`;
+      statusEl.textContent = '';
       gameModeEl.value = 'practice';
       setMode();
       restartGame();
+      campaignAutoAdvance = false;
     },
     setCampaignHooks: (hooks: NonNullable<typeof campaignHooks>) => {
       campaignHooks = hooks;
@@ -729,6 +737,18 @@ function formatDifference(value: number, label: string): string {
 
 function getBookProgressComplete(book: string, progress: CampaignProgress): boolean {
   return createCampaignChunks(book).every(chunk => (progress[chunk.id] ?? 0) > 0);
+}
+
+function nextCampaignChapterChunk(chunk: CampaignChunk): CampaignChunk | null {
+  if (chunk.chapter >= getChapterCount(chunk.book)) return null;
+  const chapter = chunk.chapter + 1;
+  return {
+    id: `${chunk.book}:${chapter}:1-1`,
+    book: chunk.book,
+    chapter,
+    startVerse: 1,
+    endVerse: 1
+  };
 }
 
 type CampaignRunStats = {

@@ -109,6 +109,7 @@ export function createCampaignController(
         const stars = progress[chunk.id] ?? 0;
         const button = document.createElement('button');
         button.className = stars ? 'passage-tile complete' : 'passage-tile';
+        button.title = `Type from ${book} ${chapter}:${chunk.startVerse} continuously through the end of the book.`;
         const passageLabel = formatVerseSelectionLabel(chunk.startVerse, chunk.endVerse);
         button.innerHTML = `<strong>${passageLabel}</strong>`;
         button.addEventListener('click', () => void startChunk(chunk, button));

@@ -147,6 +147,28 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
 @keyframes shake { 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
 .focus-mode .passage-picker, .focus-mode .game-intro { display: none; }
 .focus-mode .layout { display: block; max-width: 940px; margin: auto; }
-.campaign-play .game-intro, .campaign-play .passage-panel { display: none; }
-.campaign-play .practice-workspace { display: block; max-width: 1050px; margin: auto; }
-.campaign-play .challenge-banner::before { content: "Campaign · "; }
+.campaign-play .game-intro,
+.campaign-play .passage-panel,
+.campaign-play .reader-tools,
+.campaign-play .typing-footer,
+.campaign-play .challenge-banner,
+.campaign-play #choose-passage,
+.campaign-play #favorite-passage { display: none; }
+.campaign-play .practice-workspace { display: block; max-width: 1120px; margin: auto; }
+.campaign-play .hud { position: sticky; z-index: 9; top: .75rem; margin-bottom: .75rem; }
+.campaign-play .stat { box-shadow: 0 8px 28px #153d3514; backdrop-filter: blur(14px); }
+.campaign-play .typing-card { padding: 0; overflow: hidden; border-radius: 1.25rem; }
+.campaign-play .passage-heading { position: sticky; z-index: 8; top: .75rem; padding: 1.15rem 1.5rem 1rem; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--page-surface) 92%, transparent); backdrop-filter: blur(18px); }
+.campaign-play .passage-heading-copy { width: 100%; }
+.campaign-play .passage-heading-copy > small { display: block; margin-bottom: .2rem; color: var(--muted); font-size: 0; }
+.campaign-play .passage-heading-copy > small::after { content: "Continuous Journey"; font-size: var(--text-label); }
+.campaign-play .passage-heading-copy > div { justify-content: space-between; }
+.campaign-play .passage-heading h3 { font-size: clamp(1.5rem, 3vw, 2.15rem); }
+.campaign-play .progress-track { height: 7px; margin: 0; border-radius: 0; background: var(--page-accent-soft); }
+.campaign-play .ready-indicator { display: none; }
+.campaign-play .text-display { min-height: min(52vh, 34rem); max-height: calc(100vh - 18rem); padding: .75rem clamp(1rem, 4vw, 3rem) 6.5rem; font-size: clamp(1.18rem, 1.8vw, 1.48rem); scroll-behavior: smooth; scrollbar-gutter: stable; }
+.campaign-play .chapter-reader { max-width: 72ch; padding: 1.5rem 0 3rem; }
+.campaign-play .chapter-reader-verse.is-active { margin: .15rem 0; padding: .42rem .75rem; border-left: 3px solid var(--page-accent); background: color-mix(in srgb, var(--page-accent-soft) 72%, white); }
+.campaign-play .typed-area { position: sticky; z-index: 10; bottom: 0; margin: 0; padding: 1rem clamp(1rem, 4vw, 3rem) 1.15rem; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--page-surface) 94%, transparent); box-shadow: 0 -12px 35px #143d3512; backdrop-filter: blur(18px); }
+.campaign-play .typing-input { height: 3.5rem; border-width: 2px; border-radius: .9rem; font-size: 1rem; box-shadow: 0 6px 22px #143d3510; }
+.campaign-play .status { position: absolute; inset: auto 0 .25rem; padding-left: 1rem; pointer-events: none; }
