@@ -53,8 +53,8 @@ export function createCampaignController(
     if (continueEl) {
       continueEl.classList.toggle('is-hidden', !continuation || !!selectedBook || !!searchEl?.value.trim());
       if (continuation) {
-        const action = summary.completed || stateRepository.readJourneyPosition() ? 'Continue Journey' : 'Start Journey';
-        continueEl.innerHTML = `<strong>${action}</strong><span>${formatPassageLabel(continuation)} →</span>`;
+        const action = summary.completed || stateRepository.readJourneyPosition() ? 'Continue' : 'Start';
+        continueEl.innerHTML = `<strong>${action} ${continuation.book} ${continuation.chapter}</strong>`;
       }
     }
   }
@@ -185,7 +185,9 @@ export function createCampaignController(
       const first = chapterChunks.find(chunk => !progress[chunk.id]) ?? chapterChunks[0]!;
       const target = resume?.chapter === number ? resume : first;
       const action = target.startVerse > 1 ? 'Continue' : chapterChunks.every(chunk => progress[chunk.id]) ? 'Retype chapter' : 'Start chapter';
-      start.innerHTML = `<strong>${action}</strong><span>${formatPassageLabel(target)} →</span>`;
+      start.innerHTML = action === 'Continue'
+        ? `<strong>Continue ${book} ${number}</strong>`
+        : `<strong>${action}</strong><span>${formatPassageLabel(target)} →</span>`;
       start.onclick = () => void startChunk(target, start);
       chunkGrid.replaceChildren();
       for (const chunk of chapterChunks) {

@@ -31,8 +31,8 @@ chapters and verses. Settings offers five text sizes and defaults to Mono.
 Your typing appears above each line. Red marks show mismatches, including
 misplaced spaces (␣). Choose **Fix** and type the replacement to correct the
 first mistake without losing later text, or use Backspace as usual.
-Journey saves each finished verse on this device; **Chapters** returns to the current chapter, and **Continue
-Journey** resumes at a verse boundary, not partway through a verse.
+Journey saves each finished verse on this device. **Chapters** returns to the
+current chapter, and **Continue** resumes at a verse boundary, not partway through a verse.
 
 ## Stronghold
 

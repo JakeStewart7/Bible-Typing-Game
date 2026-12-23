@@ -130,7 +130,7 @@ export function initControls(config: AppConfig) {
         </header>
         <div class="campaign-toolbar">
           <button id="campaign-back" class="secondary-btn is-hidden">← All books</button>
-          <label class="campaign-search" for="campaign-search"><span class="sr-only">Search books or jump to a passage</span><input id="campaign-search" type="search" placeholder="Search books or enter John 3:16" autocomplete="off" enterkeyhint="go"></label>
+          <label class="campaign-search" for="campaign-search"><input id="campaign-search" type="search" aria-label="Search" placeholder="Search" autocomplete="off" enterkeyhint="go"></label>
           <div id="campaign-breadcrumb" role="status"></div>
         </div>
         <button id="journey-continue" class="journey-continue is-hidden" type="button"></button>
