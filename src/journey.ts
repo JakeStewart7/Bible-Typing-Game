@@ -33,10 +33,6 @@ export function isJourneyBookUnlocked(book: string, progress: CampaignProgress):
   return BOOKS.includes(book as typeof BOOKS[number]);
 }
 
-export function journeyCurrency(progress: CampaignProgress): number {
-  return Object.keys(progress).filter(id => (progress[id] ?? 0) > 0 && isCampaignChunkId(id)).length;
-}
-
 export function findJourneyContinuation(
   progress: CampaignProgress,
   preferred: CampaignChunk | null = null
@@ -70,8 +66,4 @@ function fuzzyScore(value: string, needle: string): number | null {
     }
   }
   return needleIndex === needle.length ? score : null;
-}
-
-function isCampaignChunkId(id: string): boolean {
-  return /^[^:]+:\d+:\d+-\d+$/.test(id);
 }

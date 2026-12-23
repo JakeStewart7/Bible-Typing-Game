@@ -16,15 +16,13 @@ import {
   filterJourneyBooks,
   findJourneyContinuation,
   groupJourneyBooks,
-  isJourneyBookUnlocked,
-  journeyCurrency
+  isJourneyBookUnlocked
 } from './journey';
 
 export type CampaignView = {
   contentEl: HTMLElement;
   backEl: HTMLButtonElement;
   breadcrumbEl: HTMLElement;
-  totalStarsEl: HTMLElement;
   totalProgressEl: HTMLElement;
   devToolsEl: HTMLElement;
   sidebarProgressEl: HTMLElement;
@@ -45,7 +43,6 @@ export function createCampaignController(
 
   function renderSummary(): void {
     const summary = getCampaignProgress(progress);
-    view.totalStarsEl.textContent = `${journeyCurrency(progress)} light`;
     view.totalProgressEl.textContent = `${summary.completed} of ${summary.total} verses`;
     view.sidebarProgressEl.innerHTML = `${summary.completedChapters} / 1,189 chapters<br>${summary.completedBooks} / 66 books`;
     continuation = findJourneyContinuation(progress, continuation);
@@ -96,7 +93,7 @@ export function createCampaignController(
     selectedBook = book;
     view.backEl.classList.remove('is-hidden');
     const summary = getBookProgress(book, progress);
-    view.breadcrumbEl.textContent = `${book} · ${summary.percent}% complete · ${summary.stars} stars`;
+    view.breadcrumbEl.textContent = `${book} · ${summary.percent}% complete`;
     view.contentEl.className = 'campaign-content chapter-list';
     const chunks = createCampaignChunks(book);
     const chapters = [...new Set(chunks.map(chunk => chunk.chapter))];
@@ -113,7 +110,7 @@ export function createCampaignController(
         const button = document.createElement('button');
         button.className = stars ? 'passage-tile complete' : 'passage-tile';
         const passageLabel = formatVerseSelectionLabel(chunk.startVerse, chunk.endVerse);
-        button.innerHTML = `<strong>${passageLabel}</strong><span>${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</span>`;
+        button.innerHTML = `<strong>${passageLabel}</strong>`;
         button.addEventListener('click', () => void startChunk(chunk, button));
         chunkGrid.appendChild(button);
       }

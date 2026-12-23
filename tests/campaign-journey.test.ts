@@ -7,7 +7,7 @@ import {
   normalizeCampaignProgress,
   starsForWpm
 } from '../src/campaign.ts';
-import { filterJourneyBooks, findJourneyContinuation, groupJourneyBooks, isJourneyBookUnlocked, journeyCurrency } from '../src/journey.ts';
+import { filterJourneyBooks, findJourneyContinuation, groupJourneyBooks, isJourneyBookUnlocked } from '../src/journey.ts';
 import { equal, test } from './harness.ts';
 
 test('Journey progress creates a task for every verse', () => {
@@ -74,10 +74,6 @@ test('journey makes every Bible book available immediately', () => {
   equal(isJourneyBookUnlocked('Mark', {}), true);
   equal(isJourneyBookUnlocked('Revelation', {}), true);
   equal(isJourneyBookUnlocked('Not a book', {}), false);
-});
-
-test('journey currency counts unique completed verses without using stars', () => {
-  equal(journeyCurrency({ 'Matthew:1:1-3': 5, 'Genesis:1:1-3': 1, invalid: 5, 'Mark:1:1-3': 0 }), 2);
 });
 
 test('journey continuation preserves a valid stored passage and advances completed work', () => {

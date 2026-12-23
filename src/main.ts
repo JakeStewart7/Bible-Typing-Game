@@ -89,7 +89,6 @@ const campaignController = createCampaignController({
   contentEl: controls.campaignContentEl,
   backEl: controls.campaignBackEl,
   breadcrumbEl: controls.campaignBreadcrumbEl,
-  totalStarsEl: controls.campaignTotalStarsEl,
   totalProgressEl: controls.campaignTotalProgressEl,
   devToolsEl: controls.campaignDevToolsEl,
   sidebarProgressEl: controls.sidebarCampaignProgressEl,

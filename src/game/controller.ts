@@ -9,7 +9,7 @@ import { fetchChapter, fetchRange } from '../bible-api';
 import { playComplete, playKey, playReady } from '../audio/effects';
 import { advanceEnemy, buyUpgrade, completeDefense, createDefenseState, typeCharacter } from './minigame';
 import type { DefenseState, UpgradeId } from './minigame';
-import { nextChunk, starsForWpm } from '../campaign';
+import { nextChunk } from '../campaign';
 import type { CampaignChunk, CampaignProgress } from '../campaign';
 import { createCampaignChunks } from '../campaign';
 import { MODE_BONUSES, MODE_LABELS, parseGameMode } from './modes';
@@ -327,7 +327,7 @@ export function initGameControllers(
       campaignRun.elapsedMs += segmentStats.elapsedMs;
       campaignRun.verses++;
       campaignRun.chapters.add(campaignChunk.chapter);
-      campaignHooks.save(campaignChunk, Math.max(1, starsForWpm(stats.wpm, stats.accuracy)));
+      campaignHooks.save(campaignChunk, 1);
       const following = nextChunk(campaignChunk);
       if (following) {
         campaignAutoAdvance = true;
@@ -382,8 +382,7 @@ export function initGameControllers(
     const earnedXp = Math.max(25, Math.round((stats.wpm + stats.accuracy + game.text.length / 10) * MODE_BONUSES[mode]));
     rewardMessageEl.textContent = `✦ +${earnedXp} XP · ${gameModeEl.options[gameModeEl.selectedIndex].text.split(' — ')[0]} completed`;
     if (campaignChunk && campaignHooks) {
-      const stars = starsForWpm(stats.wpm, stats.accuracy);
-      rewardMessageEl.textContent = `${'★'.repeat(Math.max(1, stars))}${'☆'.repeat(5 - Math.max(1, stars))} · Full book run`;
+      rewardMessageEl.textContent = 'Full book run complete';
       if (getBookProgressComplete(campaignChunk.book, campaignHooks.progress())) campaignHooks.celebrateBook(campaignChunk.book);
       if (nextButton) {
         nextButton.textContent = 'Back to book';
@@ -392,7 +391,7 @@ export function initGameControllers(
       if (chapterSelectButton) chapterSelectButton.textContent = 'Back to selection';
       updatePickerVerseProgress();
     } else if (activePassage && mode !== 'defense' && campaignHooks) {
-      campaignHooks.savePassage(activePassage, Math.max(1, starsForWpm(stats.wpm, stats.accuracy)));
+      campaignHooks.savePassage(activePassage, 1);
       updatePickerVerseProgress();
     }
     resultsEl.classList.remove('is-hidden');

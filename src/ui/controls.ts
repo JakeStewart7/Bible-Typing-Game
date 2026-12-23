@@ -115,7 +115,7 @@ export function initControls(config: AppConfig) {
         ${menuNavigationMarkup()}
         <header class="page-header campaign-header">
           <div><div class="eyebrow">The Scripture Journey</div><h2 title="Complete passages, chapters, and books at your own pace.">Journey</h2></div>
-          <div class="campaign-summary"><strong id="campaign-total-stars">0 light</strong><span id="campaign-total-progress">0 of 0 passages</span></div>
+          <div class="campaign-summary"><span id="campaign-total-progress">0 of 0 passages</span></div>
         </header>
         <div class="campaign-toolbar">
           <button id="campaign-back" class="secondary-btn is-hidden">← All books</button>
@@ -317,7 +317,6 @@ export function initControls(config: AppConfig) {
     campaignContentEl: requireElement('campaign-content', HTMLElement),
     campaignBackEl: requireElement('campaign-back', HTMLButtonElement),
     campaignBreadcrumbEl: requireElement('campaign-breadcrumb', HTMLElement),
-    campaignTotalStarsEl: requireElement('campaign-total-stars', HTMLElement),
     campaignTotalProgressEl: requireElement('campaign-total-progress', HTMLElement),
     campaignDevToolsEl: requireElement('campaign-dev-tools', HTMLElement),
     sidebarCampaignProgressEl: requireElement('sidebar-campaign-progress', HTMLElement),
