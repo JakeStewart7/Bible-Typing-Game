@@ -9,7 +9,7 @@ import { fetchChapter, fetchRange } from '../bible-api';
 import { playComplete, playKey, playReady } from '../audio/effects';
 import { advanceEnemy, buyUpgrade, completeDefense, createDefenseState, typeCharacter } from './minigame';
 import type { DefenseState, UpgradeId } from './minigame';
-import { isChapterComplete, nextChunk, starsForWpm } from '../campaign';
+import { nextChunk, starsForWpm } from '../campaign';
 import type { CampaignChunk, CampaignProgress } from '../campaign';
 import { createCampaignChunks } from '../campaign';
 import { MODE_BONUSES, MODE_LABELS, parseGameMode } from './modes';
@@ -138,6 +138,8 @@ export function initGameControllers(
     positionReaderAtActiveRange(textEl, chapterReaderEl);
     updateCaretPosition(textEl, game);
   });
+  let campaignAutoAdvance = false;
+  let campaignRun: CampaignRunStats | null = null;
 
   function renderDefense() {
     defenseView.render(defense);
@@ -310,7 +312,31 @@ export function initGameControllers(
     game.completedAt = Date.now();
     inputEl.disabled = true;
     window.clearInterval(hudInterval);
-    const stats = calculateStats(game);
+    let stats = calculateStats(game);
+    if (campaignChunk && campaignHooks) {
+      const segmentStats = {
+        chars: game.text.length,
+        accuracyCorrect: game.accuracyCorrect,
+        accuracyTotal: game.accuracyTotal,
+        elapsedMs: Math.max(1, (game.completedAt ?? Date.now()) - (game.startTime ?? Date.now()))
+      };
+      campaignRun ??= emptyCampaignRun(campaignChunk);
+      campaignRun.chars += segmentStats.chars;
+      campaignRun.accuracyCorrect += segmentStats.accuracyCorrect;
+      campaignRun.accuracyTotal += segmentStats.accuracyTotal;
+      campaignRun.elapsedMs += segmentStats.elapsedMs;
+      campaignRun.verses++;
+      campaignRun.chapters.add(campaignChunk.chapter);
+      campaignHooks.save(campaignChunk, Math.max(1, starsForWpm(stats.wpm, stats.accuracy)));
+      const following = nextChunk(campaignChunk);
+      if (following) {
+        campaignAutoAdvance = true;
+        statusEl.textContent = `Continuing to ${formatPassageLabel(following)}…`;
+        campaignHooks.startNext(following);
+        return;
+      }
+      stats = summarizeCampaignRun(campaignRun);
+    }
     updateUI(false);
     resultStatsEl.innerHTML = [
       [`${stats.wpm}`, 'WPM'],
@@ -336,13 +362,15 @@ export function initGameControllers(
         getVerseCount(activePassage.book, activePassage.chapter),
         followingChapter(activePassage.book, activePassage.chapter)
       );
-    if (resultsTitle) resultsTitle.textContent = campaignChunk ? 'Journey passage complete' : mode === 'defense' ? 'Arcade complete' : 'Passage complete';
+    if (resultsTitle) resultsTitle.textContent = campaignChunk ? `${campaignChunk.book} complete` : mode === 'defense' ? 'Arcade complete' : 'Passage complete';
     if (resultsCopy) {
       resultsCopy.textContent = playlistCompletion?.completedCycle
         ? 'Playlist complete. Your next round will begin at the first passage.'
         : mode === 'defense'
           ? 'The shadows were repelled.'
-          : mode === 'memory' ? 'You practiced with less text on screen.' : '';
+          : campaignChunk && campaignRun
+            ? `${campaignRun.verses} ${campaignRun.verses === 1 ? 'verse' : 'verses'} across ${campaignRun.chapters.size} ${campaignRun.chapters.size === 1 ? 'chapter' : 'chapters'}.`
+            : mode === 'memory' ? 'You practiced with less text on screen.' : '';
     }
     if (chapterSelectButton) chapterSelectButton.textContent = campaignChunk ? 'Back to selection' : 'Back to passage select';
     if (nextButton) {
@@ -355,15 +383,11 @@ export function initGameControllers(
     rewardMessageEl.textContent = `✦ +${earnedXp} XP · ${gameModeEl.options[gameModeEl.selectedIndex].text.split(' — ')[0]} completed`;
     if (campaignChunk && campaignHooks) {
       const stars = starsForWpm(stats.wpm, stats.accuracy);
-      campaignHooks.save(campaignChunk, Math.max(1, stars));
-      rewardMessageEl.textContent = `${'★'.repeat(Math.max(1, stars))}${'☆'.repeat(5 - Math.max(1, stars))} · ${formatPassageLabel(campaignChunk)}`;
-      const completedChapter = isChapterComplete(campaignChunk, campaignHooks.progress());
-      const following = nextChunk(campaignChunk);
-      const completedBook = !following && getBookProgressComplete(campaignChunk.book, campaignHooks.progress());
-      if (completedBook) campaignHooks.celebrateBook(campaignChunk.book);
+      rewardMessageEl.textContent = `${'★'.repeat(Math.max(1, stars))}${'☆'.repeat(5 - Math.max(1, stars))} · Full book run`;
+      if (getBookProgressComplete(campaignChunk.book, campaignHooks.progress())) campaignHooks.celebrateBook(campaignChunk.book);
       if (nextButton) {
-        nextButton.textContent = 'Next passage';
-        nextButton.classList.toggle('is-hidden', !following);
+        nextButton.textContent = 'Back to book';
+        nextButton.classList.remove('is-hidden');
       }
       if (chapterSelectButton) chapterSelectButton.textContent = 'Back to selection';
       updatePickerVerseProgress();
@@ -579,6 +603,8 @@ export function initGameControllers(
   return {
     restartGame,
     startCampaignChunk: (chunk: CampaignChunk, verses: ChapterVerse[]) => {
+      if (!campaignAutoAdvance || campaignRun?.book !== chunk.book) campaignRun = emptyCampaignRun(chunk);
+      campaignAutoAdvance = false;
       campaignChunk = chunk;
       chapterReader = createChapterReader(verses, chunk);
       game.text = chapterReader.activeText;
@@ -704,4 +730,36 @@ function formatDifference(value: number, label: string): string {
 
 function getBookProgressComplete(book: string, progress: CampaignProgress): boolean {
   return createCampaignChunks(book).every(chunk => (progress[chunk.id] ?? 0) > 0);
+}
+
+type CampaignRunStats = {
+  book: string;
+  chars: number;
+  accuracyCorrect: number;
+  accuracyTotal: number;
+  elapsedMs: number;
+  verses: number;
+  chapters: Set<number>;
+};
+
+function emptyCampaignRun(chunk: CampaignChunk): CampaignRunStats {
+  return {
+    book: chunk.book,
+    chars: 0,
+    accuracyCorrect: 0,
+    accuracyTotal: 0,
+    elapsedMs: 0,
+    verses: 0,
+    chapters: new Set()
+  };
+}
+
+function summarizeCampaignRun(run: CampaignRunStats): ReturnType<typeof calculateStats> {
+  const time = run.elapsedMs / 1000;
+  return {
+    time: Math.floor(time),
+    wpm: time > 0 ? Math.round(((run.chars / 5) / time) * 60) : 0,
+    accuracy: run.accuracyTotal === 0 ? 100 : Math.round(run.accuracyCorrect / run.accuracyTotal * 100),
+    progress: 100
+  };
 }

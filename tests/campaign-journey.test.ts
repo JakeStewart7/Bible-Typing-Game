@@ -42,6 +42,12 @@ test('campaign progress and next passage are deterministic', () => {
   equal(nextChunk(chunks[0]!), chunks[1]);
 });
 
+test('journey next passage crosses chapter boundaries without interruption', () => {
+  const chunks = createCampaignChunks('John');
+  const chapterOneEnd = chunks.findLastIndex(chunk => chunk.chapter === 1);
+  equal(nextChunk(chunks[chapterOneEnd]!), chunks.find(chunk => chunk.chapter === 2));
+});
+
 test('campaign summary counts completed books', () => {
   const progress = Object.fromEntries(createCampaignChunks('Obadiah').map(chunk => [chunk.id, 1]));
   equal(getCampaignProgress(progress).completedBooks, 1);
