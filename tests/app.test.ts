@@ -3,6 +3,7 @@ import './typing.test.ts';
 import './memory.test.ts';
 import './arcade.test.ts';
 import './campaign-journey.test.ts';
+import './active-typing.test.ts';
 import './persistence.test.ts';
 import './multiplayer.test.ts';
 import './stronghold.test.ts';

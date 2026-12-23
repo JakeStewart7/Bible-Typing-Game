@@ -56,6 +56,10 @@ export function initControls(config: AppConfig) {
                 <div><strong>Sound effects</strong></div>
                 <button id="sound-toggle" class="sound-switch" aria-label="Toggle sound effects" aria-pressed="true" title="Typing and completion feedback."><i></i><span>On</span></button>
               </div>
+              <div class="setting-row">
+                <div><strong>Journey active stats</strong><small>Active WPM without idle time</small></div>
+                <button id="journey-stats-toggle" class="sound-switch" aria-label="Toggle Journey active typing stats" aria-pressed="false" title="Show WPM, active time, and pause count in Journey mode."><i></i><span>Off</span></button>
+              </div>
               <div class="setting-row music-setting" title="Control music playback and volume."><div><strong>Background music</strong></div><div id="music-slot"></div></div>
             </div>
           </div>
@@ -312,6 +316,7 @@ export function initControls(config: AppConfig) {
     playlistListEl: requireElement('playlist-list', HTMLElement),
     playlistStatusEl: requireElement('playlist-status', HTMLElement),
     resultAnalysisEl: requireElement('result-analysis', HTMLElement),
+    journeyAdvancedStatsEl: requireElement('journey-advanced-stats', HTMLElement),
     campaignScreenEl: requireElement('campaign-screen', HTMLElement),
     multiplayerScreenEl: requireElement('multiplayer-screen', HTMLElement),
     campaignContentEl: requireElement('campaign-content', HTMLElement),

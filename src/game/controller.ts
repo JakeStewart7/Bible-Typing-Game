@@ -43,6 +43,8 @@ import {
 } from '../typing/chapter-reader';
 import { createFrameScheduler } from '../shared/frame-scheduler';
 import { renderTypingChrome, updateTypingInput } from '../typing/session';
+import { ActiveTypingTracker } from './active-typing';
+import { getTypingProgressLength } from './stats';
 
 type Controls = {
   hudEl: HTMLElement; textEl: HTMLElement; chapterReaderEl: HTMLElement;
@@ -63,6 +65,7 @@ type Controls = {
   memoryLibraryEl: HTMLElement; practiceFavoritesEl: HTMLElement;
   memoryFavoritesEl: HTMLElement; memoryRecentEl: HTMLElement;
   resultAnalysisEl: HTMLElement;
+  journeyAdvancedStatsEl: HTMLElement;
   populateBooks: () => void; populateChapters: (preferred?: number) => void;
   populateVerses: () => Promise<void>; constrainEndVerses: () => void;
   setPickerVerseProgress: (progress: Record<string, number>) => void;
@@ -83,7 +86,7 @@ export function initGameControllers(
     defenseGameEl, faithCountEl, fortressHealthEl, waveCountEl, defeatedCountEl,
     battlePathEl, battleMessageEl,
     readyIndicatorEl, favoritePassageEl, recallPromptEl, memoryLibraryEl,
-    practiceFavoritesEl, memoryFavoritesEl, memoryRecentEl, resultAnalysisEl,
+    practiceFavoritesEl,     memoryFavoritesEl, memoryRecentEl, resultAnalysisEl, journeyAdvancedStatsEl,
     populateBooks, populateChapters, populateVerses, constrainEndVerses, setPickerVerseProgress } = controls;
   let hudInterval: number | undefined;
   let hasCompleted = false;
@@ -139,6 +142,7 @@ export function initGameControllers(
   });
   let campaignAutoAdvance = false;
   let campaignRun: CampaignRunStats | null = null;
+  let journeyAdvancedStatsEnabled = stateRepository.readJourneyAdvancedStats();
 
   function renderDefense() {
     defenseView.render(defense);
@@ -298,7 +302,10 @@ export function initGameControllers(
       queueReaderPosition();
     }
     window.clearInterval(hudInterval);
-    hudInterval = window.setInterval(() => renderStats(hudEl, calculateStats(game)), 250);
+    hudInterval = window.setInterval(() => {
+      renderStats(hudEl, calculateStats(game));
+      renderJourneyAdvancedStats();
+    }, 250);
     focusInput();
     if (!campaignAutoAdvance) showReadyIndicator();
     updateHintState();
@@ -337,7 +344,7 @@ export function initGameControllers(
         campaignHooks.startNext(following);
         return;
       }
-      stats = summarizeCampaignRun(campaignRun);
+      stats = summarizeCampaignRun(campaignRun, journeyAdvancedStatsEnabled);
     }
     updateUI(false);
     resultStatsEl.innerHTML = [
@@ -406,6 +413,7 @@ export function initGameControllers(
   inputEl.addEventListener('input', () => {
     const mode = gameModeEl.value;
     const inputUpdate = updateTypingInput(game, inputEl.value);
+    if (campaignChunk && campaignRun) campaignRun.activeTyping.recordInput();
     if (game.typed.length >= revealedHintEnd) {
       revealedHintWordIndex = null;
       revealedHintEnd = -1;
@@ -426,6 +434,7 @@ export function initGameControllers(
     }
     if (game.typed.length !== inputUpdate.previousLength) promptedHintWordIndex = null;
     if (inputUpdate.completed) {
+      if (campaignRun) campaignRun.activeTyping.suspend();
       typingRenderScheduler.cancel();
       finishGame();
     } else {
@@ -621,6 +630,7 @@ export function initGameControllers(
       setMode();
       restartGame();
       campaignAutoAdvance = false;
+      renderJourneyAdvancedStats();
     },
     setCampaignHooks: (hooks: NonNullable<typeof campaignHooks>) => {
       campaignHooks = hooks;
@@ -628,6 +638,11 @@ export function initGameControllers(
     },
     setPlaylistHooks: (hooks: NonNullable<typeof playlistHooks>) => { playlistHooks = hooks; },
     setTextVisibility,
+    setJourneyAdvancedStatsEnabled: (enabled: boolean) => {
+      journeyAdvancedStatsEnabled = enabled;
+      stateRepository.writeJourneyAdvancedStats(enabled);
+      renderJourneyAdvancedStats();
+    },
     getActivePassage: (): PassageReference | null => activePassage ? { ...activePassage } : null,
     loadPassage,
     showPracticeReader: () => {
@@ -647,6 +662,34 @@ export function initGameControllers(
     void readyIndicatorEl.offsetWidth;
     readyIndicatorEl.classList.add('show');
     playReady();
+  }
+
+  function renderJourneyAdvancedStats(): void {
+    const visible = journeyAdvancedStatsEnabled && campaignChunk !== null && campaignRun !== null;
+    journeyAdvancedStatsEl.classList.toggle('is-hidden', !visible);
+    if (!visible || !campaignRun) return;
+    const timing = campaignRun.activeTyping.snapshot();
+    const activeSeconds = timing.activeMs / 1000;
+    const currentChars = hasCompleted ? 0 : getTypingProgressLength(game);
+    const totalChars = campaignRun.chars + currentChars;
+    const activeWpm = activeSeconds > 0
+      ? Math.round(((totalChars / 5) / activeSeconds) * 60)
+      : 0;
+    const accuracyTotal = campaignRun.accuracyTotal + (hasCompleted ? 0 : game.accuracyTotal);
+    const accuracyCorrect = campaignRun.accuracyCorrect + (hasCompleted ? 0 : game.accuracyCorrect);
+    const accuracy = accuracyTotal === 0
+      ? 100
+      : Math.round(accuracyCorrect / accuracyTotal * 100);
+    const items = [
+      ['Net', `${activeWpm} WPM`],
+      ['Active', formatActiveTime(activeSeconds)],
+      ['Accuracy', `${accuracy}%`],
+      ['Pauses', `${timing.pauses}`]
+    ];
+    journeyAdvancedStatsEl.innerHTML = items.map(([label, value]) =>
+      `<div><span>${label}</span><strong>${value}</strong></div>`
+    ).join('');
+    journeyAdvancedStatsEl.classList.toggle('is-idle', timing.idle && campaignRun.chars > 0);
   }
 
   function updateHintState(): void {
@@ -759,6 +802,7 @@ type CampaignRunStats = {
   elapsedMs: number;
   verses: number;
   chapters: Set<number>;
+  activeTyping: ActiveTypingTracker;
 };
 
 function emptyCampaignRun(chunk: CampaignChunk): CampaignRunStats {
@@ -769,16 +813,25 @@ function emptyCampaignRun(chunk: CampaignChunk): CampaignRunStats {
     accuracyTotal: 0,
     elapsedMs: 0,
     verses: 0,
-    chapters: new Set()
+    chapters: new Set(),
+    activeTyping: new ActiveTypingTracker()
   };
 }
 
-function summarizeCampaignRun(run: CampaignRunStats): ReturnType<typeof calculateStats> {
-  const time = run.elapsedMs / 1000;
+function summarizeCampaignRun(
+  run: CampaignRunStats,
+  useActiveTime: boolean
+): ReturnType<typeof calculateStats> {
+  const time = (useActiveTime ? run.activeTyping.snapshot().activeMs : run.elapsedMs) / 1000;
   return {
     time: Math.floor(time),
     wpm: time > 0 ? Math.round(((run.chars / 5) / time) * 60) : 0,
     accuracy: run.accuracyTotal === 0 ? 100 : Math.round(run.accuracyCorrect / run.accuracyTotal * 100),
     progress: 100
   };
+}
+
+function formatActiveTime(seconds: number): string {
+  const rounded = Math.floor(seconds);
+  return `${Math.floor(rounded / 60)}:${String(rounded % 60).padStart(2, '0')}`;
 }

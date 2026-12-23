@@ -168,7 +168,13 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
 .campaign-play .ready-indicator { display: none; }
 .campaign-play .text-display { min-height: min(52vh, 34rem); max-height: calc(100vh - 18rem); padding: .75rem clamp(1rem, 4vw, 3rem) 6.5rem; font-size: clamp(1.18rem, 1.8vw, 1.48rem); scroll-behavior: smooth; scrollbar-gutter: stable; }
 .campaign-play .chapter-reader { max-width: 72ch; padding: 1.5rem 0 3rem; }
-.campaign-play .chapter-reader-verse.is-active { margin: .15rem 0; padding: .42rem .75rem; border-left: 3px solid var(--page-accent); background: color-mix(in srgb, var(--page-accent-soft) 72%, white); }
+.campaign-play .chapter-reader-verse.is-active { margin: .15rem 0; padding: .42rem .75rem; background: transparent; }
+.campaign-play .floating-caret { background: var(--journey-accent); box-shadow: none; animation: none; }
 .campaign-play .typed-area { position: sticky; z-index: 10; bottom: 0; margin: 0; padding: 1rem clamp(1rem, 4vw, 3rem) 1.15rem; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--page-surface) 94%, transparent); box-shadow: 0 -12px 35px #143d3512; backdrop-filter: blur(18px); }
 .campaign-play .typing-input { height: 3.5rem; border-width: 2px; border-radius: .9rem; font-size: 1rem; box-shadow: 0 6px 22px #143d3510; }
 .campaign-play .status { position: absolute; inset: auto 0 .25rem; padding-left: 1rem; pointer-events: none; }
+.journey-advanced-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; margin: -.15rem 0 .75rem; }
+.journey-advanced-stats > div { display: grid; gap: .15rem; padding: .65rem .75rem; border: 1px solid var(--page-border); border-radius: .8rem; background: #fff; box-shadow: 0 4px 16px #143d350d; }
+.journey-advanced-stats span { color: var(--muted); font-size: var(--text-label); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.journey-advanced-stats strong { color: var(--green-dark); font-size: 1rem; }
+.journey-advanced-stats.is-idle > div:last-child strong { color: #a06e0d; }

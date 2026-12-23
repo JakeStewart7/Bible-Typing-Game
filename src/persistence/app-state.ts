@@ -70,6 +70,11 @@ const cursorSmoothingValue: StoredValue<boolean> = {
   decode: decodeJson((value): value is boolean => typeof value === 'boolean')
 };
 
+const journeyAdvancedStatsValue: StoredValue<boolean> = {
+  key: 'verseTypeJourneyAdvancedStats',
+  decode: decodeJson((value): value is boolean => typeof value === 'boolean')
+};
+
 export class AppStateRepository {
   private readonly storage: AppStorage;
 
@@ -134,6 +139,14 @@ export class AppStateRepository {
 
   writeCursorSmoothing(enabled: boolean): void {
     this.storage.write(cursorSmoothingValue, enabled);
+  }
+
+  readJourneyAdvancedStats(): boolean {
+    return this.storage.read(journeyAdvancedStatsValue, false);
+  }
+
+  writeJourneyAdvancedStats(enabled: boolean): void {
+    this.storage.write(journeyAdvancedStatsValue, enabled);
   }
 }
 

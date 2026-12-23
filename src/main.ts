@@ -40,6 +40,7 @@ const stateRepository = new AppStateRepository(storage);
 const profileRepository = new ProfileRepository(storage);
 const appShell = document.querySelector<HTMLElement>('.app-shell');
 const cursorSmoothingToggle = document.getElementById('cursor-smoothing-toggle');
+const journeyStatsToggle = document.getElementById('journey-stats-toggle');
 let cursorSmoothingEnabled = stateRepository.readCursorSmoothing();
 applyCursorSmoothing();
 const multiplayerController = createMultiplayerController(
@@ -233,6 +234,20 @@ cursorSmoothingToggle?.addEventListener('click', () => {
   stateRepository.writeCursorSmoothing(cursorSmoothingEnabled);
   applyCursorSmoothing();
 });
+
+journeyStatsToggle?.addEventListener('click', () => {
+  const enabled = journeyStatsToggle.getAttribute('aria-pressed') !== 'true';
+  gameController.setJourneyAdvancedStatsEnabled(enabled);
+  applyJourneyStatsSetting(enabled);
+});
+
+function applyJourneyStatsSetting(enabled = stateRepository.readJourneyAdvancedStats()): void {
+  journeyStatsToggle?.setAttribute('aria-pressed', String(enabled));
+  const label = journeyStatsToggle?.querySelector('span');
+  if (label) label.textContent = enabled ? 'On' : 'Off';
+}
+
+applyJourneyStatsSetting();
 
 function applyCursorSmoothing(): void {
   setCaretSmoothingEnabled(cursorSmoothingEnabled);
