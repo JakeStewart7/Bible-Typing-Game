@@ -1,5 +1,6 @@
 import type { Game } from '../game/state';
 import type { ChapterReader } from '../typing/chapter-reader';
+import { syncTypingEcho } from './caret';
 import {
   createTypingRenderState,
   updateCharacterElement,
@@ -18,6 +19,7 @@ type RenderedChapter = {
   wordElements: HTMLElement[];
   verseElements: Array<{ element: HTMLElement; start: number; end: number }>;
   currentVerse: number | null;
+  typedLength: number;
 };
 
 const renderedChapters = new WeakMap<HTMLElement, RenderedChapter>();
@@ -46,7 +48,8 @@ export function renderChapterReader(
         start: Number(element.dataset.startIndex),
         end: Number(element.dataset.endIndex)
       })),
-      currentVerse: null
+      currentVerse: null,
+      typedLength: 0
     };
     renderedChapters.set(readerEl, rendered);
   }
@@ -64,6 +67,10 @@ export function renderChapterReader(
   rendered.characterElements.forEach((element, characterIndex) => {
     updateCharacterElement(element, characterIndex, state);
   });
+  if (journeyCursor === game.typed.length && journeyCursor === rendered.typedLength + 1) {
+    syncTypingEcho(container, rendered.characterElements[journeyCursor - 1]);
+  }
+  rendered.typedLength = game.typed.length;
   const currentIndex = Math.min(journeyCursor ?? game.typed.length, Math.max(0, game.chars.length - 1));
   const currentVerse = rendered.verseElements.find(item => currentIndex >= item.start && currentIndex <= item.end)
     ?? rendered.verseElements.at(-1);

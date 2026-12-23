@@ -183,12 +183,13 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
   bottom: 100%;
   left: 50%;
   transform: translateX(-50%);
-  font-size: .82em;
-  line-height: 1.1;
-  color: #57431e;
+  font: 500 .72em/1.3 Manrope, sans-serif;
+  color: rgb(87 67 30 / 55%);
   pointer-events: none;
   user-select: none;
 }
+.app-shell[data-journey-font-style="sans"] .campaign-play .char[data-typed]::before { font-family: "DM Mono", monospace; }
+.campaign-play .char[data-echo-pending]::before { visibility: hidden; }
 .campaign-play .char.error-highlight::before {
   z-index: 1;
   min-width: 1ch;

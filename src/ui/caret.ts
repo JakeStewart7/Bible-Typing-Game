@@ -15,6 +15,8 @@ type CaretMotion = {
   boostActive: boolean;
   lastTime: number;
   frame: number;
+  pendingEcho?: HTMLElement;
+  revealAt?: number;
 };
 
 const motions = new WeakMap<HTMLElement, CaretMotion>();
@@ -33,21 +35,40 @@ export function getCaretElement(container: HTMLElement): HTMLElement | undefined
   return motions.get(container)?.element;
 }
 
+export function syncTypingEcho(container: HTMLElement, echo: HTMLElement | undefined): void {
+  const motion = motions.get(container);
+  if (!motion || !echo || !smoothingEnabled) return;
+  // Finish the previous keystroke before following a faster one.
+  if (motion.pendingEcho) teleportToTarget(motion);
+  motion.pendingEcho = echo;
+  echo.setAttribute('data-echo-pending', '');
+}
+
 export function updateCaretPosition(
   container: HTMLElement,
   game: Game,
   movement: CaretMovement = 'track'
 ): void {
   const target = findCaretTarget(container);
-  if (!target) return;
+  let motion = motions.get(container);
+  if (!target) {
+    if (motion) revealEcho(motion);
+    return;
+  }
   keepTargetVisible(container, target);
 
-  let motion = motions.get(container);
   if (!motion) {
     motion = createMotion(container, target);
   } else {
     attachCaret(container, motion);
     const changedLine = Math.abs(target.y - motion.targetY) > target.height / 2;
+    if (motion.pendingEcho && motion.revealAt === undefined) {
+      motion.revealAt = (motion.x + target.x) / 2;
+      if (changedLine || target.x <= motion.x) movement = 'teleport';
+      else movement = 'boost';
+    } else if (motion.pendingEcho && (changedLine || target.x !== motion.targetX)) {
+      revealEcho(motion);
+    }
     motion.targetX = target.x;
     motion.targetY = target.y;
     motion.targetHeight = target.height;
@@ -126,6 +147,7 @@ function attachCaret(container: HTMLElement, motion: CaretMotion): void {
 }
 
 function teleportToTarget(motion: CaretMotion): void {
+  revealEcho(motion);
   cancelAnimationFrame(motion.frame);
   motion.x = motion.targetX;
   motion.y = motion.targetY;
@@ -199,7 +221,14 @@ function approach(current: number, target: number, maximumChange: number): numbe
     : current + Math.sign(difference) * maximumChange;
 }
 
+function revealEcho(motion: CaretMotion): void {
+  motion.pendingEcho?.removeAttribute('data-echo-pending');
+  motion.pendingEcho = undefined;
+  motion.revealAt = undefined;
+}
+
 function renderPosition(motion: CaretMotion): void {
+  if (motion.revealAt !== undefined && motion.x >= motion.revealAt) revealEcho(motion);
   motion.element.style.transform = `translate3d(${motion.x}px, ${motion.y}px, 0)`;
   motion.element.style.height = `${motion.height}px`;
 }
