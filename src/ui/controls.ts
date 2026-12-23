@@ -60,6 +60,13 @@ export function initControls(config: AppConfig) {
                 <div><strong>Journey active stats</strong><small>Active WPM without idle time</small></div>
                 <button id="journey-stats-toggle" class="sound-switch" aria-label="Toggle Journey active typing stats" aria-pressed="false" title="Show WPM, active time, and pause count in Journey mode."><i></i><span>Off</span></button>
               </div>
+              <div class="setting-row journey-reader-settings">
+                <div><strong>Journey reading</strong><small>Text size and type style</small></div>
+                <div class="journey-reader-options">
+                  <label><span class="sr-only">Journey text size</span><select id="journey-font-size"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
+                  <label><span class="sr-only">Journey font style</span><select id="journey-font-style"><option value="serif">Serif</option><option value="sans">Sans</option><option value="mono">Mono</option></select></label>
+                </div>
+              </div>
               <div class="setting-row music-setting" title="Control music playback and volume."><div><strong>Background music</strong></div><div id="music-slot"></div></div>
             </div>
           </div>

@@ -16,6 +16,8 @@ type RenderedChapter = {
   reader: ChapterReader;
   characterElements: HTMLElement[];
   wordElements: HTMLElement[];
+  verseElements: Array<{ element: HTMLElement; start: number; end: number }>;
+  currentVerse: number | null;
 };
 
 const renderedChapters = new WeakMap<HTMLElement, RenderedChapter>();
@@ -37,7 +39,13 @@ export function renderChapterReader(
     rendered = {
       reader,
       characterElements: [...readerEl.querySelectorAll<HTMLElement>('.chapter-reader-verse.is-active .char')],
-      wordElements: [...readerEl.querySelectorAll<HTMLElement>('.chapter-reader-verse.is-active .word')]
+      wordElements: [...readerEl.querySelectorAll<HTMLElement>('.chapter-reader-verse.is-active .word')],
+      verseElements: [...readerEl.querySelectorAll<HTMLElement>('.chapter-reader-verse.is-active')].map(element => ({
+        element,
+        start: Number(element.dataset.startIndex),
+        end: Number(element.dataset.endIndex)
+      })),
+      currentVerse: null
     };
     renderedChapters.set(readerEl, rendered);
   }
@@ -54,6 +62,18 @@ export function renderChapterReader(
   rendered.characterElements.forEach((element, characterIndex) => {
     updateCharacterElement(element, characterIndex, state);
   });
+  const currentIndex = Math.min(game.typed.length, Math.max(0, game.chars.length - 1));
+  const currentVerse = rendered.verseElements.find(item => currentIndex >= item.start && currentIndex <= item.end)
+    ?? rendered.verseElements.at(-1);
+  const currentVerseNumber = currentVerse ? Number(currentVerse.element.dataset.verse) : null;
+  if (rendered.currentVerse !== currentVerseNumber) {
+    rendered.verseElements.forEach(item => item.element.classList.toggle('is-current-verse', item === currentVerse));
+    rendered.currentVerse = currentVerseNumber;
+    if (currentVerse) {
+      const top = currentVerse.element.offsetTop - container.clientHeight * .24;
+      container.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+  }
 }
 
 export function positionReaderAtActiveRange(container: HTMLElement, readerEl: HTMLElement): void {
@@ -74,6 +94,7 @@ function buildChapter(
       ? 'chapter-reader-verse is-active'
       : 'chapter-reader-verse is-context';
     verseEl.dataset.verse = String(verse.verse);
+    verseEl.dataset.startIndex = String(state.characterIndex);
     const numberEl = document.createElement('span');
     numberEl.className = 'verse-number';
     numberEl.textContent = String(verse.verse);
@@ -87,6 +108,7 @@ function buildChapter(
     } else {
       verseEl.append(` ${verse.text}`);
     }
+    verseEl.dataset.endIndex = String(Math.max(state.characterIndex - 1, Number(verseEl.dataset.startIndex)));
     readerEl.appendChild(verseEl);
   }
 }

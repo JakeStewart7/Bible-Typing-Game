@@ -75,6 +75,18 @@ const journeyAdvancedStatsValue: StoredValue<boolean> = {
   decode: decodeJson((value): value is boolean => typeof value === 'boolean')
 };
 
+const journeyReaderFontSizeValue: StoredValue<'small' | 'medium' | 'large'> = {
+  key: 'verseTypeJourneyReaderFontSize',
+  decode: decodeJson((value): value is 'small' | 'medium' | 'large' =>
+    value === 'small' || value === 'medium' || value === 'large')
+};
+
+const journeyReaderFontStyleValue: StoredValue<'serif' | 'sans' | 'mono'> = {
+  key: 'verseTypeJourneyReaderFontStyle',
+  decode: decodeJson((value): value is 'serif' | 'sans' | 'mono' =>
+    value === 'serif' || value === 'sans' || value === 'mono')
+};
+
 export class AppStateRepository {
   private readonly storage: AppStorage;
 
@@ -147,6 +159,22 @@ export class AppStateRepository {
 
   writeJourneyAdvancedStats(enabled: boolean): void {
     this.storage.write(journeyAdvancedStatsValue, enabled);
+  }
+
+  readJourneyReaderFontSize(): 'small' | 'medium' | 'large' {
+    return this.storage.read(journeyReaderFontSizeValue, 'medium');
+  }
+
+  writeJourneyReaderFontSize(value: 'small' | 'medium' | 'large'): void {
+    this.storage.write(journeyReaderFontSizeValue, value);
+  }
+
+  readJourneyReaderFontStyle(): 'serif' | 'sans' | 'mono' {
+    return this.storage.read(journeyReaderFontStyleValue, 'serif');
+  }
+
+  writeJourneyReaderFontStyle(value: 'serif' | 'sans' | 'mono'): void {
+    this.storage.write(journeyReaderFontStyleValue, value);
   }
 }
 

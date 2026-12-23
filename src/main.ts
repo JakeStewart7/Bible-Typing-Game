@@ -41,6 +41,8 @@ const profileRepository = new ProfileRepository(storage);
 const appShell = document.querySelector<HTMLElement>('.app-shell');
 const cursorSmoothingToggle = document.getElementById('cursor-smoothing-toggle');
 const journeyStatsToggle = document.getElementById('journey-stats-toggle');
+const journeyFontSize = document.getElementById('journey-font-size') as HTMLSelectElement | null;
+const journeyFontStyle = document.getElementById('journey-font-style') as HTMLSelectElement | null;
 let cursorSmoothingEnabled = stateRepository.readCursorSmoothing();
 applyCursorSmoothing();
 const multiplayerController = createMultiplayerController(
@@ -116,6 +118,26 @@ gameController.setCampaignHooks({
     void fetchCampaignChunk(chunk);
   }
 });
+
+journeyFontSize?.addEventListener('change', () => {
+  const value = journeyFontSize.value as 'small' | 'medium' | 'large';
+  stateRepository.writeJourneyReaderFontSize(value);
+  applyJourneyReaderPreferences();
+});
+journeyFontStyle?.addEventListener('change', () => {
+  const value = journeyFontStyle.value as 'serif' | 'sans' | 'mono';
+  stateRepository.writeJourneyReaderFontStyle(value);
+  applyJourneyReaderPreferences();
+});
+
+function applyJourneyReaderPreferences(): void {
+  const size = stateRepository.readJourneyReaderFontSize();
+  const style = stateRepository.readJourneyReaderFontStyle();
+  if (journeyFontSize) journeyFontSize.value = size;
+  if (journeyFontStyle) journeyFontStyle.value = style;
+  appShell?.setAttribute('data-journey-font-size', size);
+  appShell?.setAttribute('data-journey-font-style', style);
+}
 
 async function fetchCampaignChunk(chunk: CampaignChunk): Promise<void> {
   const data = await fetchChapter(chunk.book, chunk.chapter, 'kjv', false);
@@ -248,6 +270,7 @@ function applyJourneyStatsSetting(enabled = stateRepository.readJourneyAdvancedS
 }
 
 applyJourneyStatsSetting();
+applyJourneyReaderPreferences();
 
 function applyCursorSmoothing(): void {
   setCaretSmoothingEnabled(cursorSmoothingEnabled);

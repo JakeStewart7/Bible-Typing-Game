@@ -168,7 +168,10 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
 .campaign-play .ready-indicator { display: none; }
 .campaign-play .text-display { min-height: min(52vh, 34rem); max-height: calc(100vh - 18rem); padding: .75rem clamp(1rem, 4vw, 3rem) 6.5rem; font-size: clamp(1.18rem, 1.8vw, 1.48rem); scroll-behavior: smooth; scrollbar-gutter: stable; }
 .campaign-play .chapter-reader { max-width: 72ch; padding: 1.5rem 0 3rem; }
-.campaign-play .chapter-reader-verse.is-active { margin: .15rem 0; padding: .42rem .75rem; background: transparent; }
+.campaign-play .chapter-reader-verse.is-active { position: relative; margin: .15rem 0; padding: .42rem .75rem; background: transparent; }
+.campaign-play .chapter-reader-verse.is-current-verse { color: var(--ink); }
+.campaign-play .chapter-reader-verse.is-current-verse::before { content: ""; position: absolute; inset: .3rem auto .3rem -.25rem; width: .2rem; border-radius: 99px; background: var(--journey-accent); box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--journey-accent) 12%, transparent); }
+.campaign-play .chapter-reader-verse.is-current-verse .verse-number { color: var(--journey-accent); font-size: .78em; font-weight: 900; }
 .campaign-play .floating-caret { background: var(--journey-accent); box-shadow: none; animation: none; }
 .campaign-play .typed-area { position: sticky; z-index: 10; bottom: 0; margin: 0; padding: 1rem clamp(1rem, 4vw, 3rem) 1.15rem; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--page-surface) 94%, transparent); box-shadow: 0 -12px 35px #143d3512; backdrop-filter: blur(18px); }
 .campaign-play .typing-input { height: 3.5rem; border-width: 2px; border-radius: .9rem; font-size: 1rem; box-shadow: 0 6px 22px #143d3510; }
@@ -178,3 +181,18 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
 .journey-advanced-stats span { color: var(--muted); font-size: var(--text-label); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .journey-advanced-stats strong { color: var(--green-dark); font-size: 1rem; }
 .journey-advanced-stats.is-idle > div:last-child strong { color: #a06e0d; }
+.campaign-play .hud { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--page-border); border-radius: .8rem; background: var(--page-border); }
+.campaign-play .hud .stat { min-width: 0; padding: .65rem .75rem; border: 0; border-radius: 0; box-shadow: none; }
+.campaign-play .hud .stat-icon { width: 1.7rem; height: 1.7rem; font-size: .85rem; }
+.campaign-play .hud .stat-value { font-size: .92rem; }
+.campaign-play .hud .stat-label { font-size: .62rem; }
+.campaign-play .journey-advanced-stats { gap: 1px; overflow: hidden; border: 1px solid var(--page-border); border-radius: .8rem; background: var(--page-border); }
+.campaign-play .journey-advanced-stats > div { min-width: 0; padding: .55rem .7rem; border: 0; border-radius: 0; background: var(--page-surface); box-shadow: none; }
+.campaign-play .journey-advanced-stats strong { font-size: .9rem; }
+.campaign-play .journey-advanced-stats span { font-size: .62rem; }
+.campaign-play .text-display { font-family: "Playfair Display", Georgia, serif; }
+.app-shell[data-journey-font-style="sans"] .campaign-play .text-display { font-family: Manrope, sans-serif; }
+.app-shell[data-journey-font-style="mono"] .campaign-play .text-display { font-family: "DM Mono", monospace; }
+.app-shell[data-journey-font-size="small"] .campaign-play .text-display { font-size: clamp(1rem, 1.35vw, 1.2rem); line-height: 1.75; }
+.app-shell[data-journey-font-size="medium"] .campaign-play .text-display { font-size: clamp(1.18rem, 1.65vw, 1.42rem); line-height: 1.85; }
+.app-shell[data-journey-font-size="large"] .campaign-play .text-display { font-size: clamp(1.4rem, 2vw, 1.7rem); line-height: 1.9; }
