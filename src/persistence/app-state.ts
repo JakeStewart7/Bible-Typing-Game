@@ -70,6 +70,25 @@ const cursorSmoothingValue: StoredValue<boolean> = {
   decode: decodeJson((value): value is boolean => typeof value === 'boolean')
 };
 
+const journeyAdvancedStatsValue: StoredValue<boolean> = {
+  key: 'verseTypeJourneyAdvancedStats',
+  decode: decodeJson((value): value is boolean => typeof value === 'boolean')
+};
+
+export type JourneyFontSize = 'very-small' | 'small' | 'medium' | 'large' | 'very-large';
+
+const journeyReaderFontSizeValue: StoredValue<JourneyFontSize> = {
+  key: 'verseTypeJourneyReaderFontSize',
+  decode: decodeJson((value): value is JourneyFontSize =>
+    value === 'very-small' || value === 'small' || value === 'medium' || value === 'large' || value === 'very-large')
+};
+
+const journeyReaderFontStyleValue: StoredValue<'serif' | 'sans' | 'mono'> = {
+  key: 'verseTypeJourneyReaderFontStyle',
+  decode: decodeJson((value): value is 'serif' | 'sans' | 'mono' =>
+    value === 'serif' || value === 'sans' || value === 'mono')
+};
+
 export class AppStateRepository {
   private readonly storage: AppStorage;
 
@@ -134,6 +153,30 @@ export class AppStateRepository {
 
   writeCursorSmoothing(enabled: boolean): void {
     this.storage.write(cursorSmoothingValue, enabled);
+  }
+
+  readJourneyAdvancedStats(): boolean {
+    return this.storage.read(journeyAdvancedStatsValue, false);
+  }
+
+  writeJourneyAdvancedStats(enabled: boolean): void {
+    this.storage.write(journeyAdvancedStatsValue, enabled);
+  }
+
+  readJourneyReaderFontSize(): JourneyFontSize {
+    return this.storage.read(journeyReaderFontSizeValue, 'medium');
+  }
+
+  writeJourneyReaderFontSize(value: JourneyFontSize): void {
+    this.storage.write(journeyReaderFontSizeValue, value);
+  }
+
+  readJourneyReaderFontStyle(): 'serif' | 'sans' | 'mono' {
+    return this.storage.read(journeyReaderFontStyleValue, 'mono');
+  }
+
+  writeJourneyReaderFontStyle(value: 'serif' | 'sans' | 'mono'): void {
+    this.storage.write(journeyReaderFontStyleValue, value);
   }
 }
 

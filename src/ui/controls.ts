@@ -56,6 +56,17 @@ export function initControls(config: AppConfig) {
                 <div><strong>Sound effects</strong></div>
                 <button id="sound-toggle" class="sound-switch" aria-label="Toggle sound effects" aria-pressed="true" title="Typing and completion feedback."><i></i><span>On</span></button>
               </div>
+              <div class="setting-row">
+                <div><strong>Journey active stats</strong><small>Active WPM without idle time</small></div>
+                <button id="journey-stats-toggle" class="sound-switch" aria-label="Toggle Journey active typing stats" aria-pressed="false" title="Exclude idle time from WPM and show pauses instead of completion."><i></i><span>Off</span></button>
+              </div>
+              <div class="setting-row journey-reader-settings">
+                <div><strong>Journey reading</strong><small>Text size and type style</small></div>
+                <div class="journey-reader-options">
+                  <label><span class="sr-only">Journey text size</span><select id="journey-font-size"><option value="very-small">Very small</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option><option value="very-large">Very large</option></select></label>
+                  <label><span class="sr-only">Journey font style</span><select id="journey-font-style"><option value="serif">Serif</option><option value="sans">Sans</option><option value="mono">Mono</option></select></label>
+                </div>
+              </div>
               <div class="setting-row music-setting" title="Control music playback and volume."><div><strong>Background music</strong></div><div id="music-slot"></div></div>
             </div>
           </div>
@@ -114,18 +125,18 @@ export function initControls(config: AppConfig) {
       <section id="campaign-screen" class="app-page campaign-screen is-hidden">
         ${menuNavigationMarkup()}
         <header class="page-header campaign-header">
-          <div><div class="eyebrow">The Scripture Journey</div><h2 title="Complete passages, chapters, and books at your own pace.">Journey</h2></div>
-          <div class="campaign-summary"><strong id="campaign-total-stars">0 light</strong><span id="campaign-total-progress">0 of 0 passages</span></div>
+          <h2>Journey</h2>
+          <div class="campaign-summary"><span id="campaign-total-progress">0 of 0 passages</span></div>
         </header>
         <div class="campaign-toolbar">
           <button id="campaign-back" class="secondary-btn is-hidden">← All books</button>
-          <div id="campaign-breadcrumb">66 books · 1,189 chapters</div>
-          <label class="campaign-search" for="campaign-search"><span>Search books</span><input id="campaign-search" type="search" placeholder="Type a book name…" autocomplete="off"></label>
-          ${journeyDeveloperToggle}
+          <label class="campaign-search" for="campaign-search"><input id="campaign-search" type="search" aria-label="Search" placeholder="Search" autocomplete="off" enterkeyhint="go"></label>
+          <div id="campaign-breadcrumb" role="status"></div>
         </div>
         <button id="journey-continue" class="journey-continue is-hidden" type="button"></button>
-        ${journeyDeveloperPanel}
         <div id="campaign-content" class="campaign-content"></div>
+        ${journeyDeveloperToggle}
+        ${journeyDeveloperPanel}
       </section>
       ${multiplayerWorkspaceMarkup()}
       ${strongholdWorkspaceMarkup()}
@@ -312,12 +323,12 @@ export function initControls(config: AppConfig) {
     playlistListEl: requireElement('playlist-list', HTMLElement),
     playlistStatusEl: requireElement('playlist-status', HTMLElement),
     resultAnalysisEl: requireElement('result-analysis', HTMLElement),
+    journeyAdvancedStatsEl: requireElement('journey-advanced-stats', HTMLElement),
     campaignScreenEl: requireElement('campaign-screen', HTMLElement),
     multiplayerScreenEl: requireElement('multiplayer-screen', HTMLElement),
     campaignContentEl: requireElement('campaign-content', HTMLElement),
     campaignBackEl: requireElement('campaign-back', HTMLButtonElement),
     campaignBreadcrumbEl: requireElement('campaign-breadcrumb', HTMLElement),
-    campaignTotalStarsEl: requireElement('campaign-total-stars', HTMLElement),
     campaignTotalProgressEl: requireElement('campaign-total-progress', HTMLElement),
     campaignDevToolsEl: requireElement('campaign-dev-tools', HTMLElement),
     sidebarCampaignProgressEl: requireElement('sidebar-campaign-progress', HTMLElement),

@@ -73,23 +73,21 @@ export function getBookProgress(book: string, progress: CampaignProgress) {
   const chunks = createCampaignChunks(book);
   const completed = chunks.filter(chunk => (progress[chunk.id] ?? 0) > 0).length;
   const stars = chunks.reduce((total, chunk) => total + (progress[chunk.id] ?? 0), 0);
-  return { total: chunks.length, completed, stars, percent: chunks.length ? Math.round(completed / chunks.length * 100) : 0 };
+  const percent = completed === chunks.length && completed > 0 ? 100
+    : completed ? Math.min(99, Math.round(completed / chunks.length * 100)) : 0;
+  return { total: chunks.length, completed, stars, percent };
 }
 
 export function getCampaignProgress(progress: CampaignProgress) {
   const summaries = BOOKS.map(book => getBookProgress(book, progress));
-  const completedChapters = BOOKS.reduce((total, book) => {
-    const chapters = new Set(
-      createCampaignChunks(book)
-        .filter(chunk => (progress[chunk.id] ?? 0) > 0)
-        .map(chunk => chunk.chapter)
-    );
-    return total + [...chapters].filter(chapter =>
-      createCampaignChunks(book)
-        .filter(chunk => chunk.chapter === chapter)
-        .every(chunk => (progress[chunk.id] ?? 0) > 0)
-    ).length;
-  }, 0);
+  let completedChapters = 0;
+  for (const book of BOOKS) {
+    for (const [index, count] of (VERSE_COUNTS[book] ?? []).entries()) {
+      let verse = 1;
+      while (verse <= count && progress[`${book}:${index + 1}:${verse}-${verse}`]) verse++;
+      if (verse > count) completedChapters++;
+    }
+  }
   return {
     total: summaries.reduce((total, summary) => total + summary.total, 0),
     completed: summaries.reduce((total, summary) => total + summary.completed, 0),

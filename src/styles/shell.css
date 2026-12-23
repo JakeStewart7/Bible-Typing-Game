@@ -82,6 +82,7 @@
 .top-actions, .music-controls { display: flex; align-items: center; gap: 8px; }
 .icon-btn, .music-btn { border: 1px solid var(--border); background: white; color: var(--ink); min-width: 40px; height: 40px; border-radius: 12px; padding: 0 12px; }
 .volume-slider { width: 76px; accent-color: var(--green); }
+.music-credit { display: block; margin-top: 8px; color: var(--muted); font-size: var(--text-small); }
 .header-profile { position: absolute; left: 50%; top: 50%; width: 360px; height: 3.25rem; display: grid; grid-template-columns: 115px 1fr; align-items: center; column-gap: 14px; transform: translate(-50%, -50%); font-size: .68rem; }
 .level-summary { height: 100%; display: flex; justify-content: center; align-items: center; }
 .level-summary strong { font-size: 1.25rem; }
@@ -102,6 +103,11 @@
 .setting-row { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 18px; border-top: 1px solid #edf2ef; }
 .setting-row > div:first-child { display: grid; gap: 2px; }
 .setting-row strong { font-size: .875rem; }
+.setting-row small { color: var(--muted); font-size: .7rem; line-height: 1.25; }
+.settings-menu { max-height: calc(100dvh - 8rem); overflow-y: auto; }
+.journey-reader-settings { flex-wrap: wrap; gap: .5rem; }
+.journey-reader-options { display: flex; gap: .4rem; }
+.journey-reader-options select { width: 6.5rem; min-height: 2.5rem; height: 2.5rem; padding-inline: .5rem; font-size: .78rem; }
 .sound-switch { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border: 0; border-radius: 99px; color: white; background: var(--green); font-size: var(--text-small); font-weight: 800; }
 .sound-switch i { display: block; width: 21px; height: 21px; border-radius: 50%; background: white; box-shadow: 0 2px 6px #173f3830; }
 .sound-switch[aria-pressed="false"] { color: var(--muted); background: #dfe7e3; }

@@ -13,7 +13,7 @@ import type { CampaignChunk } from './campaign';
 import { fetchChapter } from './bible-api';
 import { normalizeChapterVerses, type ChapterVerse } from './typing/chapter-reader';
 import { appConfig } from './config';
-import { AppStateRepository } from './persistence/app-state';
+import { AppStateRepository, type JourneyFontSize } from './persistence/app-state';
 import { AppStorage } from './persistence/storage';
 import { ProfileRepository } from './persistence/profile-repository';
 import { applyPageTheme, themeForWorkspace } from './ui/page-theme';
@@ -27,11 +27,10 @@ import { LocalStrongholdConnection } from './stronghold/infrastructure/local-con
 import { readDeveloperOptions, writeDeveloperOptions } from './stronghold/infrastructure/developer-options.ts';
 import { initTooltips } from './ui/tooltips.ts';
 
-import trackDetermination from '../assets/music/determination.mp3';
-import trackApple from '../assets/music/apple_cider.ogg';
+import trackSkyeCuillin from '../assets/music/skye-cuillin.mp3';
 
 // bundle tracks for the music module to consume
-(window as Window & { __bundledMusic?: string[] }).__bundledMusic = [trackDetermination, trackApple];
+(window as Window & { __bundledMusic?: string[] }).__bundledMusic = [trackSkyeCuillin];
 
 const controls = initControls(appConfig);
 const tooltips = initTooltips();
@@ -41,6 +40,9 @@ const stateRepository = new AppStateRepository(storage);
 const profileRepository = new ProfileRepository(storage);
 const appShell = document.querySelector<HTMLElement>('.app-shell');
 const cursorSmoothingToggle = document.getElementById('cursor-smoothing-toggle');
+const journeyStatsToggle = document.getElementById('journey-stats-toggle');
+const journeyFontSize = document.getElementById('journey-font-size') as HTMLSelectElement | null;
+const journeyFontStyle = document.getElementById('journey-font-style') as HTMLSelectElement | null;
 let cursorSmoothingEnabled = stateRepository.readCursorSmoothing();
 applyCursorSmoothing();
 const multiplayerController = createMultiplayerController(
@@ -90,7 +92,6 @@ const campaignController = createCampaignController({
   contentEl: controls.campaignContentEl,
   backEl: controls.campaignBackEl,
   breadcrumbEl: controls.campaignBreadcrumbEl,
-  totalStarsEl: controls.campaignTotalStarsEl,
   totalProgressEl: controls.campaignTotalProgressEl,
   devToolsEl: controls.campaignDevToolsEl,
   sidebarProgressEl: controls.sidebarCampaignProgressEl,
@@ -103,20 +104,38 @@ startCampaignChunk = (chunk, verses) => {
   gameController.startCampaignChunk(chunk, verses);
 };
 gameController.setCampaignHooks({
-  save: campaignController.saveChunk,
+  checkpoint: campaignController.checkpoint,
   savePassage: campaignController.savePassage,
   progress: campaignController.getProgress,
   celebrateBook: campaignController.celebrateBook,
-  returnToMenu: book => {
-    const journeyPosition = stateRepository.readJourneyPosition();
+  returnToMenu: (book, chapter) => {
     showWorkspace('campaign');
-    if (journeyPosition) campaignController.renderBook(journeyPosition.book);
-    campaignController.renderBook(book);
+    campaignController.renderBook(book, chapter);
   },
   startNext: chunk => {
     void fetchCampaignChunk(chunk);
   }
 });
+
+journeyFontSize?.addEventListener('change', () => {
+  const value = journeyFontSize.value as JourneyFontSize;
+  stateRepository.writeJourneyReaderFontSize(value);
+  applyJourneyReaderPreferences();
+});
+journeyFontStyle?.addEventListener('change', () => {
+  const value = journeyFontStyle.value as 'serif' | 'sans' | 'mono';
+  stateRepository.writeJourneyReaderFontStyle(value);
+  applyJourneyReaderPreferences();
+});
+
+function applyJourneyReaderPreferences(): void {
+  const size = stateRepository.readJourneyReaderFontSize();
+  const style = stateRepository.readJourneyReaderFontStyle();
+  if (journeyFontSize) journeyFontSize.value = size;
+  if (journeyFontStyle) journeyFontStyle.value = style;
+  appShell?.setAttribute('data-journey-font-size', size);
+  appShell?.setAttribute('data-journey-font-style', style);
+}
 
 async function fetchCampaignChunk(chunk: CampaignChunk): Promise<void> {
   const data = await fetchChapter(chunk.book, chunk.chapter, 'kjv', false);
@@ -124,6 +143,7 @@ async function fetchCampaignChunk(chunk: CampaignChunk): Promise<void> {
 }
 
 function showWorkspace(workspace: string, selectedMode?: string): void {
+  if (workspace !== 'campaign-play') gameController.leaveCampaign();
   const homeScreen = document.getElementById('home-screen');
   const gameScreen = document.getElementById('game-screen');
   homeScreen?.classList.toggle('is-hidden', workspace !== 'home');
@@ -154,13 +174,9 @@ function showWorkspace(workspace: string, selectedMode?: string): void {
       mode.dispatchEvent(new Event('change'));
     }
   } else if (workspace === 'practice') {
-    gameController.leaveCampaign();
     gameController.showPracticeReader();
   } else if (workspace === 'multiplayer') {
-    gameController.leaveCampaign();
     multiplayerController.show();
-  } else if (workspace === 'stronghold') {
-    gameController.leaveCampaign();
   } else if (workspace === 'campaign') campaignController.renderBooks();
 }
 
@@ -235,6 +251,21 @@ cursorSmoothingToggle?.addEventListener('click', () => {
   stateRepository.writeCursorSmoothing(cursorSmoothingEnabled);
   applyCursorSmoothing();
 });
+
+journeyStatsToggle?.addEventListener('click', () => {
+  const enabled = journeyStatsToggle.getAttribute('aria-pressed') !== 'true';
+  gameController.setJourneyAdvancedStatsEnabled(enabled);
+  applyJourneyStatsSetting(enabled);
+});
+
+function applyJourneyStatsSetting(enabled = stateRepository.readJourneyAdvancedStats()): void {
+  journeyStatsToggle?.setAttribute('aria-pressed', String(enabled));
+  const label = journeyStatsToggle?.querySelector('span');
+  if (label) label.textContent = enabled ? 'On' : 'Off';
+}
+
+applyJourneyStatsSetting();
+applyJourneyReaderPreferences();
 
 function applyCursorSmoothing(): void {
   setCaretSmoothingEnabled(cursorSmoothingEnabled);

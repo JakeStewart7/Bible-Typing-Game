@@ -1,6 +1,19 @@
 # Bible-Typing-Game
 A typing game for the Bible.
 
+## Background music
+
+The Bible-typing player uses **Skye Cuillin** by Kevin MacLeod (incompetech.com),
+a gentle, uplifting Celtic recording with harp, whistle, fiddle, strings,
+synths and choir. Enable it with **Music** in settings; it loops locally,
+fades in and starts at 12% volume. The volume slider remains adjustable.
+Stronghold retains its separate seasonal soundtrack.
+
+The unmodified recording is bundled in `assets/music/skye-cuillin.mp3` under
+[Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
+Settings includes track and license links; full source details are in
+`assets/music/CREDITS.txt`.
+
 ## Interface help
 
 Mode descriptions, settings explanations, passage-picker guidance, recall options,
@@ -8,6 +21,23 @@ Arcade upgrade effects and Together rules live in hover/focus tooltips rather th
 repeated inline captions. Labels, prices, levels, timers, errors and active
 gameplay status remain visible. Memory visibility buttons describe their preset
 and percentage; Together's input also exposes the typing rule to screen readers.
+
+## Journey
+
+Search for a book and press Enter to open the best match, or enter a reference
+like `John 3:16` to start typing there. Select a chapter number, then start
+or resume the chapter or choose a verse. Check marks show completed books,
+chapters and verses. Settings offers five text sizes and defaults to Mono.
+Your typing appears above each line. Red marks show mismatches, including
+misplaced spaces (␣). Choose **Fix** and type the replacement to correct the
+first mistake without losing later text, or use Backspace as usual.
+Journey saves each finished verse on this device. **Chapters** returns to the
+current chapter, and **Continue** resumes at a verse boundary, not partway through a verse.
+
+Journey tracks first-try accuracy, clean words, consecutive correct characters
+and mistakes across chapters. Correcting a mistake lets you continue without
+erasing the original miss. Enable **Journey active stats** to exclude idle
+breaks from WPM and see pauses instead of the completion percentage.
 
 ## Stronghold
 

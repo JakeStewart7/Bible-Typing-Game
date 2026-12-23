@@ -3,6 +3,22 @@ import { getValidatedTypingLength } from './input.ts';
 
 export type GameStats = { time: number; wpm: number; accuracy: number; progress: number };
 
+export function journeyPerformance(game: Game, previous = { cleanWords: 0, streak: 0 }) {
+  let { cleanWords, streak } = previous;
+  let clean = true;
+  for (let i = 0; i < game.firstAttemptCorrect.length; i++) {
+    const correct = game.firstAttemptCorrect[i];
+    streak = correct ? streak + 1 : 0;
+    if (game.chars[i] === ' ') {
+      clean = true;
+      continue;
+    }
+    if (!correct) clean = false;
+    if (clean && (i === game.chars.length - 1 || game.chars[i + 1] === ' ')) cleanWords++;
+  }
+  return { cleanWords, streak };
+}
+
 export function calculateStats(game: Game, now = Date.now()): GameStats {
   if (!game.startTime) {
     return { time: 0, wpm: 0, accuracy: 100, progress: 0 };

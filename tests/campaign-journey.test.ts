@@ -7,8 +7,17 @@ import {
   normalizeCampaignProgress,
   starsForWpm
 } from '../src/campaign.ts';
-import { filterJourneyBooks, findJourneyContinuation, groupJourneyBooks, isJourneyBookUnlocked, journeyCurrency } from '../src/journey.ts';
+import { filterJourneyBooks, findJourneyContinuation, groupJourneyBooks, isJourneyBookUnlocked, journeyReference } from '../src/journey.ts';
 import { equal, test } from './harness.ts';
+
+test('Journey search resolves chapters and numbered books within passage bounds', () => {
+  equal(journeyReference('1 john 3:16')?.id, '1 John:3:16-16');
+  equal(journeyReference('John 3')?.id, 'John:3:1-1');
+  equal(journeyReference('Psalm 119:176')?.id, 'Psalms:119:176-176');
+  equal(journeyReference('Psalms 119:177'), null);
+  equal(journeyReference('John 22'), null);
+  equal(journeyReference('John 3:0'), null);
+});
 
 test('Journey progress creates a task for every verse', () => {
   const chunks = createCampaignChunks('John');
@@ -42,10 +51,25 @@ test('campaign progress and next passage are deterministic', () => {
   equal(nextChunk(chunks[0]!), chunks[1]);
 });
 
+test('journey next passage crosses chapter boundaries without interruption', () => {
+  const chunks = createCampaignChunks('John');
+  const chapterOneEnd = chunks.findLastIndex(chunk => chunk.chapter === 1);
+  equal(nextChunk(chunks[chapterOneEnd]!), chunks.find(chunk => chunk.chapter === 2));
+});
+
 test('campaign summary counts completed books', () => {
   const progress = Object.fromEntries(createCampaignChunks('Obadiah').map(chunk => [chunk.id, 1]));
   equal(getCampaignProgress(progress).completedBooks, 1);
   equal(getCampaignProgress(progress).completedChapters, 1);
+});
+
+test('one missing verse keeps a long book and its last chapter unfinished', () => {
+  const chunks = createCampaignChunks('Psalms');
+  const progress = Object.fromEntries(chunks.slice(0, -1).map(chunk => [chunk.id, 1]));
+  const summary = getCampaignProgress(progress);
+  equal(summary.completedBooks, 0);
+  equal(summary.completedChapters, 149);
+  equal(findJourneyContinuation(progress, chunks.at(-1)), chunks.at(-1));
 });
 
 test('journey search supports fuzzy typed matching', () => {
@@ -61,17 +85,13 @@ test('journey books are grouped into canonical testaments', () => {
   ]);
 });
 
-test('journey unlocks starting books and progresses deterministically', () => {
+test('journey makes every Bible book available immediately', () => {
   equal(isJourneyBookUnlocked('Matthew', {}), true);
   equal(isJourneyBookUnlocked('Genesis', {}), true);
   equal(isJourneyBookUnlocked('Psalms', {}), true);
-  equal(isJourneyBookUnlocked('Mark', {}), false);
-  const completedMatthew = Object.fromEntries(createCampaignChunks('Matthew').map(chunk => [chunk.id, 1]));
-  equal(isJourneyBookUnlocked('Mark', completedMatthew), true);
-});
-
-test('journey currency counts unique completed verses without using stars', () => {
-  equal(journeyCurrency({ 'Matthew:1:1-3': 5, 'Genesis:1:1-3': 1, invalid: 5, 'Mark:1:1-3': 0 }), 2);
+  equal(isJourneyBookUnlocked('Mark', {}), true);
+  equal(isJourneyBookUnlocked('Revelation', {}), true);
+  equal(isJourneyBookUnlocked('Not a book', {}), false);
 });
 
 test('journey continuation preserves a valid stored passage and advances completed work', () => {

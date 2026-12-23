@@ -1,4 +1,5 @@
 import { BOOKS } from './bible-data.ts';
+import { getVerseCount } from './verse-counts.ts';
 import { createCampaignChunks } from './campaign.ts';
 import type { CampaignChunk, CampaignProgress } from './campaign.ts';
 
@@ -10,11 +11,6 @@ export type JourneyBookGroup = {
 };
 
 const NEW_TESTAMENT_INDEX = BOOKS.indexOf('Matthew');
-const STARTING_BOOKS = new Set(['Matthew', 'Genesis', 'Psalms']);
-const UNLOCK_ORDER = [
-  ...BOOKS.slice(NEW_TESTAMENT_INDEX),
-  ...BOOKS.slice(0, NEW_TESTAMENT_INDEX)
-].filter(book => !STARTING_BOOKS.has(book));
 
 export function groupJourneyBooks(books: readonly string[] = BOOKS): JourneyBookGroup[] {
   return [
@@ -33,16 +29,20 @@ export function filterJourneyBooks(query: string, books: readonly string[] = BOO
     .map(match => match.book);
 }
 
-export function isJourneyBookUnlocked(book: string, progress: CampaignProgress): boolean {
-  if (STARTING_BOOKS.has(book)) return true;
-  const index = UNLOCK_ORDER.indexOf(book);
-  if (index < 0) return false;
-  const previousBook = index === 0 ? 'Matthew' : UNLOCK_ORDER[index - 1];
-  return isBookComplete(previousBook, progress);
+export function journeyReference(query: string): CampaignChunk | null {
+  const match = query.trim().match(/^(.+?[a-z])\s*(\d+)(?:\s*:\s*(\d+))?$/i);
+  if (!match) return null;
+  const name = normalize(match[1]!);
+  const book = BOOKS.find(book => normalize(book) === (name === 'psalm' ? 'psalms' : name));
+  const chapter = Number(match[2]);
+  const verse = Number(match[3] ?? 1);
+  if (!book || verse < 1 || verse > getVerseCount(book, chapter)) return null;
+  return { book, chapter, startVerse: verse, endVerse: verse, id: `${book}:${chapter}:${verse}-${verse}` };
 }
 
-export function journeyCurrency(progress: CampaignProgress): number {
-  return Object.keys(progress).filter(id => (progress[id] ?? 0) > 0 && isCampaignChunkId(id)).length;
+export function isJourneyBookUnlocked(book: string, progress: CampaignProgress): boolean {
+  void progress;
+  return BOOKS.includes(book as typeof BOOKS[number]);
 }
 
 export function findJourneyContinuation(
@@ -62,11 +62,6 @@ export function findJourneyContinuation(
   return null;
 }
 
-function isBookComplete(book: string, progress: CampaignProgress): boolean {
-  const chunks = createCampaignChunks(book);
-  return chunks.length > 0 && chunks.every(chunk => (progress[chunk.id] ?? 0) > 0);
-}
-
 function normalize(value: string): string {
   return value.toLocaleLowerCase().replace(/[^a-z0-9]/g, '');
 }
@@ -83,8 +78,4 @@ function fuzzyScore(value: string, needle: string): number | null {
     }
   }
   return needleIndex === needle.length ? score : null;
-}
-
-function isCampaignChunkId(id: string): boolean {
-  return /^[^:]+:\d+:\d+-\d+$/.test(id);
 }

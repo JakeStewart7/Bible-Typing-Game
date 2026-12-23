@@ -2,8 +2,21 @@ import { analyzeSession } from '../src/game/analysis.ts';
 import { getCurrentWordIndex, getCurrentWordRange, getHintWordIndex, isHintAvailable } from '../src/game/hint.ts';
 import { handleInput } from '../src/game/input.ts';
 import { createGame } from '../src/game/state.ts';
-import { calculateStats } from '../src/game/stats.ts';
+import { calculateStats, journeyPerformance } from '../src/game/stats.ts';
 import { equal, test } from './harness.ts';
+
+test('Journey keeps first-try word and character streaks across corrections and chapters', () => {
+  const game = createGame('Be still');
+  handleInput(game, 'Be st');
+  equal(journeyPerformance(game), { cleanWords: 1, streak: 5 });
+  handleInput(game, 'Be stx');
+  equal(journeyPerformance(game), { cleanWords: 1, streak: 0 });
+  handleInput(game, 'Be still');
+  equal(journeyPerformance(game), { cleanWords: 1, streak: 2 });
+  const next = createGame('Go');
+  handleInput(next, 'Go');
+  equal(journeyPerformance(next, journeyPerformance(game)), { cleanWords: 2, streak: 4 });
+});
 
 test('typing engine calculates progress and errors', () => {
   const game = createGame('Faith');

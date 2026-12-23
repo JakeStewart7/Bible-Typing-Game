@@ -66,10 +66,19 @@ export function practiceWorkspaceMarkup(developerControls: string): string {
           </div>
         </section>
         <div id="hud" class="hud"></div>
+        <dl id="journey-advanced-stats" class="journey-advanced-stats is-hidden" aria-label="Journey typing performance">
+          <div title="Words per minute across this run"><dt><span class="active-only">Active </span>WPM</dt><dd>0</dd></div>
+          <div title="Percentage of characters correct on the first try"><dt>Accuracy</dt><dd>100%</dd></div>
+          <div title="Whole words typed correctly on the first try"><dt>Clean words</dt><dd>0</dd></div>
+          <div title="Consecutive characters correct on the first try"><dt>Char streak</dt><dd>0</dd></div>
+          <div title="Characters missed on the first try, including corrected mistakes"><dt>Mistakes</dt><dd>0</dd></div>
+          <div><dt><span class="standard-only">Complete</span><span class="active-only">Pauses</span></dt><dd>0%</dd></div>
+        </dl>
         <div id="challenge-banner" class="challenge-banner is-hidden"></div>
         <article id="typing-card" class="typing-card card">
           <div class="passage-heading">
             <div class="passage-heading-copy"><small>NOW TYPING</small><div><h3 id="passage-title">John 3:16</h3></div></div>
+            <button id="journey-chapters" class="ghost-btn" type="button">← Chapters</button>
             <div class="reader-tools">
               <fieldset class="text-visibility">
                 <legend>Memory mode</legend>
@@ -89,6 +98,7 @@ export function practiceWorkspaceMarkup(developerControls: string): string {
             <div id="chapter-reader" class="chapter-reader" role="region" aria-label="Chapter reader; highlighted verses are typeable"></div>
           </div>
           <div class="typed-area">
+            <button id="journey-fix" type="button" class="is-hidden" aria-live="polite"></button>
             <div id="typed-bar" class="typed-bar" aria-hidden="true"></div>
             <div id="recall-prompt" class="recall-prompt is-hidden" role="status"><kbd>Ctrl + H</kbd></div>
             <input id="input" class="typing-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the passage here">
