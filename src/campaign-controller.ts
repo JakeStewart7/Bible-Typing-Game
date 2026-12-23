@@ -16,7 +16,8 @@ import {
   filterJourneyBooks,
   findJourneyContinuation,
   groupJourneyBooks,
-  isJourneyBookUnlocked
+  isJourneyBookUnlocked,
+  journeyReference
 } from './journey';
 
 export type CampaignView = {
@@ -50,7 +51,7 @@ export function createCampaignController(
     view.sidebarProgressEl.innerHTML = `${summary.completedChapters} / 1,189 chapters<br>${summary.completedBooks} / 66 books`;
     continuation = findJourneyContinuation(progress, continuation);
     if (continueEl) {
-      continueEl.classList.toggle('is-hidden', !continuation || !!selectedBook);
+      continueEl.classList.toggle('is-hidden', !continuation || !!selectedBook || !!searchEl?.value.trim());
       if (continuation) {
         const action = summary.completed || stateRepository.readJourneyPosition() ? 'Continue Journey' : 'Start Journey';
         continueEl.innerHTML = `<strong>${action}</strong><span>${formatPassageLabel(continuation)} →</span>`;
@@ -60,6 +61,7 @@ export function createCampaignController(
 
   function renderBooks(restoreBook?: string): void {
     selectedBook = null;
+    if (restoreBook && searchEl) searchEl.value = '';
     searchEl?.closest('label')?.classList.remove('is-hidden');
     view.backEl.classList.add('is-hidden');
     renderBookResults();
@@ -72,11 +74,22 @@ export function createCampaignController(
   }
 
   function renderBookResults(): void {
-    view.breadcrumbEl.textContent = 'Choose a book';
+    const query = searchEl?.value.trim() ?? '';
+    continueEl?.classList.toggle('is-hidden', !continuation || !!query);
+    view.breadcrumbEl.textContent = '';
     view.contentEl.className = 'campaign-content';
-    const books = filterJourneyBooks(searchEl?.value ?? '');
-    const groups = groupJourneyBooks(books);
-    if (searchEl?.value) view.breadcrumbEl.textContent = `${books.length} ${books.length === 1 ? 'match' : 'matches'}`;
+    const reference = journeyReference(query);
+    if (reference) {
+      const jump = document.createElement('button');
+      jump.className = 'journey-continue';
+      jump.textContent = `Start typing at ${formatPassageLabel(reference)} →`;
+      jump.onclick = () => void startChunk(reference, jump);
+      view.contentEl.replaceChildren(jump);
+      return;
+    }
+    const books = filterJourneyBooks(query);
+    const groups = query ? [{ testament: 'Search results', books }] : groupJourneyBooks(books);
+    if (query) view.breadcrumbEl.textContent = `${books.length} ${books.length === 1 ? 'match' : 'matches'}`;
     view.contentEl.replaceChildren(...groups.map(group => {
       const section = document.createElement('section');
       section.className = 'testament-group';
@@ -97,23 +110,19 @@ export function createCampaignController(
         renderBooks();
         searchEl?.focus();
       };
-      view.contentEl.append(clear);
+      view.contentEl.replaceChildren(clear);
     }
   }
 
   function createBookTile(book: string): HTMLButtonElement {
-      const summary = getBookProgress(book, progress);
-      const chapterCount = getChapterCount(book);
-      const button = document.createElement('button');
-      button.dataset.book = book;
-      button.className = `book-tile${summary.completed === summary.total ? ' complete' : ''}`;
-      button.innerHTML = `
-        <span class="book-order" aria-hidden="true">${String(BOOKS.findIndex(name => name === book) + 1).padStart(2, '0')}</span>
-        <strong>${book}</strong>
-        <span>${chapterCount} ${chapterCount === 1 ? 'chapter' : 'chapters'}</span>
-        <i><b style="width:${summary.percent}%"></b></i>`;
-      button.addEventListener('click', () => renderBook(book));
-      return button;
+    const chapterCount = getChapterCount(book);
+    const button = document.createElement('button');
+    button.dataset.book = book;
+    button.className = 'book-tile';
+    const complete = getBookProgress(book, progress).percent === 100;
+    button.innerHTML = `<strong>${complete ? '<span aria-label="Completed">✓</span> ' : ''}${book}</strong><span>${chapterCount} ${chapterCount === 1 ? 'chapter' : 'chapters'}</span>`;
+    button.addEventListener('click', () => renderBook(book));
+    return button;
   }
 
   function renderBook(book: string, chapter?: number): void {
@@ -122,35 +131,56 @@ export function createCampaignController(
     searchEl?.closest('label')?.classList.add('is-hidden');
     view.backEl.classList.remove('is-hidden');
     const summary = getBookProgress(book, progress);
-    view.breadcrumbEl.textContent = `${book} · ${summary.percent}% complete`;
-    view.contentEl.className = 'campaign-content chapter-list';
+    view.breadcrumbEl.textContent = `${summary.percent}% complete`;
+    view.contentEl.className = 'campaign-content';
     const chunks = createCampaignChunks(book);
+    const unfinished = new Set(chunks.filter(chunk => !progress[chunk.id]).map(chunk => chunk.chapter));
     const count = getChapterCount(book);
     const resume = continuation?.book === book ? continuation : chunks.find(chunk => !progress[chunk.id]);
     selectedChapter = chapter ?? resume?.chapter ?? 1;
     if (selectedChapter < 1 || selectedChapter > count) selectedChapter = 1;
     view.contentEl.innerHTML = `
       <section class="campaign-chapter">
-        <header><h3>${book}</h3><div class="chapter-navigation">
-          <button type="button" class="ghost-btn" aria-label="Previous chapter">←</button>
-          <select aria-label="Chapter in ${book}">${Array.from({ length: count }, (_, i) =>
-            `<option value="${i + 1}">Chapter ${i + 1} of ${count}</option>`).join('')}</select>
-          <button type="button" class="ghost-btn" aria-label="Next chapter">→</button>
-        </div></header>
-        <button type="button" class="journey-continue chapter-start"></button>
-        <h4>Or choose a starting verse</h4>
-        <div class="passage-grid"></div>
+        <h3>${book}</h3>
+        <div class="chapter-picker">
+          <section><h4>Chapter</h4><div class="chapter-navigation" role="group" aria-label="Choose chapter"></div></section>
+          <section><h4 aria-live="polite" class="verse-heading"></h4>
+            <button type="button" class="journey-continue chapter-start"></button>
+            <div class="passage-grid" role="group" aria-label="Choose starting verse"></div>
+          </section>
+        </div>
       </section>`;
-    const select = view.contentEl.querySelector('select')!;
-    const previous = view.contentEl.querySelector<HTMLButtonElement>('.chapter-navigation button:first-child')!;
-    const next = view.contentEl.querySelector<HTMLButtonElement>('.chapter-navigation button:last-child')!;
+    const navigation = view.contentEl.querySelector<HTMLElement>('.chapter-navigation')!;
+    const heading = view.contentEl.querySelector<HTMLElement>('.verse-heading')!;
     const start = view.contentEl.querySelector<HTMLButtonElement>('.chapter-start')!;
     const chunkGrid = view.contentEl.querySelector<HTMLElement>('.passage-grid')!;
+    const chapterButtons = Array.from({ length: count }, (_, index) => {
+      const number = index + 1;
+      const button = document.createElement('button');
+      button.textContent = String(number);
+      const complete = !unfinished.has(number);
+      button.classList.toggle('complete', complete);
+      button.setAttribute('aria-label', `Chapter ${number}${complete ? ', completed' : ''}`);
+      button.onclick = () => showChapter(number);
+      button.onkeydown = event => {
+        const target = event.key === 'ArrowRight' ? index + 1 : event.key === 'ArrowLeft' ? index - 1
+          : event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : null;
+        if (target === null || !chapterButtons[target]) return;
+        event.preventDefault();
+        showChapter(target + 1);
+        chapterButtons[target]!.focus();
+      };
+      return button;
+    });
+    navigation.append(...chapterButtons);
     function showChapter(number: number) {
       selectedChapter = number;
-      select.value = String(number);
-      previous.disabled = number === 1;
-      next.disabled = number === count;
+      chapterButtons.forEach((button, index) => {
+        button.setAttribute('aria-pressed', String(index + 1 === number));
+        button.tabIndex = index + 1 === number ? 0 : -1;
+      });
+      heading.textContent = `Starting verse · ${book} ${number}`;
+      chunkGrid.scrollTop = 0;
       const chapterChunks = chunks.filter(chunk => chunk.chapter === number);
       const first = chapterChunks.find(chunk => !progress[chunk.id]) ?? chapterChunks[0]!;
       const target = resume?.chapter === number ? resume : first;
@@ -168,12 +198,11 @@ export function createCampaignController(
         chunkGrid.appendChild(button);
       }
     }
-    previous.onclick = () => showChapter(selectedChapter - 1);
-    next.onclick = () => showChapter(selectedChapter + 1);
-    select.onchange = () => showChapter(Number(select.value));
     showChapter(selectedChapter);
     screen?.scrollTo({ top: 0 });
-    select.focus({ preventScroll: true });
+    const active = chapterButtons[selectedChapter - 1]!;
+    navigation.scrollTop = active.offsetTop - navigation.clientHeight / 2;
+    active.focus({ preventScroll: true });
     renderSummary();
   }
 
@@ -247,9 +276,15 @@ export function createCampaignController(
   }
 
   view.backEl.addEventListener('click', () => renderBooks(selectedBook ?? undefined));
-  searchEl?.addEventListener('input', renderBookResults);
+  searchEl?.addEventListener('input', () => {
+    screen?.scrollTo({ top: 0 });
+    renderBookResults();
+  });
   searchEl?.addEventListener('keydown', event => {
-    if (event.key === 'Enter') view.contentEl.querySelector<HTMLButtonElement>('.book-tile')?.click();
+    if (event.key === 'Enter' && !event.isComposing) {
+      event.preventDefault();
+      view.contentEl.querySelector<HTMLButtonElement>('.book-tile, .journey-continue')?.click();
+    }
   });
   continueEl?.addEventListener('click', () => {
     if (!continuation) return;

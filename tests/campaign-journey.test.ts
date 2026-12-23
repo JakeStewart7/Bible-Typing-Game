@@ -7,8 +7,17 @@ import {
   normalizeCampaignProgress,
   starsForWpm
 } from '../src/campaign.ts';
-import { filterJourneyBooks, findJourneyContinuation, groupJourneyBooks, isJourneyBookUnlocked } from '../src/journey.ts';
+import { filterJourneyBooks, findJourneyContinuation, groupJourneyBooks, isJourneyBookUnlocked, journeyReference } from '../src/journey.ts';
 import { equal, test } from './harness.ts';
+
+test('Journey search resolves chapters and numbered books within passage bounds', () => {
+  equal(journeyReference('1 john 3:16')?.id, '1 John:3:16-16');
+  equal(journeyReference('John 3')?.id, 'John:3:1-1');
+  equal(journeyReference('Psalm 119:176')?.id, 'Psalms:119:176-176');
+  equal(journeyReference('Psalms 119:177'), null);
+  equal(journeyReference('John 22'), null);
+  equal(journeyReference('John 3:0'), null);
+});
 
 test('Journey progress creates a task for every verse', () => {
   const chunks = createCampaignChunks('John');

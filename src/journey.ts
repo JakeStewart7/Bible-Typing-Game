@@ -1,4 +1,5 @@
 import { BOOKS } from './bible-data.ts';
+import { getVerseCount } from './verse-counts.ts';
 import { createCampaignChunks } from './campaign.ts';
 import type { CampaignChunk, CampaignProgress } from './campaign.ts';
 
@@ -26,6 +27,17 @@ export function filterJourneyBooks(query: string, books: readonly string[] = BOO
     .filter(match => match.score !== null)
     .sort((left, right) => left.score! - right.score! || left.index - right.index)
     .map(match => match.book);
+}
+
+export function journeyReference(query: string): CampaignChunk | null {
+  const match = query.trim().match(/^(.+?[a-z])\s*(\d+)(?:\s*:\s*(\d+))?$/i);
+  if (!match) return null;
+  const name = normalize(match[1]!);
+  const book = BOOKS.find(book => normalize(book) === (name === 'psalm' ? 'psalms' : name));
+  const chapter = Number(match[2]);
+  const verse = Number(match[3] ?? 1);
+  if (!book || verse < 1 || verse > getVerseCount(book, chapter)) return null;
+  return { book, chapter, startVerse: verse, endVerse: verse, id: `${book}:${chapter}:${verse}-${verse}` };
 }
 
 export function isJourneyBookUnlocked(book: string, progress: CampaignProgress): boolean {

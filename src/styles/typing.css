@@ -211,6 +211,8 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
 .campaign-play .text-display { font-family: "Playfair Display", Georgia, serif; }
 .app-shell[data-journey-font-style="sans"] .campaign-play .text-display { font-family: Manrope, sans-serif; }
 .app-shell[data-journey-font-style="mono"] .campaign-play .text-display { font-family: "DM Mono", monospace; }
-.app-shell[data-journey-font-size="small"] .campaign-play .text-display { font-size: clamp(1rem, 1.35vw, 1.2rem); line-height: 1.75; }
+.app-shell[data-journey-font-size="very-small"] .campaign-play .text-display { font-size: clamp(1rem, 1.35vw, 1.2rem); line-height: 1.75; }
+.app-shell[data-journey-font-size="small"] .campaign-play .text-display { font-size: clamp(1.09rem, 1.5vw, 1.31rem); line-height: 1.8; }
 .app-shell[data-journey-font-size="medium"] .campaign-play .text-display { font-size: clamp(1.18rem, 1.65vw, 1.42rem); line-height: 1.85; }
 .app-shell[data-journey-font-size="large"] .campaign-play .text-display { font-size: clamp(1.4rem, 2vw, 1.7rem); line-height: 1.9; }
+.app-shell[data-journey-font-size="very-large"] .campaign-play .text-display { font-size: clamp(1.65rem, 2.5vw, 2.1rem); line-height: 1.9; }

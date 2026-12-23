@@ -63,7 +63,7 @@ export function initControls(config: AppConfig) {
               <div class="setting-row journey-reader-settings">
                 <div><strong>Journey reading</strong><small>Text size and type style</small></div>
                 <div class="journey-reader-options">
-                  <label><span class="sr-only">Journey text size</span><select id="journey-font-size"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
+                  <label><span class="sr-only">Journey text size</span><select id="journey-font-size"><option value="very-small">Very small</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option><option value="very-large">Very large</option></select></label>
                   <label><span class="sr-only">Journey font style</span><select id="journey-font-style"><option value="serif">Serif</option><option value="sans">Sans</option><option value="mono">Mono</option></select></label>
                 </div>
               </div>
@@ -125,18 +125,18 @@ export function initControls(config: AppConfig) {
       <section id="campaign-screen" class="app-page campaign-screen is-hidden">
         ${menuNavigationMarkup()}
         <header class="page-header campaign-header">
-          <div><div class="eyebrow">The Scripture Journey</div><h2 title="Complete passages, chapters, and books at your own pace.">Journey</h2></div>
+          <h2>Journey</h2>
           <div class="campaign-summary"><span id="campaign-total-progress">0 of 0 passages</span></div>
         </header>
         <div class="campaign-toolbar">
           <button id="campaign-back" class="secondary-btn is-hidden">← All books</button>
-          <div id="campaign-breadcrumb" role="status">Choose a book</div>
-          <label class="campaign-search" for="campaign-search"><span>Search books</span><input id="campaign-search" type="search" placeholder="Type a book name…" autocomplete="off"></label>
-          ${journeyDeveloperToggle}
+          <label class="campaign-search" for="campaign-search"><span class="sr-only">Search books or jump to a passage</span><input id="campaign-search" type="search" placeholder="Search books or enter John 3:16" autocomplete="off" enterkeyhint="go"></label>
+          <div id="campaign-breadcrumb" role="status"></div>
         </div>
         <button id="journey-continue" class="journey-continue is-hidden" type="button"></button>
-        ${journeyDeveloperPanel}
         <div id="campaign-content" class="campaign-content"></div>
+        ${journeyDeveloperToggle}
+        ${journeyDeveloperPanel}
       </section>
       ${multiplayerWorkspaceMarkup()}
       ${strongholdWorkspaceMarkup()}

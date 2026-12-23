@@ -13,7 +13,7 @@ import type { CampaignChunk } from './campaign';
 import { fetchChapter } from './bible-api';
 import { normalizeChapterVerses, type ChapterVerse } from './typing/chapter-reader';
 import { appConfig } from './config';
-import { AppStateRepository } from './persistence/app-state';
+import { AppStateRepository, type JourneyFontSize } from './persistence/app-state';
 import { AppStorage } from './persistence/storage';
 import { ProfileRepository } from './persistence/profile-repository';
 import { applyPageTheme, themeForWorkspace } from './ui/page-theme';
@@ -118,7 +118,7 @@ gameController.setCampaignHooks({
 });
 
 journeyFontSize?.addEventListener('change', () => {
-  const value = journeyFontSize.value as 'small' | 'medium' | 'large';
+  const value = journeyFontSize.value as JourneyFontSize;
   stateRepository.writeJourneyReaderFontSize(value);
   applyJourneyReaderPreferences();
 });

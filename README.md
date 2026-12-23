@@ -24,9 +24,11 @@ and percentage; Together's input also exposes the typing rule to screen readers.
 
 ## Journey
 
-Search for a book and press Enter to open the first result. Use the chapter
-list or arrow buttons to navigate, then start the chapter or pick a numbered
-verse. Check marks show completed verses. Journey saves each finished verse
+Search for a book and press Enter to open the best match, or enter a reference
+like `John 3:16` to start typing there. Select a chapter number, then start
+or resume the chapter or choose a verse. Check marks show completed books,
+chapters and verses. Settings offers five text sizes and defaults to Mono.
+Journey saves each finished verse
 on this device; **Chapters** returns to the current chapter, and **Continue
 Journey** resumes at a verse boundary, not partway through a verse.
 
