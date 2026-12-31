@@ -49,7 +49,9 @@ export function createCampaignController(
 
   function renderSummary(): void {
     const summary = getCampaignProgress(progress);
-    view.totalProgressEl.textContent = `${summary.completedBooks} of 66 books · ${summary.completedChapters.toLocaleString()} of 1,189 chapters`;
+    view.totalProgressEl.classList.toggle('is-hidden', !showCounts || !!selectedBook);
+    view.sidebarProgressEl.classList.toggle('is-hidden', !showCounts);
+    view.totalProgressEl.innerHTML = `<span><strong>${summary.completedBooks}</strong> / 66 books</span><span><strong>${summary.completedChapters.toLocaleString()}</strong> / 1,189 chapters</span>`;
     view.sidebarProgressEl.innerHTML = `${summary.completedChapters} / 1,189 chapters<br>${summary.completedBooks} / 66 books`;
     continuation = findJourneyContinuation(progress, continuation);
     if (continueEl) {
@@ -305,6 +307,7 @@ export function createCampaignController(
   function setChapterCounts(enabled: boolean) {
     showCounts = enabled;
     if (!selectedBook) renderBookResults();
+    renderSummary();
   }
   return { renderBooks, renderBook, checkpoint, savePassage, celebrateBook, setChapterCounts, getProgress: () => progress };
 }

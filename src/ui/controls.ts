@@ -45,35 +45,35 @@ export function initControls(config: AppConfig) {
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.8 7.8 0 0 0 0-3l2-1.5-2-3.4-2.4 1a8 8 0 0 0-2.6-1.5L14.1 2h-4.2l-.4 3.1A8 8 0 0 0 7 6.6l-2.4-1-2 3.4 2 1.5a7.8 7.8 0 0 0 0 3l-2 1.5 2 3.4 2.4-1a8 8 0 0 0 2.6 1.5l.4 3.1h4.2l.4-3.1a8 8 0 0 0 2.6-1.5l2.4 1 2-3.4-2.2-1.5Z"/></svg>
             </button>
             <div id="settings-menu" class="settings-menu is-hidden">
-              <header><div><small>Preferences</small><strong>App settings</strong></div></header>
-              <div class="setting-row">
-                <div><strong>Cursor smoothing</strong></div>
-                <button id="cursor-smoothing-toggle" class="sound-switch" aria-label="Toggle cursor smoothing" aria-pressed="true" title="Animate the typing cursor between characters."><i></i><span>On</span></button>
+              <header><strong>Settings</strong></header>
+              <div class="setting-row" title="Animate the cursor between letters.">
+                <strong>Smooth cursor</strong>
+                <button id="cursor-smoothing-toggle" class="sound-switch" aria-label="Smooth cursor" aria-pressed="true"><i></i><span>On</span></button>
               </div>
-              <div class="setting-row">
-                <div><strong>Sound effects</strong></div>
-                <button id="sound-toggle" class="sound-switch" aria-label="Toggle sound effects" aria-pressed="true" title="Typing and completion feedback."><i></i><span>On</span></button>
+              <div class="setting-row" title="Play typing and completion sounds.">
+                <strong>Sound effects</strong>
+                <button id="sound-toggle" class="sound-switch" aria-label="Sound effects" aria-pressed="true"><i></i><span>On</span></button>
               </div>
-              <div class="setting-row">
-                <div><strong>Journey active stats</strong><small>Active WPM without idle time</small></div>
-                <button id="journey-stats-toggle" class="sound-switch" aria-label="Toggle Journey active typing stats" aria-pressed="false" title="Exclude idle time from WPM and show pauses instead of completion."><i></i><span>Off</span></button>
+              <div class="setting-row" title="Exclude pauses from Journey WPM and show pause count.">
+                <strong>Active WPM</strong>
+                <button id="journey-stats-toggle" class="sound-switch" aria-label="Active WPM" aria-pressed="false"><i></i><span>Off</span></button>
               </div>
-              <div class="setting-row">
-                <div><strong>Require corrections</strong><small>Stop at each Journey error</small></div>
+              <div class="setting-row" title="Fix each mistake before continuing in Journey.">
+                <strong>Require corrections</strong>
                 <button id="journey-corrections" class="sound-switch" aria-label="Require corrections" aria-pressed="false"><i></i><span>Off</span></button>
               </div>
-              <div class="setting-row">
-                <div><strong>Show chapter progress</strong><small>Completed chapters per book</small></div>
-                <button id="journey-counts" class="sound-switch" aria-label="Show chapter progress" aria-pressed="false"><i></i><span>Off</span></button>
+              <div class="setting-row" title="Show Journey totals and chapters completed per book.">
+                <strong>Chapter progress</strong>
+                <button id="journey-counts" class="sound-switch" aria-label="Chapter progress" aria-pressed="false"><i></i><span>Off</span></button>
               </div>
-              <div class="setting-row journey-reader-settings">
-                <div><strong>Journey reading</strong><small>Text size and type style</small></div>
+              <div class="setting-row journey-reader-settings" title="Set Journey text size and font.">
+                <strong>Journey text</strong>
                 <div class="journey-reader-options">
                   <label><span class="sr-only">Journey text size</span><select id="journey-font-size"><option value="very-small">Very small</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option><option value="very-large">Very large</option></select></label>
                   <label><span class="sr-only">Journey font style</span><select id="journey-font-style"><option value="serif">Serif</option><option value="sans">Sans</option><option value="mono">Mono</option></select></label>
                 </div>
               </div>
-              <div class="setting-row music-setting" title="Control music playback and volume."><div><strong>Background music</strong></div><div id="music-slot"></div></div>
+              <div class="setting-row music-setting" title="Play music or adjust volume."><div id="music-slot"></div></div>
             </div>
           </div>
         </div>
@@ -132,12 +132,12 @@ export function initControls(config: AppConfig) {
         ${menuNavigationMarkup()}
         <header class="page-header campaign-header">
           <h2>Journey</h2>
-          <div class="campaign-summary"><span id="campaign-total-progress">0 of 0 passages</span></div>
+          <label class="campaign-search" for="campaign-search"><input id="campaign-search" type="search" aria-label="Search books or passages" placeholder="Search books or passages" autocomplete="off" enterkeyhint="go"></label>
         </header>
         <div class="campaign-toolbar">
           <button id="campaign-back" class="secondary-btn is-hidden">← All books</button>
-          <label class="campaign-search" for="campaign-search"><input id="campaign-search" type="search" aria-label="Search" placeholder="Search" autocomplete="off" enterkeyhint="go"></label>
           <div id="campaign-breadcrumb" role="status"></div>
+          <div id="campaign-total-progress" class="campaign-summary is-hidden"></div>
         </div>
         <button id="journey-continue" class="journey-continue is-hidden" type="button"></button>
         <div id="campaign-content" class="campaign-content"></div>
