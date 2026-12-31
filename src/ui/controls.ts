@@ -86,7 +86,7 @@ export function initControls(config: AppConfig) {
                 </div>
               </div>
               <div class="setting-row music-setting" title="Play music while you type. Use the slider to change the volume."><div id="music-slot"></div></div>
-              <div class="setting-row"><button type="button" id="reset-settings" class="ghost-btn">Reset to Defaults</button></div>
+              <div class="setting-row"><button type="button" id="reset-settings" class="ghost-btn ghost-btn--filled">Reset to Defaults</button></div>
             </div>
           </div>
         </div>

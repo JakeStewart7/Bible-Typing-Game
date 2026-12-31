@@ -19,6 +19,8 @@
 }
 .ghost-btn { border: 1px solid var(--border); }
 .ghost-btn:enabled:is(:hover, :focus-visible) { border-color: currentColor; background: var(--mint); }
+.ghost-btn--filled { color: white; border-color: var(--green-dark); background: var(--green-dark); }
+.ghost-btn--filled:enabled:is(:hover, :focus-visible) { border-color: var(--ink); background: var(--ink); }
 
 .surface {
   border: 1px solid var(--border);
