@@ -208,8 +208,9 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
   background: #b4213c;
   border-radius: .18em;
 }
-.campaign-play .chapter-reader-verse { padding-inline: 2.75rem .5rem; }
-.campaign-play .verse-number { width: 2rem; min-width: 0; margin-inline: -2.5rem .5rem; font: 500 var(--text-control)/1 var(--journey-numbers); }
+.campaign-play .chapter-reader-verse { padding-inline: 3.75rem .5rem; }
+.campaign-play .verse-number { position: relative; width: 3rem; min-width: 0; margin-inline: -3.5rem .5rem; font: 500 var(--text-control)/1 var(--journey-numbers); }
+.campaign-play .verse-number::before { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
 .campaign-play .chapter-reader-verse.is-active { position: relative; margin: .15rem 0; padding-block: .75em .42rem; line-height: 2.55; background: transparent; }
 .campaign-play .chapter-reader-verse.is-current-verse { color: var(--ink); }
 .campaign-play .chapter-reader-verse.is-current-verse::before { content: ""; position: absolute; inset: .3rem auto .3rem -.25rem; width: .2rem; border-radius: 99px; background: var(--journey-accent); box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--journey-accent) 12%, transparent); }

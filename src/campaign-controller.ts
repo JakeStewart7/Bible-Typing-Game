@@ -152,7 +152,11 @@ export function createCampaignController(
         </div>
         <div class="chapter-picker">
           <section><h4>Chapter</h4><div class="chapter-navigation" role="group" aria-label="Choose chapter"></div></section>
-          <section><h4>Verse</h4>
+          <section>
+            <div class="verse-heading">
+              <h4>Verse</h4>
+              <div class="verse-key"><span>Not completed</span><span class="complete">Completed</span></div>
+            </div>
             <div class="passage-grid" role="group" aria-label="Choose starting verse"></div>
           </section>
         </div>
@@ -198,7 +202,7 @@ export function createCampaignController(
         const complete = !!progress[chunk.id];
         const button = document.createElement('button');
         button.className = complete ? 'passage-tile complete' : 'passage-tile';
-        button.setAttribute('aria-label', `Start at ${formatPassageLabel(chunk)}${complete ? ', completed' : ''}`);
+        button.setAttribute('aria-label', `Start at ${formatPassageLabel(chunk)}, ${complete ? 'completed' : 'not completed'}`);
         button.textContent = String(chunk.startVerse);
         button.addEventListener('click', () => void startChunk(chunk, button));
         chunkGrid.appendChild(button);

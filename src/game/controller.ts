@@ -150,6 +150,21 @@ export function initGameControllers(
   let savedVerses = 0;
   let campaignRun: CampaignRunStats | null = null;
 
+  function updateVerseProgress(verseNumber?: number) {
+    if (!campaignChunk || !campaignHooks) return;
+    const { book, chapter } = campaignChunk;
+    const progress = campaignHooks.progress();
+    const selector = verseNumber === undefined ? '[data-verse]' : `[data-verse="${verseNumber}"]`;
+    for (const row of chapterReaderEl.querySelectorAll<HTMLElement>(selector)) {
+      const verse = row.dataset.verse;
+      const number = row.querySelector<HTMLElement>('.verse-number')!;
+      const complete = !!progress[`${book}:${chapter}:${verse}-${verse}`];
+      if (number.dataset.complete === String(complete)) continue;
+      number.dataset.complete = String(complete);
+      number.setAttribute('aria-label', `Verse ${verse}, ${complete ? 'completed' : 'not completed'}`);
+    }
+  }
+
   function renderDefense() {
     defenseView.render(defense);
   }
@@ -355,6 +370,7 @@ export function initGameControllers(
         : 1;
       campaignRun.chapters.add(campaignChunk.chapter);
       if (activePassage) campaignHooks.savePassage(activePassage, 1);
+      updateVerseProgress();
       const following = nextCampaignChapterChunk(campaignChunk);
       if (following) {
         playComplete();
@@ -505,6 +521,7 @@ export function initGameControllers(
         const verse = verseBoundaries[savedVerses++]!.verse;
         const chunkAt = (v: number) => ({ book, chapter, startVerse: v, endVerse: v, id: `${book}:${chapter}:${v}-${v}` });
         campaignHooks?.checkpoint(chunkAt(verse), chunkAt(verse + 1));
+        updateVerseProgress(verse);
       }
     }
     if (game.typed.length >= revealedHintEnd) {
@@ -745,6 +762,7 @@ export function initGameControllers(
       gameModeEl.value = 'practice';
       setMode();
       restartGame();
+      updateVerseProgress();
       campaignAutoAdvance = false;
     },
     setCampaignHooks: (hooks: NonNullable<typeof campaignHooks>) => {
