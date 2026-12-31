@@ -173,10 +173,10 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
   scroll-behavior: smooth;
   scrollbar-gutter: stable;
   font-family: var(--journey-passage-font, monospace);
-  font-weight: 400;
+  font-weight: var(--journey-passage-weight, 500);
   font-synthesis: weight style;
   font-variant-ligatures: none;
-  letter-spacing: normal;
+  letter-spacing: var(--journey-passage-spacing, -.025em);
 }
 .campaign-play .chapter-reader { max-width: none; padding: .5rem 0 2rem; user-select: none; }
 .campaign-play .typing-card[data-mode] .char:not(.correct):not(.error-highlight):not(.memory-hidden) { color: #56544c; }
@@ -190,7 +190,8 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
   bottom: 100%;
   left: 0;
   width: 100%;
-  font: 400 .72em/1.3 var(--journey-typed-font, monospace);
+  font: var(--journey-typed-weight, 500) .72em/1.3 var(--journey-typed-font, monospace);
+  letter-spacing: var(--journey-typed-spacing, -.025em);
   font-variant-ligatures: none;
   color: rgb(87 67 30 / 55%);
   pointer-events: auto;

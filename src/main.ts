@@ -138,6 +138,8 @@ function applyJourneyReaderPreferences(): void {
     const select = fontSelectors[line];
     if (select) select.value = font;
     appShell?.style.setProperty(`--journey-${line}-font`, `"${journeyFonts[font]}", monospace`);
+    appShell?.style.setProperty(`--journey-${line}-weight`, font === 'mono' ? '500' : '400');
+    appShell?.style.setProperty(`--journey-${line}-spacing`, font === 'mono' ? '-.025em' : 'normal');
   }
   refreshJourneyCaret();
 }
