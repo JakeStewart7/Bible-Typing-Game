@@ -100,7 +100,13 @@
 .setting-row strong { font-size: .875rem; }
 .settings-menu { max-height: calc(100dvh - 8rem); overflow-y: auto; }
 .journey-reader-options { display: grid; width: 100%; gap: .4rem; }
-.journey-reader-options label { display: grid; grid-template-columns: 1fr minmax(0, 48%); gap: .5rem; align-items: center; margin: 0; color: var(--ink); font-size: .875rem; text-transform: none; letter-spacing: normal; }
+.journey-reader-options label { margin: 0; color: var(--ink); font-size: .875rem; text-transform: none; letter-spacing: normal; }
+.journey-reader-options > label, .font-choice { display: grid; grid-template-columns: 1fr minmax(0, 48%); gap: .5rem; align-items: center; }
+.font-choice { grid-template-columns: minmax(0, 1fr) auto; padding-block: .35rem; }
+.font-choice label { grid-column: 1 / -1; }
+.font-styles { display: flex; gap: .25rem; }
+.font-styles button { min-height: 2.5rem; width: 2.5rem; border: 1px solid var(--border); border-radius: .6rem; background: white; color: var(--ink); font: 1.1rem Georgia, serif; font-synthesis: weight style; }
+.font-styles button[aria-pressed="true"] { color: white; background: var(--green-dark); border-color: var(--green-dark); }
 .journey-reader-options select { width: 100%; min-width: 0; min-height: 2.5rem; height: 2.5rem; padding-inline: .5rem; font-size: .8rem; }
 .sound-switch { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border: 0; border-radius: 99px; color: white; background: var(--green); font-size: var(--text-small); font-weight: 800; }
 .sound-switch i { display: block; width: 21px; height: 21px; border-radius: 50%; background: white; box-shadow: 0 2px 6px #173f3830; }

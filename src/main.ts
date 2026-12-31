@@ -13,7 +13,7 @@ import type { CampaignChunk } from './campaign';
 import { fetchChapter } from './bible-api';
 import { normalizeChapterVerses, type ChapterVerse } from './typing/chapter-reader';
 import { appConfig } from './config';
-import { AppStateRepository, isJourneyFont, journeyFonts, type JourneyFontSize } from './persistence/app-state';
+import { AppStateRepository, isJourneyFont, journeyFonts, type JourneyFontSize, type JourneyOption } from './persistence/app-state';
 import { AppStorage } from './persistence/storage';
 import { ProfileRepository } from './persistence/profile-repository';
 import { applyPageTheme, themeForWorkspace } from './ui/page-theme';
@@ -276,12 +276,13 @@ cursorSmoothingToggle?.addEventListener('click', () => {
 
 applyJourneyReaderPreferences();
 
-function bindJourneyOption(id: string, option: 'chapterCounts' | 'requireCorrections', apply: (enabled: boolean) => void) {
+function bindJourneyOption(id: string, option: JourneyOption, apply: (enabled: boolean) => void) {
   const button = document.getElementById(id)!;
   let enabled = stateRepository.readJourneyOption(option);
   function render() {
     button.setAttribute('aria-pressed', String(enabled));
-    button.querySelector('span')!.textContent = enabled ? 'On' : 'Off';
+    const label = button.querySelector('span');
+    if (label) label.textContent = enabled ? 'On' : 'Off';
   }
   render();
   button.addEventListener('click', () => {
@@ -290,9 +291,18 @@ function bindJourneyOption(id: string, option: 'chapterCounts' | 'requireCorrect
     render();
     apply(enabled);
   });
+  return enabled;
 }
 bindJourneyOption('journey-counts', 'chapterCounts', campaignController.setChapterCounts);
 bindJourneyOption('journey-corrections', 'requireCorrections', gameController.setRequireCorrections);
+for (const option of ['passageBold', 'passageItalic', 'typedBold', 'typedItalic'] as const) {
+  const apply = (enabled: boolean) => {
+    appShell?.classList.toggle(option, enabled);
+    refreshJourneyCaret();
+  };
+  const enabled = bindJourneyOption(option, option, apply);
+  apply(enabled);
+}
 
 function applyCursorSmoothing(): void {
   setCaretSmoothingEnabled(cursorSmoothingEnabled);

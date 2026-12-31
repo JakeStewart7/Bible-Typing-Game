@@ -13,6 +13,11 @@ import { journeyFonts } from '../persistence/app-state';
 export function initControls(config: AppConfig) {
   const fontOptions = Object.entries(journeyFonts)
     .map(([value, name]) => `<option value="${value}">${name}</option>`).join('');
+  const fontStyles = (line: 'passage' | 'typed', label: string) => `
+    <div class="font-styles" role="group" aria-label="${label} style">
+      <button id="${line}Bold" type="button" aria-pressed="false" aria-label="Bold ${label}" title="Bold"><b>B</b></button>
+      <button id="${line}Italic" type="button" aria-pressed="false" aria-label="Italic ${label}" title="Italic"><i>I</i></button>
+    </div>`;
   const developerControls = config.isDevelopment ? `
     <button id="dev-complete-passage" class="dev-complete-btn" type="button">Dev: Complete passage</button>` : '';
   const journeyDeveloperToggle = config.isDevelopment
@@ -68,8 +73,16 @@ export function initControls(config: AppConfig) {
               <div class="setting-row journey-reader-settings">
                 <div class="journey-reader-options">
                   <label>Font Size<select id="journey-font-size"><option value="very-small">Very Small</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option><option value="very-large">Very Large</option></select></label>
-                  <label title="Change the font of the passage.">Passage Font<select id="journey-font-style">${fontOptions}</select></label>
-                  <label title="Change the font of what you type above the passage.">Typed Text Font<select id="journey-typed-font">${fontOptions}</select></label>
+                  <div class="font-choice" title="Change the font of the passage.">
+                    <label for="journey-font-style">Passage Font</label>
+                    <select id="journey-font-style">${fontOptions}</select>
+                    ${fontStyles('passage', 'passage')}
+                  </div>
+                  <div class="font-choice" title="Change the font of the text shown above the passage.">
+                    <label for="journey-typed-font">Typed Text Font</label>
+                    <select id="journey-typed-font">${fontOptions}</select>
+                    ${fontStyles('typed', 'typed text')}
+                  </div>
                 </div>
               </div>
               <div class="setting-row music-setting" title="Play music while you type. Use the slider to change the volume."><div id="music-slot"></div></div>

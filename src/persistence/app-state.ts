@@ -84,9 +84,14 @@ export function isJourneyFont(value: unknown): value is JourneyFont {
 }
 
 const journeyOptions = {
+  passageBold: { decode: cursorSmoothingValue.decode, key: 'verseTypeJourneyPassageBold' },
+  passageItalic: { decode: cursorSmoothingValue.decode, key: 'verseTypeJourneyPassageItalic' },
+  typedBold: { decode: cursorSmoothingValue.decode, key: 'verseTypeJourneyTypedBold' },
+  typedItalic: { decode: cursorSmoothingValue.decode, key: 'verseTypeJourneyTypedItalic' },
   chapterCounts: { decode: cursorSmoothingValue.decode, key: 'verseTypeJourneyChapterCounts' },
   requireCorrections: { decode: cursorSmoothingValue.decode, key: 'verseTypeJourneyRequireCorrections' }
 };
+export type JourneyOption = keyof typeof journeyOptions;
 
 const journeyReaderFontSizeValue: StoredValue<JourneyFontSize> = {
   key: 'verseTypeJourneyReaderFontSize',
