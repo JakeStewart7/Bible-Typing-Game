@@ -77,6 +77,11 @@ const journeyAdvancedStatsValue: StoredValue<boolean> = {
 
 export type JourneyFontSize = 'very-small' | 'small' | 'medium' | 'large' | 'very-large';
 
+const journeyOptions = {
+  chapterCounts: { ...journeyAdvancedStatsValue, key: 'verseTypeJourneyChapterCounts' },
+  requireCorrections: { ...journeyAdvancedStatsValue, key: 'verseTypeJourneyRequireCorrections' }
+};
+
 const journeyReaderFontSizeValue: StoredValue<JourneyFontSize> = {
   key: 'verseTypeJourneyReaderFontSize',
   decode: decodeJson((value): value is JourneyFontSize =>
@@ -157,6 +162,14 @@ export class AppStateRepository {
 
   readJourneyAdvancedStats(): boolean {
     return this.storage.read(journeyAdvancedStatsValue, false);
+  }
+
+  readJourneyOption(option: keyof typeof journeyOptions): boolean {
+    return this.storage.read(journeyOptions[option], false);
+  }
+
+  writeJourneyOption(option: keyof typeof journeyOptions, enabled: boolean): void {
+    this.storage.write(journeyOptions[option], enabled);
   }
 
   writeJourneyAdvancedStats(enabled: boolean): void {

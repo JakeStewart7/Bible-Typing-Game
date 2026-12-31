@@ -215,7 +215,7 @@ controls.gameModeEl.addEventListener('change', () => {
     showWorkspace('practice', controls.gameModeEl.value);
   }
 });
-showWorkspace('home');
+showWorkspace('campaign');
 const sidebar = document.getElementById('mode-sidebar');
 const sidebarToggle = document.getElementById('sidebar-toggle');
 sidebarToggle?.addEventListener('click', () => {
@@ -267,6 +267,24 @@ function applyJourneyStatsSetting(enabled = stateRepository.readJourneyAdvancedS
 
 applyJourneyStatsSetting();
 applyJourneyReaderPreferences();
+
+function bindJourneyOption(id: string, option: 'chapterCounts' | 'requireCorrections', apply: (enabled: boolean) => void) {
+  const button = document.getElementById(id)!;
+  let enabled = stateRepository.readJourneyOption(option);
+  function render() {
+    button.setAttribute('aria-pressed', String(enabled));
+    button.querySelector('span')!.textContent = enabled ? 'On' : 'Off';
+  }
+  render();
+  button.addEventListener('click', () => {
+    enabled = !enabled;
+    stateRepository.writeJourneyOption(option, enabled);
+    render();
+    apply(enabled);
+  });
+}
+bindJourneyOption('journey-counts', 'chapterCounts', campaignController.setChapterCounts);
+bindJourneyOption('journey-corrections', 'requireCorrections', gameController.setRequireCorrections);
 
 function applyCursorSmoothing(): void {
   setCaretSmoothingEnabled(cursorSmoothingEnabled);

@@ -1,4 +1,5 @@
 import { sanitizeText } from './state';
+import { blank, updateJourneyInput } from './journey-input';
 import type { Game } from './state';
 import { renderText } from '../ui/renderer';
 import { updateCaretPosition, type CaretMovement } from '../ui/caret';
@@ -131,6 +132,7 @@ export function initGameControllers(
   let chapterReader: ChapterReader | null = null;
   const fixButton = document.getElementById('journey-fix');
   let correctionIndex: number | null = null;
+  let requireCorrections = stateRepository.readJourneyOption('requireCorrections');
   let renderedCursor: number | null = null;
   const defenseScheduler = createFrameScheduler(defenseLoop);
   const typingRenderScheduler = createFrameScheduler(() => {
@@ -288,6 +290,7 @@ export function initGameControllers(
     game.accuracyCursor = 0;
     game.blockedAccuracyIndex = null;
     game.maxProgress = 0;
+    game.journeyProgress = undefined;
     game.startTime = null;
     game.completedAt = undefined;
     hasCompleted = false;
@@ -421,16 +424,28 @@ export function initGameControllers(
   }
 
   function firstMismatch() {
-    return game.typed.findIndex((letter, index) => letter !== game.chars[index]);
+    return game.typed.findIndex((letter, index) => letter !== blank && letter !== game.chars[index]);
   }
 
-  fixButton?.addEventListener('click', () => {
-    const index = firstMismatch();
-    if (!campaignChunk || index < 0) return;
+  function selectCharacter(index: number) {
+    if (!campaignChunk || inputEl.disabled || index < 0) return;
     focusInput();
+    inputEl.value = game.typed.join('').padEnd(index, blank);
     inputEl.setSelectionRange(index, index + 1);
-    correctionIndex = index;
+    correctionIndex = index < game.typed.length && game.typed[index] !== blank ? index : null;
+    caretMovement = 'teleport';
     queueTypingRender();
+  }
+
+  fixButton?.addEventListener('click', () => selectCharacter(firstMismatch()));
+  inputEl.addEventListener('beforeinput', event => {
+    if (!campaignChunk || !(event instanceof InputEvent) || !event.inputType.startsWith('insert')) return;
+    const error = firstMismatch();
+    if (requireCorrections && error >= 0) selectCharacter(error);
+    if (inputEl.selectionStart === inputEl.selectionEnd && inputEl.selectionStart !== null &&
+      inputEl.selectionStart < inputEl.value.length) {
+      inputEl.setSelectionRange(inputEl.selectionStart, inputEl.selectionStart + 1);
+    }
   });
 
   inputEl.addEventListener('selectionchange', () => {
@@ -443,18 +458,34 @@ export function initGameControllers(
 
   inputEl.addEventListener('input', () => {
     const mode = gameModeEl.value;
-    const inputUpdate = updateTypingInput(game, inputEl.value);
+    if (campaignChunk && inputEl.value.length < game.typed.length) {
+      const cursor = inputEl.selectionStart ?? 0;
+      if (cursor < inputEl.value.length) {
+        const removed = game.typed.length - inputEl.value.length;
+        inputEl.setRangeText(blank.repeat(removed), cursor, cursor, 'start');
+      }
+    }
+    const inputUpdate = campaignChunk
+      ? updateJourneyInput(game, inputEl.value, requireCorrections)
+      : updateTypingInput(game, inputEl.value);
     if (campaignChunk && campaignRun) {
       if (correctionIndex !== null && game.typed.length === inputUpdate.previousLength &&
         game.typed[correctionIndex] === game.chars[correctionIndex]) {
-        inputEl.setSelectionRange(game.typed.length, game.typed.length);
+        const gap = game.typed.indexOf(blank);
+        const next = gap < 0 ? game.typed.length : gap;
+        inputEl.setSelectionRange(next, next);
       }
       correctionIndex = null;
       const error = firstMismatch();
+      if (requireCorrections && error >= 0) selectCharacter(error);
+      else if (inputEl.selectionStart === game.chars.length && !inputUpdate.completed) {
+        selectCharacter(game.typed.indexOf(blank));
+      }
       fixButton?.classList.toggle('is-hidden', error < 0);
       if (fixButton && error >= 0) {
         const label = (char: string) => char === ' ' ? 'space' : `“${char}”`;
-        const message = `Fix ${label(game.typed[error]!)} → ${label(game.chars[error]!)}`;
+        const remaining = game.typed.filter((letter, i) => letter !== blank && letter !== game.chars[i]).length;
+        const message = `${remaining} uncorrected · Fix ${label(game.typed[error]!)} → ${label(game.chars[error]!)}`;
         if (fixButton.textContent !== message) fixButton.textContent = message;
       }
       campaignRun.activeTyping.recordInput();
@@ -494,7 +525,12 @@ export function initGameControllers(
     }
   });
 
-  textEl.addEventListener('click', focusInput);
+  textEl.addEventListener('click', event => {
+    const char = event.target instanceof Element ? event.target.closest<HTMLElement>('.char[data-index]') : null;
+    if (!campaignChunk || !char) return focusInput();
+    const error = firstMismatch();
+    selectCharacter(requireCorrections && error >= 0 ? error : Number(char.dataset.index));
+  });
   document.getElementById('journey-chapters')?.addEventListener('click', () => {
     if (campaignChunk) campaignHooks?.returnToMenu(campaignChunk.book, campaignChunk.chapter);
   });
@@ -701,6 +737,17 @@ export function initGameControllers(
     },
     setPlaylistHooks: (hooks: NonNullable<typeof playlistHooks>) => { playlistHooks = hooks; },
     setTextVisibility,
+    setRequireCorrections: (enabled: boolean) => {
+      requireCorrections = enabled;
+      if (!campaignChunk || inputEl.disabled) return;
+      if (enabled && firstMismatch() >= 0) selectCharacter(firstMismatch());
+      else {
+        selectCharacter(game.typed.length);
+        if (!enabled && game.typed.length === game.chars.length && !game.typed.includes(blank)) {
+          inputEl.dispatchEvent(new Event('input'));
+        }
+      }
+    },
     setJourneyAdvancedStatsEnabled: (enabled: boolean) => {
       journeyAdvancedStatsEnabled = enabled;
       stateRepository.writeJourneyAdvancedStats(enabled);

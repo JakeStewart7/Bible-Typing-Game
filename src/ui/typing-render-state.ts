@@ -1,4 +1,5 @@
 import type { Game } from '../game/state';
+import { blank } from '../game/journey-input';
 import { hiddenMemoryWordIndices, shouldMaskMemoryCharacter } from '../memory/domain/visibility';
 
 export type TypingRenderState = {
@@ -60,7 +61,7 @@ export function updateCharacterElement(
   const classes = ['char'];
   if (hidden) classes.push('memory-hidden');
   if (wordIndex === state.caretWordIndex) classes.push('letter-underline');
-  if (characterIndex <= state.lastTypedIndex) {
+  if (characterIndex <= state.lastTypedIndex && !(state.journeyCursor != null && game.typed[characterIndex] === blank)) {
     const typed = game.typed[characterIndex]!;
     const correct = state.journeyCursor != null
       ? typed === sourceCharacter

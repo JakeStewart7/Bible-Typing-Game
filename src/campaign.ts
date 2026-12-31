@@ -78,16 +78,18 @@ export function getBookProgress(book: string, progress: CampaignProgress) {
   return { total: chunks.length, completed, stars, percent };
 }
 
+export function countCompletedChapters(book: string, progress: CampaignProgress): number {
+  return (VERSE_COUNTS[book] ?? []).filter((count, index) => {
+    for (let verse = 1; verse <= count; verse++) {
+      if (!progress[`${book}:${index + 1}:${verse}-${verse}`]) return false;
+    }
+    return true;
+  }).length;
+}
+
 export function getCampaignProgress(progress: CampaignProgress) {
   const summaries = BOOKS.map(book => getBookProgress(book, progress));
-  let completedChapters = 0;
-  for (const book of BOOKS) {
-    for (const [index, count] of (VERSE_COUNTS[book] ?? []).entries()) {
-      let verse = 1;
-      while (verse <= count && progress[`${book}:${index + 1}:${verse}-${verse}`]) verse++;
-      if (verse > count) completedChapters++;
-    }
-  }
+  const completedChapters = BOOKS.reduce((sum, book) => sum + countCompletedChapters(book, progress), 0);
   return {
     total: summaries.reduce((total, summary) => total + summary.total, 0),
     completed: summaries.reduce((total, summary) => total + summary.completed, 0),

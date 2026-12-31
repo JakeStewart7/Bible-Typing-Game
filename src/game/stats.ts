@@ -7,6 +7,11 @@ export function journeyPerformance(game: Game, previous = { cleanWords: 0, strea
   let { cleanWords, streak } = previous;
   let clean = true;
   for (let i = 0; i < game.firstAttemptCorrect.length; i++) {
+    if (!game.attempted[i]) {
+      clean = game.chars[i] === ' ';
+      streak = 0;
+      continue;
+    }
     const correct = game.firstAttemptCorrect[i];
     streak = correct ? streak + 1 : 0;
     if (game.chars[i] === ' ') {
@@ -36,5 +41,5 @@ export function calculateStats(game: Game, now = Date.now()): GameStats {
 }
 
 export function getTypingProgressLength(game: Game): number {
-  return getValidatedTypingLength(game.text, game.typed.join(''));
+  return game.journeyProgress ?? getValidatedTypingLength(game.text, game.typed.join(''));
 }

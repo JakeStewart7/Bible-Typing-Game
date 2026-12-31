@@ -142,6 +142,7 @@ function appendCharacter(
     const separator = document.createElement('span');
     separator.textContent = character;
     separator.className = 'char';
+    separator.dataset.index = String(state.characterIndex);
     separator.dataset.wordIndex = String(state.wordIndex);
     verseEl.appendChild(separator);
     state.characterIndex++;
@@ -157,6 +158,7 @@ function appendCharacter(
   const span = document.createElement('span');
   span.textContent = character;
   span.className = 'char';
+  span.dataset.index = String(state.characterIndex);
   span.dataset.wordIndex = String(state.wordIndex);
   (state.word ?? verseEl).appendChild(span);
   state.characterIndex++;

@@ -60,6 +60,14 @@ export function initControls(config: AppConfig) {
                 <div><strong>Journey active stats</strong><small>Active WPM without idle time</small></div>
                 <button id="journey-stats-toggle" class="sound-switch" aria-label="Toggle Journey active typing stats" aria-pressed="false" title="Exclude idle time from WPM and show pauses instead of completion."><i></i><span>Off</span></button>
               </div>
+              <div class="setting-row">
+                <div><strong>Require corrections</strong><small>Stop at each Journey error</small></div>
+                <button id="journey-corrections" class="sound-switch" aria-label="Require corrections" aria-pressed="false"><i></i><span>Off</span></button>
+              </div>
+              <div class="setting-row">
+                <div><strong>Show chapter progress</strong><small>Completed chapters per book</small></div>
+                <button id="journey-counts" class="sound-switch" aria-label="Show chapter progress" aria-pressed="false"><i></i><span>Off</span></button>
+              </div>
               <div class="setting-row journey-reader-settings">
                 <div><strong>Journey reading</strong><small>Text size and type style</small></div>
                 <div class="journey-reader-options">

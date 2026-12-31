@@ -47,13 +47,17 @@ and percentage; Together's input also exposes the typing rule to screen readers.
 
 ## Journey
 
+The app opens in Journey. Use **Main menu** for other modes. Turn on
+**Show chapter progress** in Settings for completed chapter counts per book.
 Search for a book and press Enter to open the best match, or enter a reference
 like `John 3:16` to start typing there. Select a chapter number, then start
 or resume the chapter or choose a verse. Check marks show completed books,
 chapters and verses. Settings offers five text sizes and defaults to Mono.
 Your typing appears above each line. Red marks show mismatches, including
-misplaced spaces (␣). Choose **Fix** and type the replacement to correct the
-first mistake without losing later text, or use Backspace as usual.
+misplaced spaces (␣). Click a character in either line to replace it, or
+choose **Fix** to jump to the first uncorrected error. Skipped positions
+must be filled before completion. By default you can continue with errors;
+enable **Require corrections** to stop at each mistake.
 Journey saves each finished verse on this device. **Chapters** returns to the
 current chapter, and **Continue** resumes at a verse boundary, not partway through a verse.
 

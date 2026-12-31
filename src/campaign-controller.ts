@@ -3,6 +3,7 @@ import { fetchChapter } from './bible-api';
 import type { ChapterVerse } from './typing/chapter-reader';
 import {
   completePassage,
+  countCompletedChapters,
   createCampaignChunks,
   getBookProgress,
   getCampaignProgress
@@ -37,6 +38,7 @@ export function createCampaignController(
   config: AppConfig
 ) {
   let selectedBook: string | null = null;
+  let showCounts = stateRepository.readJourneyOption('chapterCounts');
   let progress = stateRepository.readCampaignProgress();
   let continuation = findJourneyContinuation(progress, stateRepository.readJourneyPosition());
   const searchEl = document.getElementById('campaign-search') as HTMLInputElement | null;
@@ -120,7 +122,8 @@ export function createCampaignController(
     button.dataset.book = book;
     button.className = 'book-tile';
     const complete = getBookProgress(book, progress).percent === 100;
-    button.innerHTML = `<strong>${complete ? '<span aria-label="Completed">✓</span> ' : ''}${book}</strong><span>${chapterCount} ${chapterCount === 1 ? 'chapter' : 'chapters'}</span>`;
+    const prefix = showCounts ? `${countCompletedChapters(book, progress)} of ` : '';
+    button.innerHTML = `<strong>${complete ? '<span aria-label="Completed">✓</span> ' : ''}${book}</strong><span>${prefix}${chapterCount} ${chapterCount === 1 ? 'chapter' : 'chapters'}</span>`;
     button.addEventListener('click', () => renderBook(book));
     return button;
   }
@@ -299,5 +302,9 @@ export function createCampaignController(
     });
   }
   renderBooks();
-  return { renderBooks, renderBook, checkpoint, savePassage, celebrateBook, getProgress: () => progress };
+  function setChapterCounts(enabled: boolean) {
+    showCounts = enabled;
+    if (!selectedBook) renderBookResults();
+  }
+  return { renderBooks, renderBook, checkpoint, savePassage, celebrateBook, setChapterCounts, getProgress: () => progress };
 }
