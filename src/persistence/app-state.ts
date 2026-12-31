@@ -70,16 +70,11 @@ const cursorSmoothingValue: StoredValue<boolean> = {
   decode: decodeJson((value): value is boolean => typeof value === 'boolean')
 };
 
-const journeyAdvancedStatsValue: StoredValue<boolean> = {
-  key: 'verseTypeJourneyAdvancedStats',
-  decode: decodeJson((value): value is boolean => typeof value === 'boolean')
-};
-
 export type JourneyFontSize = 'very-small' | 'small' | 'medium' | 'large' | 'very-large';
 
 const journeyOptions = {
-  chapterCounts: { ...journeyAdvancedStatsValue, key: 'verseTypeJourneyChapterCounts' },
-  requireCorrections: { ...journeyAdvancedStatsValue, key: 'verseTypeJourneyRequireCorrections' }
+  chapterCounts: { decode: cursorSmoothingValue.decode, key: 'verseTypeJourneyChapterCounts' },
+  requireCorrections: { decode: cursorSmoothingValue.decode, key: 'verseTypeJourneyRequireCorrections' }
 };
 
 const journeyReaderFontSizeValue: StoredValue<JourneyFontSize> = {
@@ -160,20 +155,12 @@ export class AppStateRepository {
     this.storage.write(cursorSmoothingValue, enabled);
   }
 
-  readJourneyAdvancedStats(): boolean {
-    return this.storage.read(journeyAdvancedStatsValue, false);
-  }
-
   readJourneyOption(option: keyof typeof journeyOptions): boolean {
     return this.storage.read(journeyOptions[option], false);
   }
 
   writeJourneyOption(option: keyof typeof journeyOptions, enabled: boolean): void {
     this.storage.write(journeyOptions[option], enabled);
-  }
-
-  writeJourneyAdvancedStats(enabled: boolean): void {
-    this.storage.write(journeyAdvancedStatsValue, enabled);
   }
 
   readJourneyReaderFontSize(): JourneyFontSize {

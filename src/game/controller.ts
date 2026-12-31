@@ -6,7 +6,7 @@ import { renderText } from '../ui/renderer';
 import { updateCaretPosition, type CaretMovement } from '../ui/caret';
 import { positionReaderAtActiveRange, renderChapterReader } from '../ui/chapter-reader';
 import { renderStats } from '../ui/hud';
-import { calculateStats, getTypingProgressLength, journeyPerformance } from './stats';
+import { calculateStats, getTypingProgressLength } from './stats';
 import { fetchChapter, fetchRange } from '../bible-api';
 import { playComplete, playKey, playReady } from '../audio/effects';
 import { advanceEnemy, buyUpgrade, completeDefense, createDefenseState, typeCharacter } from './minigame';
@@ -148,7 +148,6 @@ export function initGameControllers(
   let verseBoundaries: { end: number; verse: number }[] = [];
   let savedVerses = 0;
   let campaignRun: CampaignRunStats | null = null;
-  let journeyAdvancedStatsEnabled = stateRepository.readJourneyAdvancedStats();
 
   function renderDefense() {
     defenseView.render(defense);
@@ -182,7 +181,9 @@ export function initGameControllers(
   }
 
   function saveJourneySpeed() {
-    const result = campaignRun?.speed.finish(Date.now());
+    if (!campaignRun) return;
+    const now = Date.now();
+    const result = campaignRun.speed.finish(now, journeyWpm(campaignRun, now));
     if (!result) return;
     profileRepository.recordJourneySpeed(result.wpm, result.best);
     updateProfile();
@@ -344,18 +345,10 @@ export function initGameControllers(
     window.clearInterval(hudInterval);
     let stats = calculateStats(game);
     if (campaignChunk && campaignHooks) {
-      const segmentStats = {
-        chars: game.text.length,
-        accuracyCorrect: game.accuracyCorrect,
-        accuracyTotal: game.accuracyTotal,
-        elapsedMs: Math.max(1, (game.completedAt ?? Date.now()) - (game.startTime ?? Date.now()))
-      };
       campaignRun ??= emptyCampaignRun(campaignChunk);
-      campaignRun.performance = journeyPerformance(game, campaignRun.performance);
-      campaignRun.chars += segmentStats.chars;
-      campaignRun.accuracyCorrect += segmentStats.accuracyCorrect;
-      campaignRun.accuracyTotal += segmentStats.accuracyTotal;
-      campaignRun.elapsedMs += segmentStats.elapsedMs;
+      campaignRun.chars += game.text.length;
+      campaignRun.accuracyCorrect += game.accuracyCorrect;
+      campaignRun.accuracyTotal += game.accuracyTotal;
       campaignRun.verses += activePassage
         ? activePassage.endVerse - activePassage.startVerse + 1
         : 1;
@@ -370,14 +363,14 @@ export function initGameControllers(
         campaignHooks.startNext(following);
         return;
       }
-      stats = summarizeCampaignRun(campaignRun, journeyAdvancedStatsEnabled);
+      stats = summarizeCampaignRun(campaignRun);
       saveJourneySpeed();
     }
     updateUI(false);
     resultStatsEl.innerHTML = [
       [`${stats.wpm}`, 'WPM'],
       [`${stats.accuracy}%`, 'Accuracy'],
-      campaignChunk && campaignRun ? [campaignRun.performance.cleanWords, 'Clean words'] : [`${stats.time}s`, 'Time']
+      campaignChunk && campaignRun ? [campaignRun.accuracyCorrect, 'Correct'] : [`${stats.time}s`, 'Time']
     ].map(([value, label]) => `<div class="result-stat"><strong>${value}</strong><span>${label}</span></div>`).join('');
     const previousSession = sessionHistory.readPrevious();
     const analysis = analyzeSession(game, stats, previousSession);
@@ -501,9 +494,9 @@ export function initGameControllers(
         const message = `${remaining} uncorrected · Fix ${label(game.typed[error]!)} → ${label(game.chars[error]!)}`;
         if (fixButton.textContent !== message) fixButton.textContent = message;
       }
-      campaignRun.activeTyping.recordInput();
       const now = Date.now();
-      campaignRun.speed.record(now, game.accuracyTotal - attemptsBefore, journeyWpm(campaignRun, now));
+      campaignRun.activeTyping.recordInput(now);
+      campaignRun.speed.record(now, game.accuracyTotal - attemptsBefore);
       const validated = inputUpdate.validatedLength;
       while (savedVerses < verseBoundaries.length && validated >= verseBoundaries[savedVerses]!.end) {
         const { book, chapter } = campaignChunk;
@@ -769,11 +762,6 @@ export function initGameControllers(
         }
       }
     },
-    setJourneyAdvancedStatsEnabled: (enabled: boolean) => {
-      journeyAdvancedStatsEnabled = enabled;
-      stateRepository.writeJourneyAdvancedStats(enabled);
-      renderJourneyStats();
-    },
     getActivePassage: (): PassageReference | null => activePassage ? { ...activePassage } : null,
     loadPassage,
     showPracticeReader: () => {
@@ -805,8 +793,7 @@ export function initGameControllers(
   }
 
   function journeyWpm(run: CampaignRunStats, now: number): number | null {
-    const elapsed = run.elapsedMs + (hasCompleted || !game.startTime ? 0 : now - game.startTime);
-    const duration = journeyAdvancedStatsEnabled ? run.activeTyping.snapshot(now).activeMs : elapsed;
+    const duration = run.activeTyping.snapshot(now).activeMs;
     const chars = run.chars + (hasCompleted ? 0 : getTypingProgressLength(game));
     return duration >= 1000 ? Math.round(chars * 12000 / duration) : null;
   }
@@ -817,19 +804,15 @@ export function initGameControllers(
     if (!visible || !campaignRun) return;
     const best = campaignRun.speed.measure(Date.now());
     if (best > displayedBest) updateProfile(best);
-    const timing = campaignRun.activeTyping.snapshot();
     const wpm = journeyWpm(campaignRun, Date.now()) ?? 0;
     const accuracyTotal = campaignRun.accuracyTotal + (hasCompleted ? 0 : game.accuracyTotal);
     const accuracyCorrect = campaignRun.accuracyCorrect + (hasCompleted ? 0 : game.accuracyCorrect);
     const accuracy = accuracyTotal === 0
       ? 100
       : Math.round(accuracyCorrect / accuracyTotal * 100);
-    const { cleanWords, streak } = hasCompleted
-      ? campaignRun.performance : journeyPerformance(game, campaignRun.performance);
+    const verses = campaignRun.verses + (hasCompleted ? 0 : savedVerses);
     const progress = hasCompleted ? 100 : game.maxProgress;
-    const values = [wpm, `${accuracy}%`, cleanWords, streak, accuracyTotal - accuracyCorrect,
-      journeyAdvancedStatsEnabled ? timing.pauses : `${progress}%`];
-    journeyAdvancedStatsEl.classList.toggle('active-speed', journeyAdvancedStatsEnabled);
+    const values = [wpm, `${accuracy}%`, verses, accuracyCorrect, accuracyTotal - accuracyCorrect, `${progress}%`];
     journeyAdvancedStatsEl.querySelectorAll('dd').forEach((field, index) => {
       const next = String(values[index]);
       if (field.textContent !== next) field.textContent = next;
@@ -939,12 +922,10 @@ function nextCampaignChapterChunk(chunk: CampaignChunk): CampaignChunk | null {
 }
 
 type CampaignRunStats = {
-  performance: ReturnType<typeof journeyPerformance>;
   book: string;
   chars: number;
   accuracyCorrect: number;
   accuracyTotal: number;
-  elapsedMs: number;
   verses: number;
   chapters: Set<number>;
   activeTyping: ActiveTypingTracker;
@@ -953,24 +934,19 @@ type CampaignRunStats = {
 
 function emptyCampaignRun(chunk: CampaignChunk): CampaignRunStats {
   return {
-    performance: { cleanWords: 0, streak: 0 },
     book: chunk.book,
     chars: 0,
     accuracyCorrect: 0,
     accuracyTotal: 0,
-    elapsedMs: 0,
     verses: 0,
     chapters: new Set(),
-    activeTyping: new ActiveTypingTracker(),
+    activeTyping: new ActiveTypingTracker(1000),
     speed: new JourneySpeed()
   };
 }
 
-function summarizeCampaignRun(
-  run: CampaignRunStats,
-  useActiveTime: boolean
-): ReturnType<typeof calculateStats> {
-  const time = (useActiveTime ? run.activeTyping.snapshot().activeMs : run.elapsedMs) / 1000;
+function summarizeCampaignRun(run: CampaignRunStats): ReturnType<typeof calculateStats> {
+  const time = run.activeTyping.snapshot().activeMs / 1000;
   return {
     time: Math.floor(time),
     wpm: time > 0 ? Math.round(((run.chars / 5) / time) * 60) : 0,

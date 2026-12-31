@@ -283,10 +283,7 @@ export function createCampaignController(
   }
 
   view.backEl.addEventListener('click', () => renderBooks(selectedBook ?? undefined));
-  searchEl?.addEventListener('input', () => {
-    screen?.scrollTo({ top: 0 });
-    renderBookResults();
-  });
+  searchEl?.addEventListener('input', () => renderBookResults());
   searchEl?.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.isComposing) {
       event.preventDefault();

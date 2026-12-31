@@ -46,34 +46,30 @@ export function initControls(config: AppConfig) {
             </button>
             <div id="settings-menu" class="settings-menu is-hidden">
               <header><strong>Settings</strong></header>
-              <div class="setting-row" title="Animate the cursor between letters.">
+              <div class="setting-row" title="Let the cursor glide as you type.">
                 <strong>Smooth cursor</strong>
                 <button id="cursor-smoothing-toggle" class="sound-switch" aria-label="Smooth cursor" aria-pressed="true"><i></i><span>On</span></button>
               </div>
-              <div class="setting-row" title="Play typing and completion sounds.">
+              <div class="setting-row" title="Hear a tap as you type and a chime when you finish.">
                 <strong>Sound effects</strong>
                 <button id="sound-toggle" class="sound-switch" aria-label="Sound effects" aria-pressed="true"><i></i><span>On</span></button>
               </div>
-              <div class="setting-row" title="Exclude pauses from Journey WPM and show pause count.">
-                <strong>Active WPM</strong>
-                <button id="journey-stats-toggle" class="sound-switch" aria-label="Active WPM" aria-pressed="false"><i></i><span>Off</span></button>
-              </div>
-              <div class="setting-row" title="Fix each mistake before continuing in Journey.">
+              <div class="setting-row" title="Stop at each mistake until you fix it.">
                 <strong>Require corrections</strong>
                 <button id="journey-corrections" class="sound-switch" aria-label="Require corrections" aria-pressed="false"><i></i><span>Off</span></button>
               </div>
-              <div class="setting-row" title="Show Journey totals and chapters completed per book.">
+              <div class="setting-row" title="See how much you’ve finished in each book and overall.">
                 <strong>Chapter progress</strong>
                 <button id="journey-counts" class="sound-switch" aria-label="Chapter progress" aria-pressed="false"><i></i><span>Off</span></button>
               </div>
-              <div class="setting-row journey-reader-settings" title="Set Journey text size and font.">
+              <div class="setting-row journey-reader-settings" title="Choose a font and size that are easy to read.">
                 <strong>Journey text</strong>
                 <div class="journey-reader-options">
                   <label><span class="sr-only">Journey text size</span><select id="journey-font-size"><option value="very-small">Very small</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option><option value="very-large">Very large</option></select></label>
                   <label><span class="sr-only">Journey font style</span><select id="journey-font-style"><option value="serif">Serif</option><option value="sans">Sans</option><option value="mono">Mono</option></select></label>
                 </div>
               </div>
-              <div class="setting-row music-setting" title="Play music or adjust volume."><div id="music-slot"></div></div>
+              <div class="setting-row music-setting" title="Play music while you type. Use the slider to change the volume."><div id="music-slot"></div></div>
             </div>
           </div>
         </div>
@@ -130,7 +126,7 @@ export function initControls(config: AppConfig) {
       </section>
       <section id="campaign-screen" class="app-page campaign-screen is-hidden">
         ${menuNavigationMarkup()}
-        <header class="page-header campaign-header">
+        <header class="campaign-header">
           <h2>Journey</h2>
           <label class="campaign-search" for="campaign-search"><input id="campaign-search" type="search" aria-label="Search books or passages" placeholder="Search books or passages" autocomplete="off" enterkeyhint="go"></label>
         </header>

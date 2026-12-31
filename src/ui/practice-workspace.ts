@@ -67,12 +67,12 @@ export function practiceWorkspaceMarkup(developerControls: string): string {
         </section>
         <div id="hud" class="hud"></div>
         <dl id="journey-advanced-stats" class="journey-advanced-stats is-hidden" aria-label="Journey typing performance">
-          <div title="Words per minute across this run"><dt><span class="active-only">Active </span>WPM</dt><dd>0</dd></div>
-          <div title="Percentage of characters correct on the first try"><dt>Accuracy</dt><dd>100%</dd></div>
-          <div title="Whole words typed correctly on the first try"><dt>Clean words</dt><dd>0</dd></div>
-          <div title="Consecutive characters correct on the first try"><dt>Char streak</dt><dd>0</dd></div>
-          <div title="Characters missed on the first try, including corrected mistakes"><dt>Mistakes</dt><dd>0</dd></div>
-          <div><dt><span class="standard-only">Complete</span><span class="active-only">Pauses</span></dt><dd>0%</dd></div>
+          <div title="Words per minute. Only the first second of each break counts."><dt>WPM</dt><dd>0</dd></div>
+          <div title="How often you get it right the first time."><dt>Accuracy</dt><dd>100%</dd></div>
+          <div title="Verses you’ve finished this session."><dt>Verses</dt><dd>0</dd></div>
+          <div title="Characters you got right on the first try."><dt>Correct</dt><dd>0</dd></div>
+          <div title="Characters you missed, even if you fixed them."><dt>Mistakes</dt><dd>0</dd></div>
+          <div title="How far you’ve gotten in this passage."><dt>Complete</dt><dd>0%</dd></div>
         </dl>
         <div id="challenge-banner" class="challenge-banner is-hidden"></div>
         <article id="typing-card" class="typing-card card">

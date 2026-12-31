@@ -198,7 +198,6 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
   border-radius: .18em;
   font-weight: 700;
 }
-.campaign-play .text-display .char.current { text-decoration: underline; text-decoration-color: var(--journey-accent); text-underline-offset: .16em; }
 .campaign-play .chapter-reader-verse.is-active { position: relative; margin: .15rem 0; padding: .42rem .75rem; background: transparent; }
 .campaign-play .chapter-reader-verse.is-current-verse { color: var(--ink); }
 .campaign-play .chapter-reader-verse.is-current-verse::before { content: ""; position: absolute; inset: .3rem auto .3rem -.25rem; width: .2rem; border-radius: 99px; background: var(--journey-accent); box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--journey-accent) 12%, transparent); }
@@ -223,8 +222,6 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
 .journey-advanced-stats dd { margin: 0; font: 500 1.2rem/1.2 "DM Mono", monospace; color: #493f2f; }
 .journey-advanced-stats > div:nth-child(-n+2) { background: #fff3d7; }
 .journey-advanced-stats > div:nth-child(-n+2) dd { color: #825507; }
-.journey-advanced-stats.active-speed .standard-only,
-.journey-advanced-stats:not(.active-speed) .active-only { display: none; }
 @media (max-width: 44rem) {
   .game-screen.campaign-play { padding: .5rem; }
   .journey-advanced-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }

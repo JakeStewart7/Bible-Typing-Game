@@ -41,7 +41,6 @@ const stateRepository = new AppStateRepository(storage);
 const profileRepository = new ProfileRepository(storage);
 const appShell = document.querySelector<HTMLElement>('.app-shell');
 const cursorSmoothingToggle = document.getElementById('cursor-smoothing-toggle');
-const journeyStatsToggle = document.getElementById('journey-stats-toggle');
 const journeyFontSize = document.getElementById('journey-font-size') as HTMLSelectElement | null;
 const journeyFontStyle = document.getElementById('journey-font-style') as HTMLSelectElement | null;
 let cursorSmoothingEnabled = stateRepository.readCursorSmoothing();
@@ -253,19 +252,6 @@ cursorSmoothingToggle?.addEventListener('click', () => {
   applyCursorSmoothing();
 });
 
-journeyStatsToggle?.addEventListener('click', () => {
-  const enabled = journeyStatsToggle.getAttribute('aria-pressed') !== 'true';
-  gameController.setJourneyAdvancedStatsEnabled(enabled);
-  applyJourneyStatsSetting(enabled);
-});
-
-function applyJourneyStatsSetting(enabled = stateRepository.readJourneyAdvancedStats()): void {
-  journeyStatsToggle?.setAttribute('aria-pressed', String(enabled));
-  const label = journeyStatsToggle?.querySelector('span');
-  if (label) label.textContent = enabled ? 'On' : 'Off';
-}
-
-applyJourneyStatsSetting();
 applyJourneyReaderPreferences();
 
 function bindJourneyOption(id: string, option: 'chapterCounts' | 'requireCorrections', apply: (enabled: boolean) => void) {

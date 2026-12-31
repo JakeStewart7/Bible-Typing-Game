@@ -2,11 +2,9 @@ export class JourneySpeed {
   private started: number | null = null;
   private samples: number[] = [];
   private best = 0;
-  private sessionWpm: number | null = null;
 
-  record(now: number, newCharacters: number, wpm: number | null) {
+  record(now: number, newCharacters: number) {
     this.started ??= now;
-    this.sessionWpm = wpm;
     this.measure(now);
     for (let i = 0; i < newCharacters; i++) this.samples.push(now);
     this.measure(now);
@@ -21,10 +19,12 @@ export class JourneySpeed {
     return this.best;
   }
 
-  finish(now: number) {
-    if (this.sessionWpm === null) return null;
-    const result = { wpm: this.sessionWpm, best: this.measure(now) };
-    this.sessionWpm = null;
+  finish(now: number, wpm: number | null) {
+    if (this.started === null || wpm === null) return null;
+    const result = { wpm, best: this.measure(now) };
+    this.started = null;
+    this.samples = [];
+    this.best = 0;
     return result;
   }
 }

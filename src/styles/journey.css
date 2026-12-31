@@ -38,7 +38,7 @@
 .app-page button:focus-visible, .app-page select:focus-visible, .app-page input:focus-visible { outline-color: color-mix(in srgb, var(--page-accent) 42%, transparent); }
 .page-header { width: 100%; max-width: var(--content-max); margin: 0 auto 26px; display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
 .campaign-screen .menu-navigation { margin-bottom: .75rem; }
-.campaign-header { margin-bottom: 1rem; align-items: center; flex-wrap: wrap; }
+.campaign-header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; align-items: center; }
 .campaign-header, .campaign-toolbar, .journey-continue, .campaign-dev-tools, .campaign-content { width: 100%; max-width: var(--content-max); margin-inline: auto; }
 .campaign-header h2 { margin: 0; font: 700 2.2rem Playfair Display, Georgia, serif; }
 .campaign-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; color: #625c50; font-size: .875rem; }
@@ -47,7 +47,7 @@
 .campaign-summary span { padding: .4rem .8rem; background: white; border: 1px solid var(--page-border); border-radius: 1rem; }
 .campaign-summary strong { color: var(--page-accent-strong); }
 .campaign-toolbar > div:empty { display: none; }
-.campaign-search { width: min(32rem, 100%); margin: 0; }
+.campaign-search { width: min(32rem, 100%); min-width: 0; justify-self: end; margin: 0; }
 .campaign-search input { width: 100%; padding: .8rem 1rem; border: 1px solid #c9b58d; border-radius: 12px; background: white; font-size: 1rem; color: var(--ink); }
 .journey-continue { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: 1rem; padding: .85rem 1rem; border: 1px solid var(--page-border); border-radius: 12px; color: var(--ink); background: linear-gradient(110deg, #ffefc9, #fffaf0); text-align: left; }
 .journey-continue span { color: #765009; font-weight: 800; }
@@ -76,7 +76,8 @@
 .chapter-navigation .complete::after, .passage-tile.complete::after { content: "✓"; position: absolute; top: .1rem; right: .2rem; color: inherit; font-size: .7rem; }
 @media (max-width: 44rem) {
   .campaign-screen .campaign-toolbar { gap: .5rem; }
-  .campaign-screen .campaign-header { gap: .25rem; }
+  .campaign-screen .campaign-header { gap: .75rem; }
+  .campaign-header h2 { font-size: 1.6rem; }
   .campaign-screen .menu-navigation { margin-bottom: .5rem; }
   .campaign-chapter { padding: .75rem; }
   .chapter-picker { grid-template-columns: minmax(0, 1fr); gap: .5rem; }

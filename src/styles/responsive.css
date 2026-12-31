@@ -89,7 +89,7 @@
   .stat { padding: .75rem; }
   .typing-card { padding: 1.125rem; border-radius: 18px; }
   .text-display { min-height: 12rem; max-height: none; font-size: 1.05rem; line-height: 1.8; }
-  .campaign-header, .campaign-toolbar { align-items: stretch; flex-direction: column; }
+  .campaign-toolbar { align-items: stretch; flex-direction: column; }
   .campaign-summary { text-align: left; }
   .campaign-dev-tools { display: grid; }
   .result-actions { flex-direction: column; }
