@@ -136,7 +136,7 @@ export function createCampaignController(
     searchEl?.closest('label')?.classList.add('is-hidden');
     view.backEl.classList.remove('is-hidden');
     const summary = getBookProgress(book, progress);
-    view.breadcrumbEl.textContent = `${summary.percent}% complete`;
+    view.breadcrumbEl.textContent = '';
     view.contentEl.className = 'campaign-content';
     const chunks = createCampaignChunks(book);
     const unfinished = new Set(chunks.filter(chunk => !progress[chunk.id]).map(chunk => chunk.chapter));
@@ -147,7 +147,10 @@ export function createCampaignController(
     view.contentEl.innerHTML = `
       <section class="campaign-chapter">
         <div class="chapter-heading">
-          <h3>${book}</h3>
+          <div class="book-heading">
+            <h3>${book}</h3>
+            <span class="text-badge">${summary.percent}% complete</span>
+          </div>
           <button type="button" class="journey-continue chapter-start"></button>
         </div>
         <div class="chapter-picker">

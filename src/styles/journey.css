@@ -56,6 +56,7 @@
 }
 .campaign-screen button:disabled { opacity: .6; cursor: progress; }
 .campaign-screen .menu-navigation { margin-bottom: .75rem; }
+.campaign-screen:has(.campaign-chapter) .menu-navigation { display: none; }
 .header-tools { justify-self: end; }
 .app-shell:has(.campaign-screen.is-hidden) #dev-tools-toggle { display: none; }
 #dev-tools-toggle[aria-expanded="true"] { background: var(--mint); border-color: var(--green-dark); }
@@ -111,9 +112,11 @@
 .book-tile span { color: var(--journey-muted); font-size: var(--text-small); }
 .campaign-chapter { padding: 1.25rem; border: 1px solid var(--border); border-radius: 17px; background: white; }
 .chapter-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.book-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; }
+.book-heading .text-badge { color: var(--journey-ink); background: var(--journey-soft); }
 .chapter-heading .chapter-start { width: auto; margin: 0; padding: .5rem 1rem; border-radius: var(--control-radius); font-size: var(--text-control); }
 .campaign-chapter h3 { margin: 0; font: 700 1.65rem var(--journey-heading); }
-.campaign-chapter h4 { margin: 1rem 0 .65rem; font: 700 1.3rem var(--journey-heading); color: var(--ink); }
+.campaign-chapter h4 { margin: 1rem 0 .65rem; font: 700 1.3rem var(--journey-heading); color: var(--journey-muted); }
 .verse-heading, .verse-key, .verse-key span { display: flex; align-items: center; flex-wrap: wrap; }
 .verse-heading { justify-content: space-between; column-gap: .75rem; }
 .verse-key { gap: .25rem .75rem; margin: .35rem 0 .65rem; color: var(--journey-muted); font-size: var(--text-small); font-weight: 700; }
