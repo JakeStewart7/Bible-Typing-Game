@@ -142,7 +142,11 @@ export function initControls(config: AppConfig) {
         ${practiceWorkspaceMarkup(developerControls)}
       </section>
       <section id="campaign-screen" class="app-page campaign-screen is-hidden">
-        ${menuNavigationMarkup()}
+        <div class="journey-actions">
+          ${menuNavigationMarkup()}
+          ${journeyDeveloperToggle}
+        </div>
+        ${journeyDeveloperPanel}
         <header class="campaign-header">
           <h2>Journey</h2>
           <label class="campaign-search" for="campaign-search"><input id="campaign-search" type="search" aria-label="Search books or passages" placeholder="Search books or passages" autocomplete="off" enterkeyhint="go"></label>
@@ -154,8 +158,6 @@ export function initControls(config: AppConfig) {
         </div>
         <button id="journey-continue" class="journey-continue is-hidden" type="button"></button>
         <div id="campaign-content" class="campaign-content"></div>
-        ${journeyDeveloperToggle}
-        ${journeyDeveloperPanel}
       </section>
       ${multiplayerWorkspaceMarkup()}
       ${strongholdWorkspaceMarkup()}
