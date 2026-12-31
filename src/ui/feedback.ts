@@ -9,7 +9,7 @@ document.body.insertAdjacentHTML('beforeend', `
     <canvas id="review-preview" aria-hidden="true" hidden></canvas>
     <canvas id="review-layer"></canvas>
     <form id="review-bar">
-      <button type="button" id="review-square" aria-pressed="true">Square</button>
+      <button type="button" id="review-square" aria-pressed="true" title="Drag a box. Hold Shift for a perfect square.">Square</button>
       <button type="button" id="review-highlight" aria-pressed="false">Highlight</button>
       <button type="button" id="review-undo" disabled>Undo</button>
       <input id="review-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
@@ -119,7 +119,7 @@ function begin() {
   marks.length = 0;
   start = undefined;
   note.value = '';
-  status.textContent = 'Drag to mark the page. Choose Attach image for a tab screenshot, or paste an image.';
+  status.textContent = 'Drag to mark the page. Hold Shift for a square. Attach image takes a tab screenshot.';
   dialog.showModal();
   note.focus();
   draw();
@@ -234,9 +234,10 @@ square.onclick = highlight.onclick = event => {
 undo.onclick = () => { marks.pop(); draw(); };
 
 function point(event: PointerEvent) {
+  const bounds = layer.getBoundingClientRect();
   return {
-    x: Math.round(event.clientX * layer.width / layer.clientWidth),
-    y: Math.round(event.clientY * layer.height / layer.clientHeight)
+    x: Math.round(Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width)) * layer.width),
+    y: Math.round(Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height)) * layer.height)
   };
 }
 layer.onpointerdown = event => {
@@ -247,28 +248,31 @@ layer.onpointerdown = event => {
 layer.onpointermove = layer.onpointerup = event => {
   if (start?.pointer !== event.pointerId) return;
   const { x, y } = point(event);
-  const width = Math.abs(x - start.x);
-  const height = Math.abs(y - start.y);
-  const mark: Mark = {
-    tool, x: width < 6 ? x - 12 : Math.min(start.x, x), y: height < 6 ? y - 12 : Math.min(start.y, y),
-    width: width < 6 ? 24 : width, height: height < 6 ? 24 : height
-  };
-  if (tool === 'square') {
-    const side = Math.max(width, height);
-    const size = Math.min(side < 6 ? 24 : side, layer.width, layer.height);
-    const left = side < 6 ? x - 12 : start.x - (x < start.x ? size : 0);
-    const top = side < 6 ? y - 12 : start.y - (y < start.y ? size : 0);
-    mark.x = Math.max(0, Math.min(left, layer.width - size));
-    mark.y = Math.max(0, Math.min(top, layer.height - size));
-    mark.width = mark.height = size;
+  let width = Math.abs(x - start.x);
+  let height = Math.abs(y - start.y);
+  if (tool === 'square' && event.shiftKey) {
+    width = height = Math.min(Math.max(width, height), layer.width, layer.height);
   }
+  const left = width < 6 ? x - 12 : start.x - (x < start.x ? width : 0);
+  const top = height < 6 ? y - 12 : start.y - (y < start.y ? height : 0);
+  if (width < 6) width = 24;
+  if (height < 6) height = 24;
+  const mark: Mark = {
+    tool, width, height,
+    x: Math.max(0, Math.min(left, layer.width - width)),
+    y: Math.max(0, Math.min(top, layer.height - height))
+  };
   if (event.type === 'pointermove') return draw(mark);
   marks.push(mark);
   start = undefined;
   draw();
   note.focus({ preventScroll: true });
 };
-layer.onpointercancel = () => { start = undefined; draw(); };
+layer.onpointercancel = layer.onlostpointercapture = event => {
+  if (event.pointerId !== start?.pointer) return;
+  start = undefined;
+  draw();
+};
 
 function annotatedImage() {
   if (preview.hidden) return null;
