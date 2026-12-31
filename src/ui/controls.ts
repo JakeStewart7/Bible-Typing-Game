@@ -20,10 +20,8 @@ export function initControls(config: AppConfig) {
     </div>`;
   const developerControls = config.isDevelopment ? `
     <button id="dev-complete-passage" class="dev-complete-btn" type="button">Dev: Complete passage</button>` : '';
-  const journeyDeveloperToggle = config.isDevelopment
-    ? '<button id="dev-tools-toggle" class="ghost-btn" type="button" aria-controls="campaign-dev-tools" aria-expanded="false" aria-label="Development tools">Dev<span>elopment</span> tools</button>'
-    : '';
   const journeyDeveloperPanel = config.isDevelopment ? `
+    <button id="dev-tools-toggle" class="ghost-btn" type="button" aria-controls="campaign-dev-tools" aria-expanded="false">Development tools</button>
     <div id="campaign-dev-tools" class="campaign-dev-tools is-hidden">
       <strong>Journey development tools</strong>
       <button class="ghost-btn" data-dev-action="complete-book">Complete selected book</button>
@@ -39,7 +37,6 @@ export function initControls(config: AppConfig) {
           <span class="brand-mark">✦</span>
           <span>Biblical Typology</span>
         </a>
-        <div class="header-tools">${journeyDeveloperToggle}</div>
         <div class="top-actions">
           <div class="header-profile">
             <div class="speed-summary">
@@ -143,7 +140,6 @@ export function initControls(config: AppConfig) {
       </section>
       <section id="campaign-screen" class="app-page campaign-screen is-hidden" aria-label="Journey">
         ${menuNavigationMarkup()}
-        ${journeyDeveloperPanel}
         <header class="campaign-header">
           <button id="journey-continue" class="journey-continue is-hidden" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v18l-7-4.5L5 22Z"/></svg>
@@ -157,6 +153,7 @@ export function initControls(config: AppConfig) {
           <div id="campaign-total-progress" class="campaign-summary is-hidden"></div>
         </div>
         <div id="campaign-content" class="campaign-content"></div>
+        ${journeyDeveloperPanel}
       </section>
       ${multiplayerWorkspaceMarkup()}
       ${strongholdWorkspaceMarkup()}

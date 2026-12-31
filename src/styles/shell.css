@@ -80,6 +80,7 @@
 .nav-item.active { color: var(--green-dark); border-bottom-color: var(--green); }
 .nav-item.disabled { display: flex; align-items: center; opacity: .45; }
 .top-actions, .music-controls { display: flex; align-items: center; gap: 8px; }
+.top-actions { grid-column: 3; }
 .icon-btn { border: 1px solid var(--border); background: white; color: var(--ink); min-width: 40px; height: 40px; border-radius: 12px; padding: 0 12px; }
 .volume-slider { width: 76px; accent-color: var(--green); }
 .music-credit { display: block; margin-top: 8px; color: var(--muted); font-size: var(--text-small); }

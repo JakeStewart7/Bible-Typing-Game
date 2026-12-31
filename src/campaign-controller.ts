@@ -341,7 +341,7 @@ export function createCampaignController(
     devToggle?.addEventListener('click', () => {
       const hidden = view.devToolsEl.classList.toggle('is-hidden');
       devToggle.setAttribute('aria-expanded', String(!hidden));
-      if (!hidden) screen?.scrollTo({ top: 0 });
+      if (!hidden && screen) screen.scrollTo({ top: screen.scrollHeight });
     });
     view.devToolsEl.querySelectorAll<HTMLButtonElement>('[data-dev-action]').forEach(button => {
       button.addEventListener('click', () => applyDeveloperAction(button.dataset.devAction ?? ''));

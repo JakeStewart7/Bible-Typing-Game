@@ -57,15 +57,8 @@
 .campaign-screen button:disabled { opacity: .6; cursor: progress; }
 .campaign-screen .menu-navigation { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
 .campaign-screen:has(.campaign-chapter) .menu-navigation { display: none; }
-.header-tools { justify-self: end; }
-.app-shell:has(.campaign-screen.is-hidden) #dev-tools-toggle { display: none; }
+#dev-tools-toggle { display: block; margin: 1.5rem auto 0; }
 #dev-tools-toggle[aria-expanded="true"] { background: var(--mint); border-color: var(--green-dark); }
-@media (min-width: 44.01rem) and (max-width: 58rem) {
-  #dev-tools-toggle span { display: none; }
-}
-@media (max-width: 44rem) {
-  .app-shell:has(.campaign-screen:not(.is-hidden)) .header-tools { grid-column: 3; }
-}
 .campaign-header { display: flex; gap: 1rem; margin-bottom: 1.25rem; align-items: stretch; }
 .campaign-header:has(.campaign-search.is-hidden) { display: none; }
 .campaign-header, .campaign-toolbar, .campaign-dev-tools, .campaign-content { width: 100%; max-width: var(--content-max); margin-inline: auto; }
@@ -100,7 +93,7 @@
 :is(.campaign-screen, .campaign-play) :is(button, input, select):focus-visible { outline: 3px solid var(--journey-focus); outline-offset: 2px; }
 .testament-group { margin-bottom: 1.5rem; }
 .testament-group > h3 { margin: 0 0 .75rem; font: 700 1.4rem var(--journey-heading); }
-.campaign-dev-tools { margin-bottom: 1.125rem; padding: .75rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; border: 1px dashed #d6aa4c; border-radius: 12px; background: #fff9e7; }
+.campaign-dev-tools { margin-top: .75rem; padding: .75rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; border: 1px dashed #d6aa4c; border-radius: 12px; background: #fff9e7; }
 .campaign-dev-tools strong { margin-right: auto; font-size: var(--text-control); }
 .campaign-content { margin-block: 0; }
 .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 48%), 1fr)); gap: .2rem; padding: .4rem; background: white; border: 1px solid var(--border); border-radius: 14px; }
