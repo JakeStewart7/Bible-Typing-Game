@@ -32,6 +32,7 @@
 .app-page button:focus-visible, .app-page select:focus-visible, .app-page input:focus-visible { outline-color: color-mix(in srgb, var(--page-accent) 42%, transparent); }
 .page-header { width: 100%; max-width: var(--content-max); margin: 0 auto 26px; display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
 .campaign-screen, .campaign-play {
+  background: #f7efdf;
   --journey-ink: #765009;
   --journey-muted: #6b604d;
   --journey-soft: #fff3d7;
@@ -39,7 +40,7 @@
   --journey-heading: "Playfair Display", Georgia, serif;
   --journey-numbers: "DM Mono", monospace;
 }
-.campaign-screen { background: linear-gradient(to bottom, #f8e9c9, #fff9ed 42%, #fffdf8); }
+.app-shell[data-theme="journey"] :is(.brand-mark, .settings-menu header, .progress-track div) { background: var(--button-green); }
 :is(.campaign-screen, .campaign-play) :is(.ghost-btn, .secondary-btn, .back-btn) {
   min-height: var(--control-height);
   padding: .5rem .75rem;
