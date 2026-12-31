@@ -100,7 +100,7 @@
 .setting-row strong { font-size: .875rem; }
 .settings-menu { max-height: calc(100dvh - 8rem); overflow-y: auto; }
 .journey-reader-options { display: grid; width: 100%; gap: .4rem; }
-.journey-reader-options label { margin: 0; color: var(--ink); font-size: .875rem; text-transform: none; letter-spacing: normal; }
+.journey-reader-options label, .settings-menu .music-picker { margin: 0; color: var(--ink); font-size: .875rem; text-transform: none; letter-spacing: normal; }
 .journey-reader-options > label, .font-choice { display: grid; grid-template-columns: 1fr minmax(0, 48%); gap: .5rem; align-items: center; }
 .font-choice { grid-template-columns: minmax(0, 1fr) auto; padding-block: .35rem; }
 .font-choice label { grid-column: 1 / -1; }
@@ -112,6 +112,8 @@
 .sound-switch i { display: block; width: 21px; height: 21px; border-radius: 50%; background: white; box-shadow: 0 2px 6px #173f3830; }
 .sound-switch[aria-pressed="false"] { color: var(--muted); background: #dfe7e3; }
 .music-setting { display: grid; grid-template-columns: 1fr; align-items: stretch; }
-.settings-menu .music-controls { display: grid; grid-template-columns: 100px 1fr; }
+.settings-menu .music-picker, .settings-menu .music-controls { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; gap: .75rem; }
+.settings-menu .music-picker select { width: 100%; font-size: .875rem; }
+.settings-menu .music-controls { margin-top: .5rem; }
 .settings-menu .music-btn { border-radius: 9px; font-size: .875rem; }
 .settings-menu .volume-slider { width: 100%; }

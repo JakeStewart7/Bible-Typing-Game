@@ -27,11 +27,6 @@ import { LocalStrongholdConnection } from './stronghold/infrastructure/local-con
 import { readDeveloperOptions, writeDeveloperOptions } from './stronghold/infrastructure/developer-options.ts';
 import { initTooltips } from './ui/tooltips.ts';
 
-import trackSkyeCuillin from '../assets/music/skye-cuillin.mp3';
-
-// bundle tracks for the music module to consume
-(window as Window & { __bundledMusic?: string[] }).__bundledMusic = [trackSkyeCuillin];
-
 const controls = initControls(appConfig);
 if (import.meta.env.DEV) void import('./ui/feedback');
 const tooltips = initTooltips();
@@ -88,7 +83,7 @@ gameController.setPlaylistHooks({
   passageChanged: playlistController.handlePassageChanged
 });
 
-const backgroundMusic = setupMusic(document.getElementById('music-slot'));
+const backgroundMusic = setupMusic(document.getElementById('music-slot'), storage);
 
 let startCampaignChunk: (chunk: CampaignChunk, verses: ChapterVerse[]) => void = () => undefined;
 const campaignController = createCampaignController({
