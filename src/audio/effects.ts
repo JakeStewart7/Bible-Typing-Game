@@ -106,6 +106,15 @@ export function playJourneySelection() {
   play('select');
 }
 
+export function playDropdownOpen() {
+  play('select', 0, 1.1);
+  play('select', .055, .82);
+}
+
+export function playDropdownChoice() {
+  play('select', 0, 1.32);
+}
+
 export function playJourneyComplete() {
   play('chime', 0, .75);
   play('chime', .13);

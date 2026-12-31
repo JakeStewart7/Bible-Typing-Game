@@ -7,7 +7,7 @@ import type { Game } from './game/state';
 import { initControls } from './ui/controls';
 import { initGameControllers } from './game/controller';
 import { setupMusic } from './audio/music';
-import { playJourneySelection, playKey, toggleEffects } from './audio/effects';
+import { playDropdownChoice, playDropdownOpen, playJourneySelection, playKey, toggleEffects } from './audio/effects';
 import { createCampaignController } from './campaign-controller';
 import type { CampaignChunk } from './campaign';
 import { fetchChapter } from './bible-api';
@@ -239,6 +239,21 @@ sidebarToggle?.addEventListener('click', () => {
   if (label) label.textContent = collapsed ? 'Show menu' : 'Hide menu';
 });
 const settingsMenu = document.getElementById('settings-menu');
+function isJourneyDropdown(event: Event) {
+  return appShell?.dataset.theme === 'journey' && event.isTrusted
+    && event.target instanceof HTMLSelectElement && !event.target.disabled;
+}
+settingsMenu?.addEventListener('pointerdown', event => {
+  if (event.button === 0 && event.isPrimary && isJourneyDropdown(event)) playDropdownOpen();
+});
+settingsMenu?.addEventListener('keydown', event => {
+  if (event.repeat || !isJourneyDropdown(event)) return;
+  const opens = event.key === ' ' || event.key === 'F4' || (event.altKey && event.key === 'ArrowDown');
+  if (opens && !(CSS.supports('selector(select:open)') && settingsMenu.querySelector('select:open'))) playDropdownOpen();
+});
+settingsMenu?.addEventListener('change', event => {
+  if (isJourneyDropdown(event)) playDropdownChoice();
+});
 const settingsToggle = document.getElementById('settings-toggle');
 settingsToggle?.addEventListener('click', event => {
   event.stopPropagation();
