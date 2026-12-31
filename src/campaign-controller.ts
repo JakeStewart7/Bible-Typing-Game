@@ -58,7 +58,7 @@ export function createCampaignController(
       continueEl.classList.toggle('is-hidden', !continuation || !!selectedBook || !!searchEl?.value.trim());
       if (continuation) {
         const action = summary.completed || stateRepository.readJourneyPosition() ? 'Continue' : 'Start';
-        continueEl.innerHTML = `<strong>${action} ${continuation.book} ${continuation.chapter}</strong>`;
+        continueEl.querySelector('span')!.textContent = `${action} ${continuation.book} ${continuation.chapter}`;
       }
     }
   }
@@ -294,7 +294,12 @@ export function createCampaignController(
     void startChunk(continuation, continueEl);
   });
   if (config.isDevelopment) {
-    document.getElementById('dev-tools-toggle')?.addEventListener('click', () => view.devToolsEl.classList.toggle('is-hidden'));
+    const devToggle = document.getElementById('dev-tools-toggle');
+    devToggle?.addEventListener('click', () => {
+      const hidden = view.devToolsEl.classList.toggle('is-hidden');
+      devToggle.setAttribute('aria-expanded', String(!hidden));
+      if (!hidden) screen?.scrollTo({ top: 0 });
+    });
     view.devToolsEl.querySelectorAll<HTMLButtonElement>('[data-dev-action]').forEach(button => {
       button.addEventListener('click', () => applyDeveloperAction(button.dataset.devAction ?? ''));
     });

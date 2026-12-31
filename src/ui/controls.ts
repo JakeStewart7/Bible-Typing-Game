@@ -21,7 +21,7 @@ export function initControls(config: AppConfig) {
   const developerControls = config.isDevelopment ? `
     <button id="dev-complete-passage" class="dev-complete-btn" type="button">Dev: Complete passage</button>` : '';
   const journeyDeveloperToggle = config.isDevelopment
-    ? '<button id="dev-tools-toggle" class="ghost-btn">Development tools</button>'
+    ? '<button id="dev-tools-toggle" class="ghost-btn" type="button" aria-controls="campaign-dev-tools" aria-expanded="false" aria-label="Development tools">Dev<span>elopment</span> tools</button>'
     : '';
   const journeyDeveloperPanel = config.isDevelopment ? `
     <div id="campaign-dev-tools" class="campaign-dev-tools is-hidden">
@@ -39,7 +39,7 @@ export function initControls(config: AppConfig) {
           <span class="brand-mark">✦</span>
           <span>Biblical Typology</span>
         </a>
-        <div></div>
+        <div class="header-tools">${journeyDeveloperToggle}</div>
         <div class="top-actions">
           <div class="header-profile">
             <div class="speed-summary">
@@ -141,14 +141,14 @@ export function initControls(config: AppConfig) {
 
         ${practiceWorkspaceMarkup(developerControls)}
       </section>
-      <section id="campaign-screen" class="app-page campaign-screen is-hidden">
-        <div class="journey-actions">
-          ${menuNavigationMarkup()}
-          ${journeyDeveloperToggle}
-        </div>
+      <section id="campaign-screen" class="app-page campaign-screen is-hidden" aria-label="Journey">
+        ${menuNavigationMarkup()}
         ${journeyDeveloperPanel}
         <header class="campaign-header">
-          <h2>Journey</h2>
+          <button id="journey-continue" class="is-hidden" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v18l-7-4.5L5 22Z"/></svg>
+            <span></span>
+          </button>
           <label class="campaign-search" for="campaign-search"><input id="campaign-search" type="search" aria-label="Search books or passages" placeholder="Search books or passages" autocomplete="off" enterkeyhint="go"></label>
         </header>
         <div class="campaign-toolbar">
@@ -156,7 +156,6 @@ export function initControls(config: AppConfig) {
           <div id="campaign-breadcrumb" role="status"></div>
           <div id="campaign-total-progress" class="campaign-summary is-hidden"></div>
         </div>
-        <button id="journey-continue" class="journey-continue is-hidden" type="button"></button>
         <div id="campaign-content" class="campaign-content"></div>
       </section>
       ${multiplayerWorkspaceMarkup()}
