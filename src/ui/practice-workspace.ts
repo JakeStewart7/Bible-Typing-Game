@@ -67,7 +67,10 @@ export function practiceWorkspaceMarkup(developerControls: string): string {
         </section>
         <div id="hud" class="hud"></div>
         <dl id="journey-advanced-stats" class="journey-advanced-stats is-hidden" aria-label="Journey typing performance">
-          <div title="Words per minute. Only the first second of each break counts."><dt>WPM</dt><dd>0</dd></div>
+          <div title="Words per minute. Only the first second of each break counts.">
+            <dt>WPM <span id="journey-wpm-paused" hidden title="WPM is paused. Type to resume."><svg width="1em" height="1em" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg><span class="sr-only">paused</span></span></dt>
+            <dd>0</dd>
+          </div>
           <div title="How often you get it right the first time."><dt>Accuracy</dt><dd>100%</dd></div>
           <div title="Verses you’ve finished this session."><dt>Verses</dt><dd>0</dd></div>
           <div title="Characters you got right on the first try."><dt>Correct</dt><dd>0</dd></div>

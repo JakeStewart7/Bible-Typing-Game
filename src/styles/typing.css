@@ -219,6 +219,7 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
 .journey-advanced-stats > div { display: flex; flex-direction: column-reverse; gap: .1rem; padding: .65rem clamp(.6rem, 1.6vw, 1.25rem); }
 .journey-advanced-stats > div + div { border-left: 1px solid #eee6d6; }
 .journey-advanced-stats dt { font-size: .75rem; font-weight: 700; color: #74664d; }
+#journey-wpm-paused svg { vertical-align: -.12em; color: #825507; }
 .journey-advanced-stats dd { margin: 0; font: 500 1.2rem/1.2 "DM Mono", monospace; color: #493f2f; }
 .journey-advanced-stats > div:nth-child(-n+2) { background: #fff3d7; }
 .journey-advanced-stats > div:nth-child(-n+2) dd { color: #825507; }

@@ -131,6 +131,7 @@ export function initGameControllers(
   let playlistContinuation = false;
   let chapterReader: ChapterReader | null = null;
   const fixButton = document.getElementById('journey-fix');
+  const wpmPaused = document.getElementById('journey-wpm-paused');
   let correctionIndex: number | null = null;
   let requireCorrections = stateRepository.readJourneyOption('requireCorrections');
   let renderedCursor: number | null = null;
@@ -802,9 +803,11 @@ export function initGameControllers(
     const visible = campaignChunk !== null && campaignRun !== null;
     journeyAdvancedStatsEl.classList.toggle('is-hidden', !visible);
     if (!visible || !campaignRun) return;
-    const best = campaignRun.speed.measure(Date.now());
+    const now = Date.now();
+    const best = campaignRun.speed.measure(now);
     if (best > displayedBest) updateProfile(best);
-    const wpm = journeyWpm(campaignRun, Date.now()) ?? 0;
+    const wpm = journeyWpm(campaignRun, now) ?? 0;
+    if (wpmPaused) wpmPaused.hidden = hasCompleted || game.startTime === null || !campaignRun.activeTyping.snapshot(now).idle;
     const accuracyTotal = campaignRun.accuracyTotal + (hasCompleted ? 0 : game.accuracyTotal);
     const accuracyCorrect = campaignRun.accuracyCorrect + (hasCompleted ? 0 : game.accuracyCorrect);
     const accuracy = accuracyTotal === 0
