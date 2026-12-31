@@ -7,7 +7,7 @@ import type { Game } from './game/state';
 import { initControls } from './ui/controls';
 import { initGameControllers } from './game/controller';
 import { setupMusic } from './audio/music';
-import { toggleEffects } from './audio/effects';
+import { playKey, toggleEffects } from './audio/effects';
 import { createCampaignController } from './campaign-controller';
 import type { CampaignChunk } from './campaign';
 import { fetchChapter } from './bible-api';
@@ -237,6 +237,12 @@ document.addEventListener('click', event => {
     settingsToggle?.setAttribute('aria-expanded', 'false');
   }
 });
+
+appShell?.addEventListener('click', event => {
+  if (event.isTrusted && event.target instanceof Element && event.target.closest('button:enabled:not(#sound-toggle)')) {
+    playKey(true);
+  }
+}, true);
 
 document.getElementById('sound-toggle')?.addEventListener('click', event => {
   const button = event.currentTarget as HTMLButtonElement;

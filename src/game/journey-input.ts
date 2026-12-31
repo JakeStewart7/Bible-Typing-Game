@@ -1,7 +1,6 @@
 import type { Game } from './state';
 import type { TypingInputUpdate } from '../typing/session';
 
-// A click ahead can leave blanks. They never count as attempts or saved progress.
 export const blank = '□';
 
 export function updateJourneyInput(game: Game, value: string, strict: boolean): TypingInputUpdate {

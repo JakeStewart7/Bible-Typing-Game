@@ -46,24 +46,24 @@ export function initControls(config: AppConfig) {
             </button>
             <div id="settings-menu" class="settings-menu is-hidden">
               <header><strong>Settings</strong></header>
-              <div class="setting-row" title="Let the cursor glide as you type.">
-                <strong>Smooth cursor</strong>
-                <button id="cursor-smoothing-toggle" class="sound-switch" aria-label="Smooth cursor" aria-pressed="true"><i></i><span>On</span></button>
+              <div class="setting-row" title="Adds an animation to make the cursor move smoothly as you type.">
+                <strong>Smooth Cursor</strong>
+                <button id="cursor-smoothing-toggle" class="sound-switch" aria-label="Smooth Cursor" aria-pressed="true"><i></i><span>On</span></button>
               </div>
-              <div class="setting-row" title="Hear a tap as you type and a chime when you finish.">
-                <strong>Sound effects</strong>
-                <button id="sound-toggle" class="sound-switch" aria-label="Sound effects" aria-pressed="true"><i></i><span>On</span></button>
+              <div class="setting-row" title="Enable sound effects when clicking buttons and typing.">
+                <strong>Sound Effects</strong>
+                <button id="sound-toggle" class="sound-switch" aria-label="Sound Effects" aria-pressed="true"><i></i><span>On</span></button>
               </div>
-              <div class="setting-row" title="Stop at each mistake until you fix it.">
-                <strong>Require corrections</strong>
-                <button id="journey-corrections" class="sound-switch" aria-label="Require corrections" aria-pressed="false"><i></i><span>Off</span></button>
+              <div class="setting-row" title="When enabled, you must correct any typing mistakes before continuing.">
+                <strong>Require Corrections</strong>
+                <button id="journey-corrections" class="sound-switch" aria-label="Require Corrections" aria-pressed="false"><i></i><span>Off</span></button>
               </div>
-              <div class="setting-row" title="See how much you’ve finished in each book and overall.">
-                <strong>Chapter progress</strong>
-                <button id="journey-counts" class="sound-switch" aria-label="Chapter progress" aria-pressed="false"><i></i><span>Off</span></button>
+              <div class="setting-row" title="Show how much of each book you've completed.">
+                <strong>Show Chapter Progress</strong>
+                <button id="journey-counts" class="sound-switch" aria-label="Show Chapter Progress" aria-pressed="false"><i></i><span>Off</span></button>
               </div>
-              <div class="setting-row journey-reader-settings" title="Choose a font and size that are easy to read.">
-                <strong>Journey text</strong>
+              <div class="setting-row journey-reader-settings" title="Change the font of the text.">
+                <strong>Font</strong>
                 <div class="journey-reader-options">
                   <label><span class="sr-only">Journey text size</span><select id="journey-font-size"><option value="very-small">Very small</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option><option value="very-large">Very large</option></select></label>
                   <label><span class="sr-only">Journey font style</span><select id="journey-font-style"><option value="serif">Serif</option><option value="sans">Sans</option><option value="mono">Mono</option></select></label>

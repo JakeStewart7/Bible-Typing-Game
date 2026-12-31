@@ -436,8 +436,9 @@ export function initGameControllers(
   function selectCharacter(index: number) {
     if (!campaignChunk || inputEl.disabled || index < 0) return;
     focusInput();
-    inputEl.value = game.typed.join('').padEnd(index, blank);
-    inputEl.setSelectionRange(index, index + 1);
+    index = Math.min(index, game.typed.length);
+    inputEl.value = game.typed.join('');
+    inputEl.setSelectionRange(index, Math.min(index + 1, game.typed.length));
     correctionIndex = index < game.typed.length && game.typed[index] !== blank ? index : null;
     caretMovement = 'teleport';
     queueTypingRender();

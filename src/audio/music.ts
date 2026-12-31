@@ -13,7 +13,7 @@ export function setupMusic(container?: HTMLElement | null) {
       <button class="music-btn" aria-label="Play background music">♫ Music</button>
       <input class="volume-slider" aria-label="Music volume" type="range" min="0" max="0.5" step="0.01" value="0.12">
     </div>
-    <details class="music-credit"><summary>Music credits</summary>
+    <details class="music-credit"><summary>Music Credits</summary>
       <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100346" target="_blank" rel="noopener noreferrer">Skye Cuillin</a>
       by Kevin MacLeod (incompetech.com) &middot;
       <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
