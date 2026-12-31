@@ -1,6 +1,29 @@
 # Bible-Typing-Game
 A typing game for the Bible.
 
+## Verification
+
+For regular edits, run `npm run quick` once. Vite bundles the app in memory
+with dev tools enabled, catching syntax and import errors without writing
+`dist` or running tests. This does not typecheck or verify runtime behavior.
+For UI changes, try the affected interaction in `npm run dev`.
+
+Before a PR, use `npm run check` for the full test suite and production build.
+
+## Local review
+
+Run `npm run dev` on localhost and press **F2** or click **Feedback**.
+Drag to circle or highlight areas, or click to mark a point. **Undo** removes
+the last mark and the arrow moves the toolbar out of the way. Type a note and
+press **Enter** to save, **Shift+Enter** for a new line, or **Esc** to discard.
+
+The dev server appends notes to `logs/feedback/notes.jsonl` with the screen,
+viewport, marks and a filename for the annotated app preview. The preview is
+reconstructed from the page, so fonts and animations may differ. Review it
+before saving; visible text can be included. The folder is ignored by Git.
+Ask Copilot in this worktree to “review my latest feedback” to read the notes
+and images. Saving does not send a chat message or start an agent.
+
 ## Background music
 
 The Bible-typing player uses **Skye Cuillin** by Kevin MacLeod (incompetech.com),
@@ -24,13 +47,17 @@ and percentage; Together's input also exposes the typing rule to screen readers.
 
 ## Journey
 
+The app opens in Journey. Use **Main menu** for other modes. Turn on
+**Show chapter progress** in Settings for completed chapter counts per book.
 Search for a book and press Enter to open the best match, or enter a reference
 like `John 3:16` to start typing there. Select a chapter number, then start
 or resume the chapter or choose a verse. Check marks show completed books,
 chapters and verses. Settings offers five text sizes and defaults to Mono.
 Your typing appears above each line. Red marks show mismatches, including
-misplaced spaces (␣). Choose **Fix** and type the replacement to correct the
-first mistake without losing later text, or use Backspace as usual.
+misplaced spaces (␣). Click a character in either line to replace it, or
+choose **Fix** to jump to the first uncorrected error. Skipped positions
+must be filled before completion. By default you can continue with errors;
+enable **Require corrections** to stop at each mistake.
 Journey saves each finished verse on this device. **Chapters** returns to the
 current chapter, and **Continue** resumes at a verse boundary, not partway through a verse.
 
@@ -38,6 +65,12 @@ Journey tracks first-try accuracy, clean words, consecutive correct characters
 and mistakes across chapters. Correcting a mistake lets you continue without
 erasing the original miss. Enable **Journey active stats** to exclude idle
 breaks from WPM and see pauses instead of the completion percentage.
+
+The header shows Journey speeds only. **Best** uses the fastest rolling 30
+seconds of first attempts, **Lifetime** averages session WPM, and **Recent**
+shows the best session WPM from the last five. A session continues across
+automatic chapter changes and ends on leaving, restarting, or finishing a
+book. Sessions need at least one second of typing time to register.
 
 ## Stronghold
 

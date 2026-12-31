@@ -1,5 +1,27 @@
 /* Reusable UI primitives. Feature styles should compose these instead of
    recreating spacing, surfaces, badges, or empty states. */
+.primary-btn, .secondary-btn { border: 0; border-radius: 13px; padding: 13px 20px; font-weight: 800; }
+.primary-btn { color: white; background: var(--page-accent); box-shadow: 0 9px 22px color-mix(in srgb, var(--page-accent) 25%, transparent); }
+.primary-btn:hover { background: var(--page-accent-hover); transform: translateY(-1px); box-shadow: 0 12px 26px color-mix(in srgb, var(--page-accent) 34%, transparent); }
+.primary-btn.large { padding: 16px 27px; font-size: 1rem; }
+.primary-btn.large span { margin-left: 18px; }
+.secondary-btn { color: var(--ink); background: #eef5f1; }
+
+.ghost-btn, .text-btn {
+  min-height: var(--control-height);
+  padding: .5rem .75rem;
+  color: var(--green-dark);
+  background: transparent;
+  border: 0;
+  border-radius: var(--control-radius);
+  font-size: var(--text-control);
+  font-weight: 800;
+}
+.ghost-btn { border: 1px solid var(--border); }
+.ghost-btn:enabled:is(:hover, :focus-visible) { border-color: currentColor; background: var(--mint); }
+.ghost-btn--filled { color: white; border-color: var(--button-green); background: var(--button-green); }
+.ghost-btn--filled:enabled:is(:hover, :focus-visible) { border-color: var(--button-green); background: var(--button-green); box-shadow: 0 0 0 3px var(--mint); }
+
 .surface {
   border: 1px solid var(--border);
   border-radius: 24px;

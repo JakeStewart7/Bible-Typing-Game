@@ -1,20 +1,15 @@
-import type { PlayerProfile } from '../profile';
+import type { ProfileRepository } from '../persistence/profile-repository';
 
 export type ProfileElements = {
-  level: HTMLElement;
-  xp: HTMLElement;
-  xpFill: HTMLElement;
   bestWpm: HTMLElement;
   lifetimeWpm: HTMLElement;
   recentWpm: HTMLElement;
 };
 
-export function renderProfile(elements: ProfileElements, profile: PlayerProfile): void {
-  elements.level.textContent = `Level ${profile.level}`;
-  elements.xpFill.style.transform = `scaleX(${(profile.xp % 500) / 500})`;
-  setSpeed(elements.bestWpm, profile.bestWpm);
-  setSpeed(elements.lifetimeWpm, profile.lifetimeWpm);
-  setSpeed(elements.recentWpm, profile.recentWpm);
+export function renderProfile(elements: ProfileElements, speeds: ReturnType<ProfileRepository['readJourneySpeeds']>, liveBest = 0): void {
+  setSpeed(elements.bestWpm, Math.max(liveBest, speeds.best));
+  setSpeed(elements.lifetimeWpm, speeds.count ? Math.round(speeds.total / speeds.count) : 0);
+  setSpeed(elements.recentWpm, Math.max(0, ...speeds.recent));
 }
 
 function setSpeed(element: HTMLElement, value: number): void {

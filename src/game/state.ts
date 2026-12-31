@@ -10,6 +10,7 @@ export interface Game {
   accuracyCursor: number;
   blockedAccuracyIndex: number | null;
   maxProgress: number;
+  journeyProgress?: number;
   startTime: number | null;
   lastPressedIndex?: number;
   completedAt?: number;

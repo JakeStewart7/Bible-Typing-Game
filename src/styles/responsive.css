@@ -81,8 +81,7 @@
   .app-shell { grid-template-rows: auto minmax(0, 1fr); }
   .topbar { min-height: 4rem; grid-template-columns: auto 1fr auto; padding: .625rem 1rem; }
   .top-actions { grid-column: 1 / -1; grid-row: 2; width: 100%; justify-content: space-between; padding-top: .5rem; border-top: 1px solid var(--border); }
-  .header-profile { position: static; width: calc(100% - 3.5rem); height: auto; grid-template-columns: 7rem 1fr; transform: none; }
-  .level-summary { display: flex; }
+  .header-profile { position: static; width: calc(100% - 3.5rem); transform: none; }
   .speed-summary small { padding: 0 .35rem; }
   .game-intro { margin-bottom: 1rem; }
   .game-intro h2 { font-size: clamp(1.75rem, 8vw, 2.25rem); }
@@ -90,7 +89,7 @@
   .stat { padding: .75rem; }
   .typing-card { padding: 1.125rem; border-radius: 18px; }
   .text-display { min-height: 12rem; max-height: none; font-size: 1.05rem; line-height: 1.8; }
-  .campaign-header, .campaign-toolbar { align-items: stretch; flex-direction: column; }
+  .campaign-toolbar { align-items: stretch; flex-direction: column; }
   .campaign-summary { text-align: left; }
   .campaign-dev-tools { display: grid; }
   .result-actions { flex-direction: column; }
@@ -133,9 +132,6 @@
 }
 
 @media (max-width: 28rem) {
-  .header-profile { grid-template-columns: 1fr; }
-  .header-profile .xp-track, .speed-summary { grid-column: 1; }
-  .speed-summary { grid-row: auto; }
   .hud { grid-template-columns: 1fr; }
   .passage-heading { align-items: flex-start; gap: .75rem; }
   .reader-tools { align-items: flex-end; flex-wrap: wrap; justify-content: flex-end; }

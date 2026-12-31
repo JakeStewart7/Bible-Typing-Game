@@ -7,21 +7,27 @@ import { formatVerseSelectionLabel } from '../memory/domain/passage.ts';
 import { practiceWorkspaceMarkup } from './practice-workspace.ts';
 import { multiplayerWorkspaceMarkup } from '../multiplayer/ui/workspace.ts';
 import { strongholdWorkspaceMarkup } from '../stronghold/ui/workspace.ts';
-import { menuNavigationMarkup } from './menu-navigation.ts';
+import { backArrow, menuNavigationMarkup } from './menu-navigation.ts';
+import { journeyFonts } from '../persistence/app-state';
 
 export function initControls(config: AppConfig) {
+  const fontOptions = Object.entries(journeyFonts)
+    .map(([value, name]) => `<option value="${value}">${name}</option>`).join('');
+  const fontStyles = (line: 'passage' | 'typed', label: string) => `
+    <div class="font-styles" role="group" aria-label="${label} style">
+      <button id="${line}Bold" type="button" aria-pressed="false" aria-label="Bold ${label}" title="Bold"><b>B</b></button>
+      <button id="${line}Italic" type="button" aria-pressed="false" aria-label="Italic ${label}" title="Italic"><i>I</i></button>
+    </div>`;
   const developerControls = config.isDevelopment ? `
     <button id="dev-complete-passage" class="dev-complete-btn" type="button">Dev: Complete passage</button>` : '';
-  const journeyDeveloperToggle = config.isDevelopment
-    ? '<button id="dev-tools-toggle" class="ghost-btn">Development tools</button>'
-    : '';
   const journeyDeveloperPanel = config.isDevelopment ? `
+    <button id="dev-tools-toggle" class="ghost-btn" type="button" aria-controls="campaign-dev-tools" aria-expanded="false">Development tools</button>
     <div id="campaign-dev-tools" class="campaign-dev-tools is-hidden">
       <strong>Journey development tools</strong>
-      <button data-dev-action="complete-book">Complete selected book</button>
-      <button data-dev-action="reset-book">Reset selected book</button>
-      <button data-dev-action="complete-all">Complete all books</button>
-      <button data-dev-action="reset-all">Reset all progress</button>
+      <button class="ghost-btn" data-dev-action="complete-book">Complete selected book</button>
+      <button class="ghost-btn" data-dev-action="reset-book">Reset selected book</button>
+      <button class="ghost-btn" data-dev-action="complete-all">Complete all books</button>
+      <button class="ghost-btn" data-dev-action="reset-all">Reset all progress</button>
     </div>` : '<div id="campaign-dev-tools" class="is-hidden"></div>';
   const app = document.getElementById('app') as HTMLElement;
   app.innerHTML = `
@@ -31,15 +37,12 @@ export function initControls(config: AppConfig) {
           <span class="brand-mark">✦</span>
           <span>Biblical Typology</span>
         </a>
-        <div></div>
         <div class="top-actions">
           <div class="header-profile">
-            <div class="level-summary"><strong id="level-label">Level 1</strong><span id="xp-label" class="is-hidden"></span></div>
-            <div class="xp-track"><div id="xp-fill"></div></div>
             <div class="speed-summary">
-              <small id="personal-best"><span>Best</span><strong>0 WPM</strong></small>
-              <small id="lifetime-wpm"><span>Lifetime</span><strong>0 WPM</strong></small>
-              <small id="recent-wpm"><span>Recent</span><strong>0 WPM</strong></small>
+              <small id="personal-best" tabindex="0" title="Fastest 30 seconds in Journey"><span>Best</span><strong>0 WPM</strong></small>
+              <small id="lifetime-wpm" tabindex="0" title="Average of all Journey sessions"><span>Lifetime</span><strong>0 WPM</strong></small>
+              <small id="recent-wpm" tabindex="0" title="Best of the last 5 Journey sessions"><span>Recent</span><strong>0 WPM</strong></small>
             </div>
           </div>
           <div class="settings">
@@ -47,27 +50,40 @@ export function initControls(config: AppConfig) {
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.8 7.8 0 0 0 0-3l2-1.5-2-3.4-2.4 1a8 8 0 0 0-2.6-1.5L14.1 2h-4.2l-.4 3.1A8 8 0 0 0 7 6.6l-2.4-1-2 3.4 2 1.5a7.8 7.8 0 0 0 0 3l-2 1.5 2 3.4 2.4-1a8 8 0 0 0 2.6 1.5l.4 3.1h4.2l.4-3.1a8 8 0 0 0 2.6-1.5l2.4 1 2-3.4-2.2-1.5Z"/></svg>
             </button>
             <div id="settings-menu" class="settings-menu is-hidden">
-              <header><div><small>Preferences</small><strong>App settings</strong></div></header>
-              <div class="setting-row">
-                <div><strong>Cursor smoothing</strong></div>
-                <button id="cursor-smoothing-toggle" class="sound-switch" aria-label="Toggle cursor smoothing" aria-pressed="true" title="Animate the typing cursor between characters."><i></i><span>On</span></button>
+              <header><strong>Settings</strong></header>
+              <div class="setting-row" title="Adds an animation to make the cursor move smoothly as you type.">
+                <strong>Smooth Cursor</strong>
+                <button id="cursor-smoothing-toggle" class="sound-switch" aria-label="Smooth Cursor" aria-pressed="true"><i></i><span>On</span></button>
               </div>
               <div class="setting-row">
-                <div><strong>Sound effects</strong></div>
-                <button id="sound-toggle" class="sound-switch" aria-label="Toggle sound effects" aria-pressed="true" title="Typing and completion feedback."><i></i><span>On</span></button>
+                <strong>Sound Effects</strong>
+                <button id="sound-toggle" class="sound-switch" aria-label="Sound Effects" aria-pressed="true"><i></i><span>On</span></button>
               </div>
-              <div class="setting-row">
-                <div><strong>Journey active stats</strong><small>Active WPM without idle time</small></div>
-                <button id="journey-stats-toggle" class="sound-switch" aria-label="Toggle Journey active typing stats" aria-pressed="false" title="Exclude idle time from WPM and show pauses instead of completion."><i></i><span>Off</span></button>
+              <div class="setting-row" title="When enabled, you must correct any typing mistakes before continuing.">
+                <strong>Require Corrections</strong>
+                <button id="journey-corrections" class="sound-switch" aria-label="Require Corrections" aria-pressed="true"><i></i><span>On</span></button>
+              </div>
+              <div class="setting-row" title="On the chapter select page, show how much of each book you have completed.">
+                <strong>Show Chapter Progress</strong>
+                <button id="journey-counts" class="sound-switch" aria-label="Show Chapter Progress" aria-pressed="false"><i></i><span>Off</span></button>
               </div>
               <div class="setting-row journey-reader-settings">
-                <div><strong>Journey reading</strong><small>Text size and type style</small></div>
                 <div class="journey-reader-options">
-                  <label><span class="sr-only">Journey text size</span><select id="journey-font-size"><option value="very-small">Very small</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option><option value="very-large">Very large</option></select></label>
-                  <label><span class="sr-only">Journey font style</span><select id="journey-font-style"><option value="serif">Serif</option><option value="sans">Sans</option><option value="mono">Mono</option></select></label>
+                  <label>Font Size<select id="journey-font-size"><option value="very-small">Very Small</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option><option value="very-large">Very Large</option></select></label>
+                  <div class="font-choice" title="Change the font of the passage.">
+                    <label for="journey-font-style">Passage Font</label>
+                    <select id="journey-font-style">${fontOptions}</select>
+                    ${fontStyles('passage', 'passage')}
+                  </div>
+                  <div class="font-choice" title="Change the font of the text shown above the passage.">
+                    <label for="journey-typed-font">Typed Text Font</label>
+                    <select id="journey-typed-font">${fontOptions}</select>
+                    ${fontStyles('typed', 'typed text')}
+                  </div>
                 </div>
               </div>
-              <div class="setting-row music-setting" title="Control music playback and volume."><div><strong>Background music</strong></div><div id="music-slot"></div></div>
+              <div class="setting-row music-setting"><div id="music-slot"></div></div>
+              <div class="setting-row"><button type="button" id="reset-settings" class="ghost-btn ghost-btn--filled">Reset to Defaults</button></div>
             </div>
           </div>
         </div>
@@ -122,20 +138,21 @@ export function initControls(config: AppConfig) {
 
         ${practiceWorkspaceMarkup(developerControls)}
       </section>
-      <section id="campaign-screen" class="app-page campaign-screen is-hidden">
+      <section id="campaign-screen" class="app-page campaign-screen is-hidden" aria-label="Journey">
         ${menuNavigationMarkup()}
-        <header class="page-header campaign-header">
-          <h2>Journey</h2>
-          <div class="campaign-summary"><span id="campaign-total-progress">0 of 0 passages</span></div>
+        <header class="campaign-header">
+          <button id="journey-continue" class="journey-continue is-hidden" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v18l-7-4.5L5 22Z"/></svg>
+            <span></span>
+          </button>
+          <label class="campaign-search" for="campaign-search"><input id="campaign-search" type="search" aria-label="Search books or passages" placeholder="Search books or passages" autocomplete="off" enterkeyhint="go"></label>
         </header>
         <div class="campaign-toolbar">
-          <button id="campaign-back" class="secondary-btn is-hidden">← All books</button>
-          <label class="campaign-search" for="campaign-search"><input id="campaign-search" type="search" aria-label="Search" placeholder="Search" autocomplete="off" enterkeyhint="go"></label>
+          <button id="campaign-back" class="back-btn is-hidden" type="button">${backArrow}<span>All books</span></button>
           <div id="campaign-breadcrumb" role="status"></div>
+          <div id="campaign-total-progress" class="campaign-summary is-hidden"></div>
         </div>
-        <button id="journey-continue" class="journey-continue is-hidden" type="button"></button>
         <div id="campaign-content" class="campaign-content"></div>
-        ${journeyDeveloperToggle}
         ${journeyDeveloperPanel}
       </section>
       ${multiplayerWorkspaceMarkup()}
@@ -302,8 +319,6 @@ export function initControls(config: AppConfig) {
     resultStatsEl: requireElement('result-stats', HTMLElement), progressFillEl: requireElement('progress-fill', HTMLElement),
     gameModeEl: requireElement('game-mode', HTMLSelectElement), challengeBannerEl: requireElement('challenge-banner', HTMLElement),
     typingCardEl: requireElement('typing-card', HTMLElement), rewardMessageEl: requireElement('reward-message', HTMLElement),
-    levelLabelEl: requireElement('level-label', HTMLElement),
-    xpLabelEl: requireElement('xp-label', HTMLElement), xpFillEl: requireElement('xp-fill', HTMLElement),
     personalBestEl: requireElement('personal-best', HTMLElement),
     lifetimeWpmEl: requireElement('lifetime-wpm', HTMLElement),
     recentWpmEl: requireElement('recent-wpm', HTMLElement),

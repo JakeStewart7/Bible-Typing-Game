@@ -43,7 +43,7 @@
 .mode-nav small { margin-top: 2px; color: #71867f; font-size: var(--text-small); line-height: 1.35; }
 .brand { display: flex; align-items: center; gap: 7px; color: var(--ink); font-weight: 800; text-decoration: none; font-size: 1.05rem; letter-spacing: -.04em; }
 .menu-navigation { width: 100%; max-width: var(--content-max); margin: 0 auto 1.5rem; }
-.back-to-menu {
+.back-btn {
   display: inline-flex;
   align-items: center;
   gap: .75rem;
@@ -58,7 +58,7 @@
   white-space: nowrap;
   transition: border-color .15s ease, background .15s ease;
 }
-.back-to-menu svg {
+.back-btn svg {
   width: 1.1rem;
   height: 1.1rem;
   flex-shrink: 0;
@@ -68,11 +68,11 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.back-to-menu:hover, .back-to-menu:focus-visible {
+.back-btn:hover, .back-btn:focus-visible {
   border-color: var(--page-accent);
   background: var(--page-accent-soft);
 }
-.back-to-menu:focus-visible { outline: 3px solid color-mix(in srgb, var(--page-accent) 28%, transparent); outline-offset: 2px; }
+.back-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--page-accent) 28%, transparent); outline-offset: 2px; }
 .brand > span:last-child span { color: var(--green); }
 .brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: white; background: linear-gradient(135deg, #22b88d, #0d8063); box-shadow: 0 5px 13px #159a7835; }
 .desktop-nav { height: 100%; display: flex; justify-content: center; align-items: stretch; gap: 8px; }
@@ -80,38 +80,42 @@
 .nav-item.active { color: var(--green-dark); border-bottom-color: var(--green); }
 .nav-item.disabled { display: flex; align-items: center; opacity: .45; }
 .top-actions, .music-controls { display: flex; align-items: center; gap: 8px; }
-.icon-btn, .music-btn { border: 1px solid var(--border); background: white; color: var(--ink); min-width: 40px; height: 40px; border-radius: 12px; padding: 0 12px; }
+.top-actions { grid-column: 3; }
+.icon-btn { border: 1px solid var(--border); background: white; color: var(--ink); min-width: 40px; height: 40px; border-radius: 12px; padding: 0 12px; }
 .volume-slider { width: 76px; accent-color: var(--green); }
 .music-credit { display: block; margin-top: 8px; color: var(--muted); font-size: var(--text-small); }
-.header-profile { position: absolute; left: 50%; top: 50%; width: 360px; height: 3.25rem; display: grid; grid-template-columns: 115px 1fr; align-items: center; column-gap: 14px; transform: translate(-50%, -50%); font-size: .68rem; }
-.level-summary { height: 100%; display: flex; justify-content: center; align-items: center; }
-.level-summary strong { font-size: 1.25rem; }
+.header-profile { position: absolute; left: 50%; top: 50%; width: 18rem; transform: translate(-50%, -50%); }
 .header-profile span, .header-profile small { color: var(--muted); font-size: var(--text-label); }
-.header-profile .xp-track { grid-column: 1 / -1; margin: 3px 0; }
-.speed-summary { grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.speed-summary { display: grid; grid-template-columns: repeat(3, 1fr); }
+.speed-summary small:first-child { border: 0; }
 .speed-summary small { display: grid; gap: 1px; padding: 0 10px; border-left: 1px solid var(--border); text-align: center; }
 .speed-summary strong { color: var(--ink); font-size: var(--text-small); }
 .settings { position: relative; }
-.settings-toggle { display: grid; place-items: center; width: 2.875rem; height: 2.875rem; padding: 0; border: 0; border-radius: .875rem; color: white; background: linear-gradient(135deg, #1ca982, #0b7058); box-shadow: 0 .4rem 1rem #159a7830; }
-.settings-toggle:hover, .settings-toggle[aria-expanded="true"] { background: linear-gradient(135deg, #22b88d, #095d4b); transform: translateY(-1px); }
+.settings-toggle { display: grid; place-items: center; width: 2.875rem; height: 2.875rem; padding: 0; border: 0; border-radius: .875rem; color: white; background: var(--button-green); box-shadow: 0 .4rem 1rem #159a7830; }
+.settings-toggle:hover, .settings-toggle[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--mint); transform: translateY(-1px); }
 .settings-toggle svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .settings-menu { position: absolute; top: calc(100% + .75rem); right: 0; width: min(22rem, calc(100vw - 2rem)); overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: white; box-shadow: 0 24px 70px #173f3830; }
 .settings-menu header { padding: 17px 18px 14px; color: white; background: linear-gradient(135deg, #173f38, #246b5b); }
-.settings-menu header div { display: grid; gap: 2px; }
-.settings-menu header small { color: #b8ddd3; font-size: var(--text-label); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .settings-menu header strong { font: 700 1.15rem Playfair Display; }
-.setting-row { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 18px; border-top: 1px solid #edf2ef; }
-.setting-row > div:first-child { display: grid; gap: 2px; }
-.setting-row strong { font-size: .875rem; }
-.setting-row small { color: var(--muted); font-size: .7rem; line-height: 1.25; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 7px 18px; border-top: 1px solid #edf2ef; }
+.setting-row strong, .setting-row label { font-size: var(--text-control); font-weight: 700; }
+.setting-row > .ghost-btn { width: 100%; }
 .settings-menu { max-height: calc(100dvh - 8rem); overflow-y: auto; }
-.journey-reader-settings { flex-wrap: wrap; gap: .5rem; }
-.journey-reader-options { display: flex; gap: .4rem; }
-.journey-reader-options select { width: 6.5rem; min-height: 2.5rem; height: 2.5rem; padding-inline: .5rem; font-size: .78rem; }
-.sound-switch { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border: 0; border-radius: 99px; color: white; background: var(--green); font-size: var(--text-small); font-weight: 800; }
+.journey-reader-options { display: grid; width: 100%; gap: .4rem; }
+.journey-reader-options label, .settings-menu .music-picker { margin: 0; color: var(--ink); text-transform: none; letter-spacing: normal; }
+.journey-reader-options > label, .font-choice { display: grid; grid-template-columns: 1fr minmax(0, 48%); gap: .5rem; align-items: center; }
+.font-choice { grid-template-columns: minmax(0, 1fr) auto; padding-block: .35rem; }
+.font-choice label { grid-column: 1 / -1; }
+.font-styles { display: flex; gap: .25rem; }
+.settings-menu :is(select, .font-styles button, .music-btn) { min-height: var(--compact-control-height); height: var(--compact-control-height); border-radius: var(--control-radius); }
+.font-styles button { width: var(--compact-control-height); border: 1px solid var(--border); background: white; color: var(--ink); font: 1.1rem Georgia, serif; font-synthesis: weight style; }
+.font-styles button[aria-pressed="true"] { color: white; background: var(--button-green); border-color: var(--button-green); }
+.settings-menu select { width: 100%; min-width: 0; padding-inline: .5rem; font-size: var(--text-control); font-weight: 500; }
+.sound-switch { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border: 0; border-radius: 99px; color: white; background: var(--button-green); font-size: var(--text-small); font-weight: 800; }
 .sound-switch i { display: block; width: 21px; height: 21px; border-radius: 50%; background: white; box-shadow: 0 2px 6px #173f3830; }
 .sound-switch[aria-pressed="false"] { color: var(--muted); background: #dfe7e3; }
 .music-setting { display: grid; grid-template-columns: 1fr; align-items: stretch; }
-.settings-menu .music-controls { display: grid; grid-template-columns: 100px 1fr; }
-.settings-menu .music-btn { height: 34px; border-radius: 9px; font-size: .64rem; }
+.settings-menu .music-picker, .settings-menu .music-controls { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; gap: .75rem; }
+.settings-menu .music-controls { margin-top: .5rem; }
+.music-credit a { color: var(--green-dark); }
 .settings-menu .volume-slider { width: 100%; }

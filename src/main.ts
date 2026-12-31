@@ -7,17 +7,17 @@ import type { Game } from './game/state';
 import { initControls } from './ui/controls';
 import { initGameControllers } from './game/controller';
 import { setupMusic } from './audio/music';
-import { toggleEffects } from './audio/effects';
+import { playDropdownChoice, playDropdownOpen, playJourneySelection, playKey, toggleEffects } from './audio/effects';
 import { createCampaignController } from './campaign-controller';
 import type { CampaignChunk } from './campaign';
 import { fetchChapter } from './bible-api';
 import { normalizeChapterVerses, type ChapterVerse } from './typing/chapter-reader';
 import { appConfig } from './config';
-import { AppStateRepository, type JourneyFontSize } from './persistence/app-state';
+import { AppStateRepository, isJourneyFont, journeyFonts, type JourneyFontSize, type JourneyOption } from './persistence/app-state';
 import { AppStorage } from './persistence/storage';
 import { ProfileRepository } from './persistence/profile-repository';
 import { applyPageTheme, themeForWorkspace } from './ui/page-theme';
-import { setCaretSmoothingEnabled } from './ui/caret';
+import { setCaretSmoothingEnabled, updateCaretPosition } from './ui/caret';
 import { createPlaylistController } from './memory/ui/playlist-controller.ts';
 import { createMultiplayerController } from './multiplayer/ui/controller.ts';
 import { MockMultiplayerClient } from './multiplayer/infrastructure/mock-multiplayer-client.ts';
@@ -27,12 +27,8 @@ import { LocalStrongholdConnection } from './stronghold/infrastructure/local-con
 import { readDeveloperOptions, writeDeveloperOptions } from './stronghold/infrastructure/developer-options.ts';
 import { initTooltips } from './ui/tooltips.ts';
 
-import trackSkyeCuillin from '../assets/music/skye-cuillin.mp3';
-
-// bundle tracks for the music module to consume
-(window as Window & { __bundledMusic?: string[] }).__bundledMusic = [trackSkyeCuillin];
-
 const controls = initControls(appConfig);
+if (import.meta.env.DEV) void import('./ui/feedback');
 const tooltips = initTooltips();
 window.addEventListener('beforeunload', () => tooltips.dispose(), { once: true });
 const storage = new AppStorage(window.localStorage);
@@ -40,9 +36,11 @@ const stateRepository = new AppStateRepository(storage);
 const profileRepository = new ProfileRepository(storage);
 const appShell = document.querySelector<HTMLElement>('.app-shell');
 const cursorSmoothingToggle = document.getElementById('cursor-smoothing-toggle');
-const journeyStatsToggle = document.getElementById('journey-stats-toggle');
 const journeyFontSize = document.getElementById('journey-font-size') as HTMLSelectElement | null;
-const journeyFontStyle = document.getElementById('journey-font-style') as HTMLSelectElement | null;
+const fontSelectors = {
+  passage: document.querySelector<HTMLSelectElement>('#journey-font-style'),
+  typed: document.querySelector<HTMLSelectElement>('#journey-typed-font')
+};
 let cursorSmoothingEnabled = stateRepository.readCursorSmoothing();
 applyCursorSmoothing();
 const multiplayerController = createMultiplayerController(
@@ -85,7 +83,7 @@ gameController.setPlaylistHooks({
   passageChanged: playlistController.handlePassageChanged
 });
 
-const backgroundMusic = setupMusic(document.getElementById('music-slot'));
+const backgroundMusic = setupMusic(document.getElementById('music-slot'), storage);
 
 let startCampaignChunk: (chunk: CampaignChunk, verses: ChapterVerse[]) => void = () => undefined;
 const campaignController = createCampaignController({
@@ -99,11 +97,12 @@ const campaignController = createCampaignController({
 }, (chunk, text) => startCampaignChunk(chunk, text), stateRepository, appConfig);
 
 startCampaignChunk = (chunk, verses) => {
-  stateRepository.writeJourneyPosition(chunk);
+  campaignController.setPosition(chunk);
   showWorkspace('campaign-play');
   gameController.startCampaignChunk(chunk, verses);
 };
 gameController.setCampaignHooks({
+  jump: startCampaignChunk,
   checkpoint: campaignController.checkpoint,
   savePassage: campaignController.savePassage,
   progress: campaignController.getProgress,
@@ -122,20 +121,35 @@ journeyFontSize?.addEventListener('change', () => {
   stateRepository.writeJourneyReaderFontSize(value);
   applyJourneyReaderPreferences();
 });
-journeyFontStyle?.addEventListener('change', () => {
-  const value = journeyFontStyle.value as 'serif' | 'sans' | 'mono';
-  stateRepository.writeJourneyReaderFontStyle(value);
-  applyJourneyReaderPreferences();
-});
+for (const line of ['passage', 'typed'] as const) {
+  const select = fontSelectors[line];
+  select?.addEventListener('change', () => {
+    if (!isJourneyFont(select.value)) throw new Error('Unknown Journey font');
+    stateRepository.writeJourneyFont(line, select.value);
+    applyJourneyReaderPreferences();
+  });
+}
 
 function applyJourneyReaderPreferences(): void {
   const size = stateRepository.readJourneyReaderFontSize();
-  const style = stateRepository.readJourneyReaderFontStyle();
   if (journeyFontSize) journeyFontSize.value = size;
-  if (journeyFontStyle) journeyFontStyle.value = style;
   appShell?.setAttribute('data-journey-font-size', size);
-  appShell?.setAttribute('data-journey-font-style', style);
+  for (const line of ['passage', 'typed'] as const) {
+    const font = stateRepository.readJourneyFont(line);
+    const select = fontSelectors[line];
+    if (select) select.value = font;
+    appShell?.style.setProperty(`--journey-${line}-font`, `"${journeyFonts[font]}", monospace`);
+    appShell?.style.setProperty(`--journey-${line}-weight`, font === 'mono' ? '500' : '400');
+    appShell?.style.setProperty(`--journey-${line}-spacing`, font === 'mono' ? '-.025em' : 'normal');
+  }
+  refreshJourneyCaret();
 }
+
+function refreshJourneyCaret() {
+  if (controls.textEl.closest('.campaign-play')) updateCaretPosition(controls.textEl, game, 'teleport');
+}
+document.fonts.addEventListener('loadingdone', refreshJourneyCaret);
+window.addEventListener('resize', refreshJourneyCaret);
 
 async function fetchCampaignChunk(chunk: CampaignChunk): Promise<void> {
   const data = await fetchChapter(chunk.book, chunk.chapter, 'kjv', false);
@@ -214,7 +228,7 @@ controls.gameModeEl.addEventListener('change', () => {
     showWorkspace('practice', controls.gameModeEl.value);
   }
 });
-showWorkspace('home');
+showWorkspace('campaign');
 const sidebar = document.getElementById('mode-sidebar');
 const sidebarToggle = document.getElementById('sidebar-toggle');
 sidebarToggle?.addEventListener('click', () => {
@@ -225,6 +239,21 @@ sidebarToggle?.addEventListener('click', () => {
   if (label) label.textContent = collapsed ? 'Show menu' : 'Hide menu';
 });
 const settingsMenu = document.getElementById('settings-menu');
+function isJourneyDropdown(event: Event) {
+  return appShell?.dataset.theme === 'journey' && event.isTrusted
+    && event.target instanceof HTMLSelectElement && !event.target.disabled;
+}
+settingsMenu?.addEventListener('pointerdown', event => {
+  if (event.button === 0 && event.isPrimary && isJourneyDropdown(event)) playDropdownOpen();
+});
+settingsMenu?.addEventListener('keydown', event => {
+  if (event.repeat || !isJourneyDropdown(event)) return;
+  const opens = event.key === ' ' || event.key === 'F4' || (event.altKey && event.key === 'ArrowDown');
+  if (opens && !(CSS.supports('selector(select:open)') && settingsMenu.querySelector('select:open'))) playDropdownOpen();
+});
+settingsMenu?.addEventListener('change', event => {
+  if (isJourneyDropdown(event)) playDropdownChoice();
+});
 const settingsToggle = document.getElementById('settings-toggle');
 settingsToggle?.addEventListener('click', event => {
   event.stopPropagation();
@@ -238,13 +267,21 @@ document.addEventListener('click', event => {
   }
 });
 
-document.getElementById('sound-toggle')?.addEventListener('click', event => {
-  const button = event.currentTarget as HTMLButtonElement;
-  const enabled = toggleEffects();
-  button.setAttribute('aria-pressed', String(enabled));
-  const label = button.querySelector('span');
+appShell?.addEventListener('click', event => {
+  if (event.isTrusted && event.target instanceof Element && event.target.closest('button:enabled:not(#sound-toggle)')) {
+    if (appShell.dataset.theme === 'journey') playJourneySelection();
+    else playKey(true);
+  }
+}, true);
+
+const soundToggle = document.getElementById('sound-toggle')!;
+function toggleSound() {
+  const enabled = toggleEffects(appShell?.dataset.theme === 'journey');
+  soundToggle.setAttribute('aria-pressed', String(enabled));
+  const label = soundToggle.querySelector('span');
   if (label) label.textContent = enabled ? 'On' : 'Off';
-});
+}
+soundToggle.addEventListener('click', toggleSound);
 
 cursorSmoothingToggle?.addEventListener('click', () => {
   cursorSmoothingEnabled = !cursorSmoothingEnabled;
@@ -252,20 +289,53 @@ cursorSmoothingToggle?.addEventListener('click', () => {
   applyCursorSmoothing();
 });
 
-journeyStatsToggle?.addEventListener('click', () => {
-  const enabled = journeyStatsToggle.getAttribute('aria-pressed') !== 'true';
-  gameController.setJourneyAdvancedStatsEnabled(enabled);
-  applyJourneyStatsSetting(enabled);
-});
+applyJourneyReaderPreferences();
 
-function applyJourneyStatsSetting(enabled = stateRepository.readJourneyAdvancedStats()): void {
-  journeyStatsToggle?.setAttribute('aria-pressed', String(enabled));
-  const label = journeyStatsToggle?.querySelector('span');
-  if (label) label.textContent = enabled ? 'On' : 'Off';
+const refreshOptions: Array<() => void> = [];
+function bindJourneyOption(id: string, option: JourneyOption, apply: (enabled: boolean) => void) {
+  const button = document.getElementById(id)!;
+  let enabled = stateRepository.readJourneyOption(option);
+  function render() {
+    button.setAttribute('aria-pressed', String(enabled));
+    const label = button.querySelector('span');
+    if (label) label.textContent = enabled ? 'On' : 'Off';
+  }
+  render();
+  refreshOptions.push(() => {
+    const next = stateRepository.readJourneyOption(option);
+    if (enabled === next) return;
+    enabled = next;
+    render();
+    apply(enabled);
+  });
+  button.addEventListener('click', () => {
+    enabled = !enabled;
+    stateRepository.writeJourneyOption(option, enabled);
+    render();
+    apply(enabled);
+  });
+  return enabled;
+}
+bindJourneyOption('journey-counts', 'chapterCounts', campaignController.setChapterCounts);
+bindJourneyOption('journey-corrections', 'requireCorrections', gameController.setRequireCorrections);
+for (const option of ['passageBold', 'passageItalic', 'typedBold', 'typedItalic'] as const) {
+  const apply = (enabled: boolean) => {
+    appShell?.classList.toggle(option, enabled);
+    refreshJourneyCaret();
+  };
+  const enabled = bindJourneyOption(option, option, apply);
+  apply(enabled);
 }
 
-applyJourneyStatsSetting();
-applyJourneyReaderPreferences();
+document.getElementById('reset-settings')?.addEventListener('click', () => {
+  stateRepository.resetSettings();
+  backgroundMusic?.reset();
+  if (soundToggle.getAttribute('aria-pressed') === 'false') toggleSound();
+  cursorSmoothingEnabled = stateRepository.readCursorSmoothing();
+  applyCursorSmoothing();
+  for (const refresh of refreshOptions) refresh();
+  applyJourneyReaderPreferences();
+});
 
 function applyCursorSmoothing(): void {
   setCaretSmoothingEnabled(cursorSmoothingEnabled);

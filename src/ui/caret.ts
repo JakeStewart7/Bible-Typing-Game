@@ -38,8 +38,7 @@ export function getCaretElement(container: HTMLElement): HTMLElement | undefined
 export function syncTypingEcho(container: HTMLElement, echo: HTMLElement | undefined): void {
   const motion = motions.get(container);
   if (!motion || !echo || !smoothingEnabled) return;
-  // Finish the previous keystroke before following a faster one.
-  if (motion.pendingEcho) teleportToTarget(motion);
+  if (motion.pendingEcho) revealEcho(motion);
   motion.pendingEcho = echo;
   echo.setAttribute('data-echo-pending', '');
 }
@@ -65,7 +64,6 @@ export function updateCaretPosition(
     if (motion.pendingEcho && motion.revealAt === undefined) {
       motion.revealAt = (motion.x + target.x) / 2;
       if (changedLine || target.x <= motion.x) movement = 'teleport';
-      else movement = 'boost';
     } else if (motion.pendingEcho && (changedLine || target.x !== motion.targetX)) {
       revealEcho(motion);
     }
@@ -170,6 +168,18 @@ function animate(motion: CaretMotion, now: number): void {
   motion.lastTime = now;
   const offsetX = motion.targetX - motion.x;
   const offsetY = motion.targetY - motion.y;
+  if (!smoothingEnabled) return teleportToTarget(motion);
+  if (!motion.boostActive && Math.abs(offsetY) < .5 && motion.element.closest('.campaign-play')) {
+    const fraction = 1 - Math.exp(-delta * .55);
+    motion.x += offsetX * fraction;
+    motion.y = motion.targetY;
+    motion.height = motion.targetHeight;
+    motion.velocityX = motion.velocityY = 0;
+    if (Math.abs(motion.targetX - motion.x) < .25) return teleportToTarget(motion);
+    renderPosition(motion);
+    motion.frame = requestAnimationFrame(time => animate(motion, time));
+    return;
+  }
   const distance = Math.hypot(offsetX, offsetY);
   const speed = Math.hypot(motion.velocityX, motion.velocityY);
   const regularAcceleration = ACCELERATION / (1 + speed / ACCELERATION_FALLOFF);

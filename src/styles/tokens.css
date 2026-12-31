@@ -5,6 +5,7 @@
   --muted: #667c77;
   --green: #159a78;
   --green-dark: #0d755c;
+  --button-green: var(--green-dark);
   --mint: #dff8ec;
   --cream: #fffdf7;
   --gold: #f4b83f;
@@ -31,6 +32,10 @@
   --header-height: clamp(4.25rem, 7vh, 4.75rem);
   --text-small: .75rem;
   --text-label: .75rem;
+  --text-control: .875rem;
+  --control-radius: .6rem;
+  --control-height: 2.75rem;
+  --compact-control-height: 2.5rem;
   font-family: Manrope, sans-serif;
   color: var(--ink);
   background: #f7fbf7;
@@ -41,6 +46,6 @@
 body { margin: 0; min-width: 20rem; min-height: 100vh; overflow: hidden; background: #e8eeea; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
-button, select, input { min-height: 2.75rem; }
+button, select, input { min-height: var(--control-height); }
 button:focus-visible, select:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid #159a7840; outline-offset: 2px; }
 .is-hidden { display: none !important; }

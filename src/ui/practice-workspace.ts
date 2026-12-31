@@ -1,4 +1,5 @@
 import { RECALL_VISIBILITY_PRESETS } from '../memory/domain/visibility.ts';
+import { backArrow } from './menu-navigation.ts';
 
 export function practiceWorkspaceMarkup(developerControls: string): string {
   return `
@@ -67,18 +68,20 @@ export function practiceWorkspaceMarkup(developerControls: string): string {
         </section>
         <div id="hud" class="hud"></div>
         <dl id="journey-advanced-stats" class="journey-advanced-stats is-hidden" aria-label="Journey typing performance">
-          <div title="Words per minute across this run"><dt><span class="active-only">Active </span>WPM</dt><dd>0</dd></div>
-          <div title="Percentage of characters correct on the first try"><dt>Accuracy</dt><dd>100%</dd></div>
-          <div title="Whole words typed correctly on the first try"><dt>Clean words</dt><dd>0</dd></div>
-          <div title="Consecutive characters correct on the first try"><dt>Char streak</dt><dd>0</dd></div>
-          <div title="Characters missed on the first try, including corrected mistakes"><dt>Mistakes</dt><dd>0</dd></div>
-          <div><dt><span class="standard-only">Complete</span><span class="active-only">Pauses</span></dt><dd>0%</dd></div>
+          <div title="Words per minute. Only the first second of each break counts.">
+            <dt>WPM <span id="journey-wpm-paused" hidden title="WPM is paused. Type to resume."><svg width="1em" height="1em" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg><span class="sr-only">paused</span></span></dt>
+            <dd>0</dd>
+          </div>
+          <div title="How often you get it right the first time."><dt>Accuracy</dt><dd>100%</dd></div>
+          <div title="Includes mistakes. Fixing a character doesn’t count it twice."><dt>Characters Typed</dt><dd>0</dd></div>
+          <div title="Characters you missed, even if you fixed them."><dt>Mistakes</dt><dd>0</dd></div>
+          <div title="How far you’ve gotten in this passage."><dt>Complete</dt><dd>0%</dd></div>
         </dl>
         <div id="challenge-banner" class="challenge-banner is-hidden"></div>
         <article id="typing-card" class="typing-card card">
           <div class="passage-heading">
             <div class="passage-heading-copy"><small>NOW TYPING</small><div><h3 id="passage-title">John 3:16</h3></div></div>
-            <button id="journey-chapters" class="ghost-btn" type="button">← Chapters</button>
+            <button id="journey-chapters" class="back-btn" type="button">${backArrow}<span>Chapters</span></button>
             <div class="reader-tools">
               <fieldset class="text-visibility">
                 <legend>Memory mode</legend>

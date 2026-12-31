@@ -70,12 +70,28 @@ const cursorSmoothingValue: StoredValue<boolean> = {
   decode: decodeJson((value): value is boolean => typeof value === 'boolean')
 };
 
-const journeyAdvancedStatsValue: StoredValue<boolean> = {
-  key: 'verseTypeJourneyAdvancedStats',
-  decode: decodeJson((value): value is boolean => typeof value === 'boolean')
-};
-
 export type JourneyFontSize = 'very-small' | 'small' | 'medium' | 'large' | 'very-large';
+export const journeyFonts = {
+  mono: 'DM Mono',
+  consolas: 'Consolas',
+  courier: 'Courier New',
+  lucida: 'Lucida Console'
+};
+export type JourneyFont = keyof typeof journeyFonts;
+
+export function isJourneyFont(value: unknown): value is JourneyFont {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(journeyFonts, value);
+}
+
+const journeyOptions = {
+  passageBold: { decode: cursorSmoothingValue.decode, key: 'verseTypeJourneyPassageBold' },
+  passageItalic: { decode: cursorSmoothingValue.decode, key: 'verseTypeJourneyPassageItalic' },
+  typedBold: { decode: cursorSmoothingValue.decode, key: 'verseTypeJourneyTypedBold' },
+  typedItalic: { decode: cursorSmoothingValue.decode, key: 'verseTypeJourneyTypedItalic' },
+  chapterCounts: { decode: cursorSmoothingValue.decode, key: 'verseTypeJourneyChapterCounts' },
+  requireCorrections: { decode: cursorSmoothingValue.decode, key: 'verseTypeJourneyRequireCorrections' }
+};
+export type JourneyOption = keyof typeof journeyOptions;
 
 const journeyReaderFontSizeValue: StoredValue<JourneyFontSize> = {
   key: 'verseTypeJourneyReaderFontSize',
@@ -83,10 +99,9 @@ const journeyReaderFontSizeValue: StoredValue<JourneyFontSize> = {
     value === 'very-small' || value === 'small' || value === 'medium' || value === 'large' || value === 'very-large')
 };
 
-const journeyReaderFontStyleValue: StoredValue<'serif' | 'sans' | 'mono'> = {
-  key: 'verseTypeJourneyReaderFontStyle',
-  decode: decodeJson((value): value is 'serif' | 'sans' | 'mono' =>
-    value === 'serif' || value === 'sans' || value === 'mono')
+const journeyFontValues = {
+  passage: { key: 'verseTypeJourneyReaderFontStyle', decode: decodeJson(isJourneyFont) },
+  typed: { key: 'verseTypeJourneyTypedFontStyle', decode: decodeJson(isJourneyFont) }
 };
 
 export class AppStateRepository {
@@ -147,6 +162,13 @@ export class AppStateRepository {
     this.storage.write(playlistStateValue, state);
   }
 
+  resetSettings(): void {
+    this.storage.remove(cursorSmoothingValue);
+    this.storage.remove(journeyReaderFontSizeValue);
+    for (const value of Object.values(journeyFontValues)) this.storage.remove(value);
+    for (const value of Object.values(journeyOptions)) this.storage.remove(value);
+  }
+
   readCursorSmoothing(): boolean {
     return this.storage.read(cursorSmoothingValue, true);
   }
@@ -155,12 +177,12 @@ export class AppStateRepository {
     this.storage.write(cursorSmoothingValue, enabled);
   }
 
-  readJourneyAdvancedStats(): boolean {
-    return this.storage.read(journeyAdvancedStatsValue, false);
+  readJourneyOption(option: keyof typeof journeyOptions): boolean {
+    return this.storage.read(journeyOptions[option], option === 'requireCorrections');
   }
 
-  writeJourneyAdvancedStats(enabled: boolean): void {
-    this.storage.write(journeyAdvancedStatsValue, enabled);
+  writeJourneyOption(option: keyof typeof journeyOptions, enabled: boolean): void {
+    this.storage.write(journeyOptions[option], enabled);
   }
 
   readJourneyReaderFontSize(): JourneyFontSize {
@@ -171,12 +193,12 @@ export class AppStateRepository {
     this.storage.write(journeyReaderFontSizeValue, value);
   }
 
-  readJourneyReaderFontStyle(): 'serif' | 'sans' | 'mono' {
-    return this.storage.read(journeyReaderFontStyleValue, 'mono');
+  readJourneyFont(line: keyof typeof journeyFontValues): JourneyFont {
+    return this.storage.read(journeyFontValues[line], 'mono');
   }
 
-  writeJourneyReaderFontStyle(value: 'serif' | 'sans' | 'mono'): void {
-    this.storage.write(journeyReaderFontStyleValue, value);
+  writeJourneyFont(line: keyof typeof journeyFontValues, value: JourneyFont): void {
+    this.storage.write(journeyFontValues[line], value);
   }
 }
 
