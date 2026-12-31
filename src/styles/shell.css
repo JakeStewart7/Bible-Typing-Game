@@ -83,12 +83,10 @@
 .icon-btn, .music-btn { border: 1px solid var(--border); background: white; color: var(--ink); min-width: 40px; height: 40px; border-radius: 12px; padding: 0 12px; }
 .volume-slider { width: 76px; accent-color: var(--green); }
 .music-credit { display: block; margin-top: 8px; color: var(--muted); font-size: var(--text-small); }
-.header-profile { position: absolute; left: 50%; top: 50%; width: 360px; height: 3.25rem; display: grid; grid-template-columns: 115px 1fr; align-items: center; column-gap: 14px; transform: translate(-50%, -50%); font-size: .68rem; }
-.level-summary { height: 100%; display: flex; justify-content: center; align-items: center; }
-.level-summary strong { font-size: 1.25rem; }
+.header-profile { position: absolute; left: 50%; top: 50%; width: 18rem; transform: translate(-50%, -50%); }
 .header-profile span, .header-profile small { color: var(--muted); font-size: var(--text-label); }
-.header-profile .xp-track { grid-column: 1 / -1; margin: 3px 0; }
-.speed-summary { grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.speed-summary { display: grid; grid-template-columns: repeat(3, 1fr); }
+.speed-summary small:first-child { border: 0; }
 .speed-summary small { display: grid; gap: 1px; padding: 0 10px; border-left: 1px solid var(--border); text-align: center; }
 .speed-summary strong { color: var(--ink); font-size: var(--text-small); }
 .settings { position: relative; }

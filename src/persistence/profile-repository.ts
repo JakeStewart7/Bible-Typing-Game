@@ -30,6 +30,18 @@ export type StoredProfile = {
   sessions: number[];
 };
 
+type JourneySpeeds = { best: number; total: number; count: number; recent: number[] };
+
+const journeySpeeds: StoredValue<JourneySpeeds> = {
+  key: 'verseTypeJourneySpeeds',
+  decode: decodeJson((value): value is JourneySpeeds => {
+    if (!value || typeof value !== 'object') return false;
+    const speed = value as Partial<JourneySpeeds>;
+    return Array.isArray(speed.recent) && speed.recent.length <= 5
+      && [speed.best, speed.total, speed.count, ...speed.recent].every(n => Number.isSafeInteger(n) && n >= 0);
+  })
+};
+
 export class ProfileRepository {
   private readonly storage: AppStorage;
 
@@ -43,6 +55,20 @@ export class ProfileRepository {
       bestWpm: this.storage.read(bestWpmValue, 0),
       sessions: this.storage.read(sessionsValue, [])
     };
+  }
+
+  readJourneySpeeds(): JourneySpeeds {
+    return this.storage.read(journeySpeeds, { best: 0, total: 0, count: 0, recent: [] });
+  }
+
+  recordJourneySpeed(wpm: number, best: number): void {
+    const previous = this.readJourneySpeeds();
+    this.storage.write(journeySpeeds, {
+      best: Math.max(previous.best, best),
+      total: previous.total + wpm,
+      count: previous.count + 1,
+      recent: [...previous.recent, wpm].slice(-5)
+    });
   }
 
   recordSession(wpm: number, earnedXp: number): StoredProfile {

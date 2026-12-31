@@ -34,12 +34,10 @@ export function initControls(config: AppConfig) {
         <div></div>
         <div class="top-actions">
           <div class="header-profile">
-            <div class="level-summary"><strong id="level-label">Level 1</strong><span id="xp-label" class="is-hidden"></span></div>
-            <div class="xp-track"><div id="xp-fill"></div></div>
             <div class="speed-summary">
-              <small id="personal-best"><span>Best</span><strong>0 WPM</strong></small>
-              <small id="lifetime-wpm"><span>Lifetime</span><strong>0 WPM</strong></small>
-              <small id="recent-wpm"><span>Recent</span><strong>0 WPM</strong></small>
+              <small id="personal-best" tabindex="0" title="Fastest 30 seconds in Journey"><span>Best</span><strong>0 WPM</strong></small>
+              <small id="lifetime-wpm" tabindex="0" title="Average of all Journey sessions"><span>Lifetime</span><strong>0 WPM</strong></small>
+              <small id="recent-wpm" tabindex="0" title="Best of the last 5 Journey sessions"><span>Recent</span><strong>0 WPM</strong></small>
             </div>
           </div>
           <div class="settings">
@@ -310,8 +308,6 @@ export function initControls(config: AppConfig) {
     resultStatsEl: requireElement('result-stats', HTMLElement), progressFillEl: requireElement('progress-fill', HTMLElement),
     gameModeEl: requireElement('game-mode', HTMLSelectElement), challengeBannerEl: requireElement('challenge-banner', HTMLElement),
     typingCardEl: requireElement('typing-card', HTMLElement), rewardMessageEl: requireElement('reward-message', HTMLElement),
-    levelLabelEl: requireElement('level-label', HTMLElement),
-    xpLabelEl: requireElement('xp-label', HTMLElement), xpFillEl: requireElement('xp-fill', HTMLElement),
     personalBestEl: requireElement('personal-best', HTMLElement),
     lifetimeWpmEl: requireElement('lifetime-wpm', HTMLElement),
     recentWpmEl: requireElement('recent-wpm', HTMLElement),

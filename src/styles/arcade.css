@@ -31,7 +31,6 @@
 }
 .app-shell[data-theme="arcade"] .brand,
 .app-shell[data-theme="arcade"] .header-profile,
-.app-shell[data-theme="arcade"] .level-summary strong,
 .app-shell[data-theme="arcade"] .speed-summary strong {
   color: #eaf6ff;
 }

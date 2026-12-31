@@ -66,6 +66,12 @@ and mistakes across chapters. Correcting a mistake lets you continue without
 erasing the original miss. Enable **Journey active stats** to exclude idle
 breaks from WPM and see pauses instead of the completion percentage.
 
+The header shows Journey speeds only. **Best** uses the fastest rolling 30
+seconds of first attempts, **Lifetime** averages session WPM, and **Recent**
+shows the best session WPM from the last five. A session continues across
+automatic chapter changes and ends on leaving, restarting, or finishing a
+book. Sessions need at least one second of typing time to register.
+
 ## Stronghold
 
 Choose **Stronghold** from the main menu or sidebar to play a local cooperative

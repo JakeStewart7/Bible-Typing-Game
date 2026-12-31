@@ -1,5 +1,6 @@
 import { sanitizeText } from './state';
 import { blank, updateJourneyInput } from './journey-input';
+import { JourneySpeed } from './journey-speed';
 import type { Game } from './state';
 import { renderText } from '../ui/renderer';
 import { updateCaretPosition, type CaretMovement } from '../ui/caret';
@@ -13,7 +14,7 @@ import type { DefenseState, UpgradeId } from './minigame';
 import type { CampaignChunk, CampaignProgress } from '../campaign';
 import { createCampaignChunks } from '../campaign';
 import { MODE_BONUSES, MODE_LABELS, parseGameMode } from './modes';
-import { readProfile, recordSession } from '../profile';
+import { recordSession } from '../profile';
 import { renderProfile } from '../ui/profile-view';
 import { createDefenseView } from '../ui/defense-view';
 import { BOOKS, getChapterCount } from '../bible-data';
@@ -54,8 +55,7 @@ type Controls = {
   statusEl: HTMLElement; passageTitleEl: HTMLElement; resultsEl: HTMLElement;
   resultStatsEl: HTMLElement; progressFillEl: HTMLElement;
   gameModeEl: HTMLSelectElement; challengeBannerEl: HTMLElement; typingCardEl: HTMLElement;
-  rewardMessageEl: HTMLElement; levelLabelEl: HTMLElement;
-  xpLabelEl: HTMLElement; xpFillEl: HTMLElement; personalBestEl: HTMLElement;
+  rewardMessageEl: HTMLElement; personalBestEl: HTMLElement;
   lifetimeWpmEl: HTMLElement; recentWpmEl: HTMLElement;
   defenseGameEl: HTMLElement; faithCountEl: HTMLElement; fortressHealthEl: HTMLElement;
   waveCountEl: HTMLElement; defeatedCountEl: HTMLElement; battlePathEl: HTMLElement;
@@ -82,7 +82,7 @@ export function initGameControllers(
   const { hudEl, textEl, chapterReaderEl, inputEl, typedBarEl, translationEl, bookEl, chapterEl,
     startVerseEl, endVerseEl, loadBtn, statusEl, passageTitleEl, resultsEl,
     resultStatsEl, progressFillEl, gameModeEl, challengeBannerEl, typingCardEl,
-    rewardMessageEl, levelLabelEl, xpLabelEl, xpFillEl, personalBestEl, lifetimeWpmEl, recentWpmEl,
+    rewardMessageEl, personalBestEl, lifetimeWpmEl, recentWpmEl,
     defenseGameEl, faithCountEl, fortressHealthEl, waveCountEl, defeatedCountEl,
     battlePathEl, battleMessageEl,
     readyIndicatorEl, favoritePassageEl, recallPromptEl, memoryLibraryEl,
@@ -172,12 +172,22 @@ export function initGameControllers(
     defenseScheduler.schedule();
   }
 
-  function updateProfile() {
+  let displayedBest = 0;
+  function updateProfile(liveBest = 0) {
+    const speeds = profileRepository.readJourneySpeeds();
+    displayedBest = Math.max(liveBest, speeds.best);
     renderProfile({
-      level: levelLabelEl, xp: xpLabelEl, xpFill: xpFillEl,
       bestWpm: personalBestEl, lifetimeWpm: lifetimeWpmEl, recentWpm: recentWpmEl
-    }, readProfile(profileRepository));
+    }, speeds, liveBest);
   }
+
+  function saveJourneySpeed() {
+    const result = campaignRun?.speed.finish(Date.now());
+    if (!result) return;
+    profileRepository.recordJourneySpeed(result.wpm, result.best);
+    updateProfile();
+  }
+  window.addEventListener('pagehide', saveJourneySpeed);
 
   async function loadRandomDefensePassage(): Promise<void> {
     const book = BOOKS[Math.floor(Math.random() * BOOKS.length)] ?? 'John';
@@ -360,6 +370,7 @@ export function initGameControllers(
         return;
       }
       stats = summarizeCampaignRun(campaignRun, journeyAdvancedStatsEnabled);
+      saveJourneySpeed();
     }
     updateUI(false);
     resultStatsEl.innerHTML = [
@@ -465,6 +476,7 @@ export function initGameControllers(
         inputEl.setRangeText(blank.repeat(removed), cursor, cursor, 'start');
       }
     }
+    const attemptsBefore = game.accuracyTotal;
     const inputUpdate = campaignChunk
       ? updateJourneyInput(game, inputEl.value, requireCorrections)
       : updateTypingInput(game, inputEl.value);
@@ -489,6 +501,8 @@ export function initGameControllers(
         if (fixButton.textContent !== message) fixButton.textContent = message;
       }
       campaignRun.activeTyping.recordInput();
+      const now = Date.now();
+      campaignRun.speed.record(now, game.accuracyTotal - attemptsBefore, journeyWpm(campaignRun, now));
       const validated = inputUpdate.validatedLength;
       while (savedVerses < verseBoundaries.length && validated >= verseBoundaries[savedVerses]!.end) {
         const { book, chapter } = campaignChunk;
@@ -534,7 +548,13 @@ export function initGameControllers(
   document.getElementById('journey-chapters')?.addEventListener('click', () => {
     if (campaignChunk) campaignHooks?.returnToMenu(campaignChunk.book, campaignChunk.chapter);
   });
-  document.getElementById('restart')?.addEventListener('click', restartGame);
+  document.getElementById('restart')?.addEventListener('click', () => {
+    if (campaignChunk) {
+      saveJourneySpeed();
+      campaignRun = emptyCampaignRun(campaignChunk);
+    }
+    restartGame();
+  });
   if (config.isDevelopment) {
     document.getElementById('dev-complete-passage')?.addEventListener('click', () => {
       if (hasCompleted) return;
@@ -760,6 +780,7 @@ export function initGameControllers(
     },
     leaveCampaign: () => {
       if (!campaignChunk) return;
+      saveJourneySpeed();
       campaignChunk = null;
       inputEl.removeAttribute('maxlength');
       fixButton?.classList.add('is-hidden');
@@ -782,16 +803,21 @@ export function initGameControllers(
     playReady();
   }
 
+  function journeyWpm(run: CampaignRunStats, now: number): number | null {
+    const elapsed = run.elapsedMs + (hasCompleted || !game.startTime ? 0 : now - game.startTime);
+    const duration = journeyAdvancedStatsEnabled ? run.activeTyping.snapshot(now).activeMs : elapsed;
+    const chars = run.chars + (hasCompleted ? 0 : getTypingProgressLength(game));
+    return duration >= 1000 ? Math.round(chars * 12000 / duration) : null;
+  }
+
   function renderJourneyStats(): void {
     const visible = campaignChunk !== null && campaignRun !== null;
     journeyAdvancedStatsEl.classList.toggle('is-hidden', !visible);
     if (!visible || !campaignRun) return;
+    const best = campaignRun.speed.measure(Date.now());
+    if (best > displayedBest) updateProfile(best);
     const timing = campaignRun.activeTyping.snapshot();
-    const elapsed = campaignRun.elapsedMs + (hasCompleted || !game.startTime ? 0 : Date.now() - game.startTime);
-    const duration = journeyAdvancedStatsEnabled ? timing.activeMs : elapsed;
-    const currentChars = hasCompleted ? 0 : getTypingProgressLength(game);
-    const totalChars = campaignRun.chars + currentChars;
-    const wpm = duration >= 1000 ? Math.round(totalChars * 12000 / duration) : 0;
+    const wpm = journeyWpm(campaignRun, Date.now()) ?? 0;
     const accuracyTotal = campaignRun.accuracyTotal + (hasCompleted ? 0 : game.accuracyTotal);
     const accuracyCorrect = campaignRun.accuracyCorrect + (hasCompleted ? 0 : game.accuracyCorrect);
     const accuracy = accuracyTotal === 0
@@ -921,6 +947,7 @@ type CampaignRunStats = {
   verses: number;
   chapters: Set<number>;
   activeTyping: ActiveTypingTracker;
+  speed: JourneySpeed;
 };
 
 function emptyCampaignRun(chunk: CampaignChunk): CampaignRunStats {
@@ -933,7 +960,8 @@ function emptyCampaignRun(chunk: CampaignChunk): CampaignRunStats {
     elapsedMs: 0,
     verses: 0,
     chapters: new Set(),
-    activeTyping: new ActiveTypingTracker()
+    activeTyping: new ActiveTypingTracker(),
+    speed: new JourneySpeed()
   };
 }
 
