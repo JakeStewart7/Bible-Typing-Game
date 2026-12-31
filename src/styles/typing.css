@@ -219,10 +219,10 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
 .campaign-play .chapter-reader-verse.is-current-verse::before { content: ""; position: absolute; inset: .3rem 0 .3rem -.25rem; border: 1px solid color-mix(in srgb, var(--journey-accent) 23%, transparent); border-left: .2rem solid var(--journey-accent); border-radius: .4rem; pointer-events: none; }
 .campaign-play .chapter-reader-verse.is-current-verse .verse-number { color: var(--journey-ink); }
 .campaign-play .floating-caret { background: var(--journey-accent); box-shadow: none; animation: none; }
-.campaign-play .typed-area { display: flex; align-items: center; gap: .6rem; position: sticky; z-index: 10; bottom: 0; margin: 0; padding: 1rem clamp(1rem, 4vw, 3rem) 1.15rem; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--page-surface) 94%, transparent); box-shadow: 0 -12px 35px #143d3512; backdrop-filter: blur(18px); }
+.campaign-play .typed-area { display: flex; align-items: center; gap: .6rem; position: sticky; z-index: 10; bottom: 0; margin: 0; padding: 1rem clamp(1rem, 4vw, 3rem) 1.15rem; border-top: 1px solid var(--border); background: var(--page-surface); }
 #journey-fix { flex: none; max-width: 48%; min-height: var(--control-height); padding: .4rem .65rem; border: 1px solid var(--typing-error-edge); border-radius: var(--control-radius); color: var(--typing-error-ink); background: var(--typing-error-surface); font-size: var(--text-control); font-weight: 800; }
 #journey-fix:hover { border-color: var(--typing-error-ink); }
-.campaign-play .typing-input { min-width: 0; height: 3.5rem; border-width: 2px; border-radius: .9rem; font-size: 1rem; box-shadow: 0 6px 22px #143d3510; }
+.campaign-play .typing-input { min-width: 0; height: 3.5rem; border-width: 2px; border-radius: .9rem; font-size: 1rem; }
 .campaign-play .status { position: absolute; inset: auto 0 .25rem; padding-left: 1rem; pointer-events: none; }
 .journey-advanced-stats {
   display: grid;

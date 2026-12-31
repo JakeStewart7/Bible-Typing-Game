@@ -41,6 +41,8 @@
   --journey-numbers: "DM Mono", monospace;
 }
 .app-shell[data-theme="journey"] :is(.brand-mark, .settings-menu header, .progress-track div) { background: var(--button-green); }
+.app-shell[data-theme="journey"] :is(.brand-mark, .settings-menu, .sound-switch i, button, input, select, .card, .results-card, .celebration strong),
+body:has(.app-shell[data-theme="journey"]) :is(.game-tooltip, #review-open, #review-bar) { box-shadow: none; }
 :is(.campaign-screen, .campaign-play) :is(.ghost-btn, .secondary-btn, .back-btn) {
   min-height: var(--control-height);
   padding: .5rem .75rem;
@@ -74,15 +76,12 @@
   border-radius: var(--control-radius);
   background: var(--button-green);
   color: white;
-  box-shadow: 0 3px 8px #173f381a;
   font-size: 1rem;
   font-weight: 800;
   text-align: left;
 }
 #journey-continue { padding-inline: 1rem 1.9rem; text-align: center; }
 #journey-continue svg { width: 1.15rem; height: 1.15rem; flex: none; fill: var(--gold); }
-.journey-continue:enabled:hover { box-shadow: 0 4px 12px #173f3833; }
-.journey-continue:enabled:active { box-shadow: none; }
 .campaign-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; color: var(--journey-muted); font-size: var(--text-control); }
 .campaign-toolbar > :not(.is-hidden):not(:empty) { margin-bottom: 1rem; }
 .campaign-summary { display: flex; gap: .75rem; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
