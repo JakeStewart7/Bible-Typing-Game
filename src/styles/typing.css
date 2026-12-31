@@ -214,7 +214,7 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
 .campaign-play .verse-number::before { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
 .campaign-play .chapter-reader-verse.is-active { position: relative; margin: .15rem 0; padding-block: .75em .42rem; line-height: 2.55; background: transparent; }
 .campaign-play .chapter-reader-verse.is-current-verse { color: var(--ink); }
-.campaign-play .chapter-reader-verse.is-current-verse::before { content: ""; position: absolute; inset: .3rem auto .3rem -.25rem; width: .2rem; border-radius: 99px; background: var(--journey-accent); box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--journey-accent) 12%, transparent); }
+.campaign-play .chapter-reader-verse.is-current-verse::before { content: ""; position: absolute; inset: .3rem 0 .3rem -.25rem; border: 1px solid color-mix(in srgb, var(--journey-accent) 23%, transparent); border-left: .2rem solid var(--journey-accent); border-radius: .4rem; pointer-events: none; }
 .campaign-play .chapter-reader-verse.is-current-verse .verse-number { color: var(--journey-ink); }
 .campaign-play .floating-caret { background: var(--journey-accent); box-shadow: none; animation: none; }
 .campaign-play .typed-area { display: flex; align-items: center; gap: .6rem; position: sticky; z-index: 10; bottom: 0; margin: 0; padding: 1rem clamp(1rem, 4vw, 3rem) 1.15rem; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--page-surface) 94%, transparent); box-shadow: 0 -12px 35px #143d3512; backdrop-filter: blur(18px); }

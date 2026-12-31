@@ -111,14 +111,14 @@
 .chapter-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .book-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; }
 .book-heading .text-badge { color: var(--journey-ink); background: var(--journey-soft); }
-.chapter-heading .chapter-start { min-height: var(--control-height); padding: .5rem 1rem; font-size: var(--text-control); }
 .campaign-chapter h3 { margin: 0; font: 700 1.65rem var(--journey-heading); }
 .campaign-chapter h4 { margin: 1rem 0 .65rem; font: 700 1.3rem var(--journey-heading); color: var(--journey-muted); }
-.verse-heading, .verse-key, .verse-key span { display: flex; align-items: center; flex-wrap: wrap; }
-.verse-heading { justify-content: space-between; column-gap: .75rem; }
-.verse-key { gap: .25rem .75rem; margin: .35rem 0 .65rem; color: var(--journey-muted); font-size: var(--text-small); font-weight: 700; }
-.verse-key span { gap: .3rem; }
-.verse-key span::before, .passage-tile::after, .campaign-play .verse-number::before {
+.verse-preview { display: flex; align-items: center; gap: 1rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--page-border); }
+.verse-preview > div { flex: 1; }
+.verse-preview h4 { margin: 0; color: var(--journey-ink); font: 800 var(--text-control) Manrope, sans-serif; }
+.verse-preview p { margin: .35rem 0 0; line-height: 1.6; }
+.verse-preview .chapter-start { min-width: 8rem; }
+.campaign-play .verse-number::before {
   content: "";
   display: inline-grid;
   place-items: center;
@@ -128,7 +128,7 @@
   border-radius: 50%;
   font: 800 .58rem/1 Manrope, sans-serif;
 }
-.verse-key .complete::before, .passage-tile.complete::after, .campaign-play .verse-number[data-complete="true"]::before {
+.campaign-play .verse-number[data-complete="true"]::before {
   content: "✓";
   color: white;
   background: var(--journey-ink);
@@ -137,11 +137,9 @@
 .chapter-picker { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem; }
 .chapter-navigation, .passage-grid { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(2.8rem, 1fr)); gap: .35rem; max-height: 46dvh; overflow-y: auto; padding: .3rem; margin: -.3rem; }
 .chapter-navigation button, .passage-tile { position: relative; min-height: var(--control-height); padding: .25rem; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid transparent; border-radius: var(--control-radius); color: var(--ink); background: var(--page-surface); }
-.chapter-navigation button:hover, .passage-tile:enabled:hover { border-color: var(--journey-accent); background: var(--journey-soft); }
-.chapter-navigation button[aria-pressed="true"] { background: var(--journey-ink); color: white; border-color: var(--journey-ink); }
-.passage-tile.complete { background: var(--journey-soft); border-color: var(--page-border); }
-.passage-tile::after { position: absolute; top: .12rem; right: .15rem; }
-.chapter-navigation .complete::after { content: "✓"; position: absolute; top: .1rem; right: .2rem; color: inherit; font-size: .7rem; }
+.chapter-picker button[aria-pressed="false"]:hover { border-color: var(--journey-accent); background: var(--journey-soft); }
+.chapter-picker button[aria-pressed="true"] { background: var(--journey-ink); color: white; border-color: var(--journey-ink); }
+.chapter-picker .complete::after { content: "✓"; position: absolute; top: .1rem; right: .2rem; color: inherit; font-size: .7rem; }
 @media (max-width: 44rem) {
   .campaign-screen .campaign-toolbar { gap: .5rem; }
   .campaign-screen .campaign-header { gap: .75rem; }
@@ -149,6 +147,8 @@
   .campaign-chapter { padding: .75rem; }
   .chapter-picker { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   .chapter-navigation { max-height: 26dvh; }
+  .verse-preview { flex-direction: column; align-items: stretch; }
+  .passage-grid { max-height: 32dvh; }
   .campaign-screen .campaign-toolbar { flex-direction: row; align-items: center; }
   .campaign-search input { padding-inline: .65rem; font-size: var(--text-control); text-overflow: ellipsis; }
 }
