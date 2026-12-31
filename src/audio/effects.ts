@@ -1,79 +1,65 @@
+const sounds = {
+  key: { frequency: 610, duration: .042, volume: .032, texture: .48 },
+  error: { frequency: 196, duration: .105, volume: .054, texture: .2 },
+  ready: { frequency: 392, duration: .18, volume: .028, texture: .04 },
+  finish: { frequency: 523.25, duration: .32, volume: .045, texture: 0 },
+  resolve: { frequency: 784, duration: .45, volume: .032, texture: 0 }
+};
+
+type Sound = keyof typeof sounds;
+const buffers = new Map<Sound, AudioBuffer>();
 let enabled = true;
-let context: AudioContext | null = null;
-let keyBus: GainNode | null = null;
-let correctKeyBuffer: AudioBuffer | null = null;
-let errorKeyBuffer: AudioBuffer | null = null;
+let context: AudioContext | undefined;
+let output: GainNode | undefined;
 
-export function toggleEffects() {
-  enabled = !enabled;
-  return enabled;
-}
-
-export function playKey(correct: boolean) {
-  if (!enabled) return;
-  context ??= new AudioContext();
-  keyBus ??= createKeyBus(context);
-  correctKeyBuffer ??= createKeyBuffer(context, 520, 'sine', .025);
-  errorKeyBuffer ??= createKeyBuffer(context, 130, 'square', .04);
-  const source = context.createBufferSource();
-  source.buffer = correct ? correctKeyBuffer : errorKeyBuffer;
-  source.connect(keyBus);
-  source.start();
-}
-
-function createKeyBus(audioContext: AudioContext): GainNode {
-  const gain = audioContext.createGain();
-  gain.connect(audioContext.destination);
-  return gain;
-}
-
-function createKeyBuffer(
-  audioContext: AudioContext,
-  frequency: number,
-  wave: 'sine' | 'square',
-  volume: number
-): AudioBuffer {
-  const durationSeconds = .06;
-  const frameCount = Math.ceil(audioContext.sampleRate * durationSeconds);
-  const buffer = audioContext.createBuffer(1, frameCount, audioContext.sampleRate);
+function synthesize(audio: AudioContext, sound: Sound): AudioBuffer {
+  const { frequency, duration, volume, texture } = sounds[sound];
+  const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * duration), audio.sampleRate);
   const samples = buffer.getChannelData(0);
-  for (let frame = 0; frame < frameCount; frame++) {
-    const phase = 2 * Math.PI * frequency * frame / audioContext.sampleRate;
-    const signal = wave === 'sine' ? Math.sin(phase) : Math.sign(Math.sin(phase));
-    const envelope = Math.exp(-6 * frame / frameCount);
-    samples[frame] = signal * volume * envelope;
+  const attack = Math.min(.008, duration * .035);
+  for (let frame = 0; frame < samples.length; frame++) {
+    const time = frame / audio.sampleRate;
+    const phase = 2 * Math.PI * frequency * time;
+    const tone = Math.sin(phase) + .24 * Math.sin(phase * 2) * Math.exp(-50 * time);
+    const tap = (Math.random() * 2 - 1) * texture * Math.exp(-300 * time);
+    const envelope = Math.min(time / attack, 1) * (1 - time / duration) ** 4;
+    samples[frame] = volume * envelope * (tone + tap);
   }
   return buffer;
 }
 
+function play(sound: Sound, delay = 0) {
+  if (!enabled || typeof AudioContext === 'undefined') return;
+  context ??= new AudioContext();
+  if (context.state === 'suspended') void context.resume();
+  if (!output) {
+    output = context.createGain();
+    output.connect(context.destination);
+  }
+  const buffer = buffers.get(sound) ?? synthesize(context, sound);
+  buffers.set(sound, buffer);
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.connect(output);
+  source.start(context.currentTime + delay);
+}
+
+export function toggleEffects() {
+  enabled = !enabled;
+  if (output && context) output.gain.setTargetAtTime(enabled ? 1 : 0, context.currentTime, .005);
+  if (enabled) playReady();
+  return enabled;
+}
+
+export function playKey(correct: boolean) {
+  play(correct ? 'key' : 'error');
+}
+
 export function playComplete() {
-  if (!enabled) return;
-  [0, 120, 240].forEach((delay, index) => {
-    window.setTimeout(() => {
-      context ??= new AudioContext();
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.frequency.value = [523, 659, 784][index];
-      gain.gain.setValueAtTime(0.06, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.35);
-      oscillator.connect(gain).connect(context.destination);
-      oscillator.start();
-      oscillator.stop(context.currentTime + 0.36);
-    }, delay);
-  });
+  play('finish');
+  play('resolve', .105);
 }
 
 export function playReady() {
-  if (!enabled) return;
-  context ??= new AudioContext();
-  const oscillator = context.createOscillator();
-  const gain = context.createGain();
-  oscillator.type = 'sine';
-  oscillator.frequency.setValueAtTime(440, context.currentTime);
-  oscillator.frequency.exponentialRampToValueAtTime(660, context.currentTime + 0.18);
-  gain.gain.setValueAtTime(0.035, context.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.22);
-  oscillator.connect(gain).connect(context.destination);
-  oscillator.start();
-  oscillator.stop(context.currentTime + 0.23);
+  play('ready');
 }

@@ -363,6 +363,7 @@ export function initGameControllers(
       if (activePassage) campaignHooks.savePassage(activePassage, 1);
       const following = nextCampaignChapterChunk(campaignChunk);
       if (following) {
+        playComplete();
         campaignAutoAdvance = true;
         passageTitleEl.textContent = `Continuing to ${following.book} ${following.chapter}`;
         statusEl.textContent = 'Preparing the next chapter…';
@@ -800,7 +801,7 @@ export function initGameControllers(
     readyIndicatorEl.classList.remove('show');
     void readyIndicatorEl.offsetWidth;
     readyIndicatorEl.classList.add('show');
-    playReady();
+    if (readyIndicatorEl.getClientRects().length) playReady();
   }
 
   function journeyWpm(run: CampaignRunStats, now: number): number | null {
