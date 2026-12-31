@@ -162,6 +162,13 @@ export class AppStateRepository {
     this.storage.write(playlistStateValue, state);
   }
 
+  resetSettings(): void {
+    this.storage.remove(cursorSmoothingValue);
+    this.storage.remove(journeyReaderFontSizeValue);
+    for (const value of Object.values(journeyFontValues)) this.storage.remove(value);
+    for (const value of Object.values(journeyOptions)) this.storage.remove(value);
+  }
+
   readCursorSmoothing(): boolean {
     return this.storage.read(cursorSmoothingValue, true);
   }

@@ -98,6 +98,7 @@
 .settings-menu header strong { font: 700 1.15rem Playfair Display; }
 .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 7px 18px; border-top: 1px solid #edf2ef; }
 .setting-row strong { font-size: .875rem; }
+#reset-settings { width: 100%; font-size: .875rem; }
 .settings-menu { max-height: calc(100dvh - 8rem); overflow-y: auto; }
 .journey-reader-options { display: grid; width: 100%; gap: .4rem; }
 .journey-reader-options label, .settings-menu .music-picker { margin: 0; color: var(--ink); font-size: .875rem; text-transform: none; letter-spacing: normal; }

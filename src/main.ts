@@ -255,13 +255,14 @@ appShell?.addEventListener('click', event => {
   }
 }, true);
 
-document.getElementById('sound-toggle')?.addEventListener('click', event => {
-  const button = event.currentTarget as HTMLButtonElement;
+const soundToggle = document.getElementById('sound-toggle')!;
+function toggleSound() {
   const enabled = toggleEffects();
-  button.setAttribute('aria-pressed', String(enabled));
-  const label = button.querySelector('span');
+  soundToggle.setAttribute('aria-pressed', String(enabled));
+  const label = soundToggle.querySelector('span');
   if (label) label.textContent = enabled ? 'On' : 'Off';
-});
+}
+soundToggle.addEventListener('click', toggleSound);
 
 cursorSmoothingToggle?.addEventListener('click', () => {
   cursorSmoothingEnabled = !cursorSmoothingEnabled;
@@ -271,6 +272,7 @@ cursorSmoothingToggle?.addEventListener('click', () => {
 
 applyJourneyReaderPreferences();
 
+const refreshOptions: Array<() => void> = [];
 function bindJourneyOption(id: string, option: JourneyOption, apply: (enabled: boolean) => void) {
   const button = document.getElementById(id)!;
   let enabled = stateRepository.readJourneyOption(option);
@@ -280,6 +282,13 @@ function bindJourneyOption(id: string, option: JourneyOption, apply: (enabled: b
     if (label) label.textContent = enabled ? 'On' : 'Off';
   }
   render();
+  refreshOptions.push(() => {
+    const next = stateRepository.readJourneyOption(option);
+    if (enabled === next) return;
+    enabled = next;
+    render();
+    apply(enabled);
+  });
   button.addEventListener('click', () => {
     enabled = !enabled;
     stateRepository.writeJourneyOption(option, enabled);
@@ -298,6 +307,16 @@ for (const option of ['passageBold', 'passageItalic', 'typedBold', 'typedItalic'
   const enabled = bindJourneyOption(option, option, apply);
   apply(enabled);
 }
+
+document.getElementById('reset-settings')?.addEventListener('click', () => {
+  stateRepository.resetSettings();
+  backgroundMusic?.reset();
+  if (soundToggle.getAttribute('aria-pressed') === 'false') toggleSound();
+  cursorSmoothingEnabled = stateRepository.readCursorSmoothing();
+  applyCursorSmoothing();
+  for (const refresh of refreshOptions) refresh();
+  applyJourneyReaderPreferences();
+});
 
 function applyCursorSmoothing(): void {
   setCaretSmoothingEnabled(cursorSmoothingEnabled);
