@@ -6,7 +6,7 @@ type Mark = { tool: 'circle' | 'highlight'; x: number; y: number; width: number;
 document.body.insertAdjacentHTML('beforeend', `
   <button id="review-open" aria-keyshortcuts="F2" title="Review this screen">Feedback · F2</button>
   <dialog id="review" aria-label="Local development feedback">
-    <div id="review-preview" inert aria-hidden="true"></div>
+    <canvas id="review-preview" aria-hidden="true" hidden></canvas>
     <canvas id="review-photo" hidden></canvas>
     <canvas id="review-layer"></canvas>
     <form id="review-bar">
@@ -25,7 +25,7 @@ document.body.insertAdjacentHTML('beforeend', `
 
 const open = requireElement('review-open', HTMLButtonElement);
 const dialog = requireElement('review', HTMLDialogElement);
-const preview = requireElement('review-preview', HTMLElement).attachShadow({ mode: 'closed' });
+const preview = requireElement('review-preview', HTMLCanvasElement);
 const layer = requireElement('review-layer', HTMLCanvasElement);
 const photo = requireElement('review-photo', HTMLCanvasElement);
 const file = requireElement('review-file', HTMLInputElement);
@@ -41,67 +41,53 @@ const cancel = requireElement('review-cancel', HTMLButtonElement);
 const marks: Mark[] = [];
 let tool: Mark['tool'] = 'circle';
 let start: { x: number; y: number; pointer: number } | undefined;
-let snapshot: HTMLImageElement | undefined;
+let capturing = false;
 let screen = '';
 
-function capture() {
-  const app = requireElement('app', HTMLElement);
-  const clone = app.cloneNode(true) as HTMLElement;
-  const copies = clone.querySelectorAll('*');
-  const scrolled: { copy: HTMLElement; top: number; left: number }[] = [];
-  const translated: { child: HTMLElement; original: string }[] = [];
-  app.querySelectorAll('*').forEach((element, index) => {
-    const copy = copies[index];
-    if (!(copy instanceof HTMLElement)) return;
-    if (element.matches(':focus-within, :hover')) {
-      for (const state of ['focus', 'focus-visible', 'focus-within', 'hover']) {
-        if (element.matches(`:${state}`)) copy.setAttribute(`data-review-${state}`, '');
-      }
-    }
-    if (element instanceof HTMLInputElement && copy instanceof HTMLInputElement) {
-      if (element.type === 'password') copy.value = '';
-      if (element.type !== 'file') copy.setAttribute('value', copy.value);
-      copy.toggleAttribute('checked', element.checked);
-    } else if (element instanceof HTMLTextAreaElement) {
-      copy.textContent = element.value;
-    } else if (element instanceof HTMLOptionElement) {
-      copy.toggleAttribute('selected', element.selected);
-    }
-    if (element.scrollTop || element.scrollLeft) {
-      scrolled.push({ copy, top: element.scrollTop, left: element.scrollLeft });
-    }
-  });
-  const style = document.createElement('style');
-  style.textContent = Array.from(document.querySelectorAll('style'), el => el.textContent).join('\n')
-    .replace(/@import[^;]+;/g, '').replace(/:root/g, 'body')
-    .replace(/:(focus-visible|focus-within|focus|hover)\b/g, '[data-review-$1]')
-    + '\n* { animation: none !important; transition: none !important }';
-  const body = document.createElement('body');
-  body.append(style, clone);
-  const tooltip = document.querySelector('#game-hover-tooltip:popover-open');
-  if (tooltip) {
-    const bubble = tooltip.cloneNode(true) as HTMLElement;
-    bubble.removeAttribute('popover');
-    body.append(bubble);
+async function capture() {
+  const devices = navigator.mediaDevices;
+  if (!devices?.getDisplayMedia) throw new Error('Tab capture is unavailable.');
+  const handle = crypto.randomUUID();
+  if (window === window.top && 'setCaptureHandleConfig' in devices && typeof devices.setCaptureHandleConfig === 'function') {
+    devices.setCaptureHandleConfig({ handle, permittedOrigins: [location.origin] });
   }
-  for (const { copy, top, left } of scrolled) {
-    for (const child of copy.children) {
-      if (!(child instanceof HTMLElement)) continue;
-      translated.push({ child, original: child.style.translate });
-      child.style.translate = `${-left}px ${-top}px`;
+  const options = {
+    video: { displaySurface: 'browser' }, audio: false, preferCurrentTab: true,
+    selfBrowserSurface: 'include', monitorTypeSurfaces: 'exclude', surfaceSwitching: 'exclude'
+  };
+  const stream = await devices.getDisplayMedia(options);
+  const video = document.createElement('video');
+  let timeout: number | undefined;
+  try {
+    const track = stream.getVideoTracks()[0];
+    if (track?.getSettings().displaySurface !== 'browser') {
+      throw new Error('Choose the game tab, not a window or desktop.');
     }
+    if (window === window.top && 'setCaptureHandleConfig' in devices &&
+      'getCaptureHandle' in track && typeof track.getCaptureHandle === 'function' &&
+      track.getCaptureHandle()?.handle !== handle) {
+      throw new Error('Choose the tab running this game.');
+    }
+    video.muted = true;
+    video.playsInline = true;
+    video.srcObject = stream;
+    await Promise.race([
+      video.play(),
+      new Promise<never>((_, reject) => {
+        timeout = window.setTimeout(() => reject(new Error('No screenshot received.')), 5000);
+      })
+    ]);
+    if (!video.videoWidth || !video.videoHeight) throw new Error('No screenshot received.');
+    const scale = Math.min(1, 2560 / Math.max(video.videoWidth, video.videoHeight));
+    preview.width = Math.round(video.videoWidth * scale);
+    preview.height = Math.round(video.videoHeight * scale);
+    preview.getContext('2d')!.drawImage(video, 0, 0, preview.width, preview.height);
+    preview.hidden = false;
+  } finally {
+    clearTimeout(timeout);
+    stream.getTracks().forEach(track => track.stop());
+    video.srcObject = null;
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${layer.width}" height="${layer.height}">
-    <foreignObject width="100%" height="100%">${new XMLSerializer().serializeToString(body)}</foreignObject></svg>`;
-  for (const { child, original } of translated) child.style.translate = original;
-  preview.replaceChildren(body);
-  dialog.showModal();
-  for (const { copy, top, left } of scrolled) {
-    copy.scrollTo({ top, left, behavior: 'instant' });
-  }
-  const image = new Image();
-  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  return image;
 }
 
 function draw(preview?: Mark) {
@@ -126,40 +112,38 @@ function draw(preview?: Mark) {
   undo.disabled = marks.length === 0;
 }
 
-function begin() {
-  if (dialog.open) return;
+async function begin() {
+  if (dialog.open || capturing) return;
+  capturing = true;
+  open.hidden = true;
   layer.width = innerWidth;
   layer.height = innerHeight;
   const shell = requireElement('app', HTMLElement).querySelector<HTMLElement>('.app-shell');
   screen = shell?.classList.contains('home-active') ? 'home' : shell?.dataset.theme || 'unknown';
-  snapshot = undefined;
+  preview.hidden = photo.hidden = true;
   marks.length = 0;
   start = undefined;
   note.value = '';
-  status.textContent = 'Preparing preview...';
-  save.disabled = true;
-  attach.disabled = true;
-  const image = capture();
+  try {
+    await capture();
+    status.textContent = 'Tab screenshot captured. Check the image before saving locally.';
+  } catch (error) {
+    const message = error instanceof DOMException && error.name === 'NotAllowedError'
+      ? 'Tab capture canceled or blocked.' : error instanceof Error ? error.message : String(error);
+    status.textContent = `${message} No screenshot attached. Paste or attach one before marking.`;
+  } finally {
+    capturing = false;
+  }
+  dialog.showModal();
   note.focus();
-  dialog.onclose = () => {
-    image.onload = image.onerror = null;
-    preview.replaceChildren();
-    snapshot = undefined;
-    photo.hidden = true;
-    photo.width = 0;
-    attach.textContent = 'Attach image';
-  };
-  image.onload = () => {
-    save.disabled = attach.disabled = false;
-    snapshot = image;
-    draw();
-    status.textContent = 'App image included. Paste a screenshot to replace it. Enter saves locally.';
-  };
-  image.onerror = () => {
-    save.disabled = attach.disabled = false;
-    status.textContent = 'No app image available. Paste or attach a screenshot to include it.';
-  };
+  draw();
 }
+
+dialog.onclose = () => {
+  open.hidden = false;
+  preview.width = photo.width = 0;
+  attach.textContent = 'Attach image';
+};
 
 async function attachImage(source: File) {
   if (save.disabled || start) return;
@@ -199,7 +183,7 @@ attach.onclick = () => {
   } else {
     photo.hidden = true;
     attach.textContent = 'Attach image';
-    status.textContent = snapshot ? 'App image included.' : 'No image attached.';
+    status.textContent = preview.hidden ? 'No image attached.' : 'Tab screenshot included.';
     note.focus();
   }
 };
@@ -277,14 +261,14 @@ layer.onpointermove = layer.onpointerup = event => {
 layer.onpointercancel = () => { start = undefined; draw(); };
 
 function annotatedImage() {
-  const background = photo.hidden ? snapshot : photo;
-  if (!background) return null;
+  const background = photo.hidden ? preview : photo;
+  if (background.hidden) return null;
   const output = document.createElement('canvas');
-  output.width = layer.width;
-  output.height = layer.height;
+  output.width = background.width;
+  output.height = background.height;
   const ctx = output.getContext('2d')!;
   ctx.drawImage(background, 0, 0);
-  ctx.drawImage(layer, 0, 0);
+  ctx.drawImage(layer, 0, 0, output.width, output.height);
   return output.toDataURL('image/jpeg', 0.85);
 }
 

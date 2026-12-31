@@ -11,8 +11,7 @@
 #review-open { right: 12px; padding: 6px 13px; min-height: 32px; z-index: 10000; }
 #review { inset: 0; margin: 0; padding: 0; border: 0; background: transparent; max-width: none; max-height: none; }
 #review::backdrop { background: transparent; }
-#review-preview { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
-#review-photo { position: absolute; inset: 0; width: 100%; height: 100%; }
+#review-preview, #review-photo { position: absolute; inset: 0; width: 100%; height: 100%; }
 #review-layer { position: relative; display: block; width: 100vw; height: 100dvh; touch-action: none; cursor: crosshair; }
 #review-bar {
   left: 50%;
