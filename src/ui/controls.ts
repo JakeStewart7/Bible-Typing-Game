@@ -61,7 +61,7 @@ export function initControls(config: AppConfig) {
               </div>
               <div class="setting-row" title="When enabled, you must correct any typing mistakes before continuing.">
                 <strong>Require Corrections</strong>
-                <button id="journey-corrections" class="sound-switch" aria-label="Require Corrections" aria-pressed="false"><i></i><span>Off</span></button>
+                <button id="journey-corrections" class="sound-switch" aria-label="Require Corrections" aria-pressed="true"><i></i><span>On</span></button>
               </div>
               <div class="setting-row" title="On the chapter select page, show how much of each book you have completed.">
                 <strong>Show Chapter Progress</strong>

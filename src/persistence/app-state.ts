@@ -178,7 +178,7 @@ export class AppStateRepository {
   }
 
   readJourneyOption(option: keyof typeof journeyOptions): boolean {
-    return this.storage.read(journeyOptions[option], false);
+    return this.storage.read(journeyOptions[option], option === 'requireCorrections');
   }
 
   writeJourneyOption(option: keyof typeof journeyOptions, enabled: boolean): void {
