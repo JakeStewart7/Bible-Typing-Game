@@ -97,11 +97,12 @@ const campaignController = createCampaignController({
 }, (chunk, text) => startCampaignChunk(chunk, text), stateRepository, appConfig);
 
 startCampaignChunk = (chunk, verses) => {
-  stateRepository.writeJourneyPosition(chunk);
+  campaignController.setPosition(chunk);
   showWorkspace('campaign-play');
   gameController.startCampaignChunk(chunk, verses);
 };
 gameController.setCampaignHooks({
+  jump: startCampaignChunk,
   checkpoint: campaignController.checkpoint,
   savePassage: campaignController.savePassage,
   progress: campaignController.getProgress,

@@ -24,7 +24,7 @@ import type { AppConfig } from '../config';
 import type { AppStateRepository } from '../persistence/app-state';
 import { formatPassageLabel, type PassageReference } from '../memory/domain/passage.ts';
 import type { ProfileRepository } from '../persistence/profile-repository';
-import type { AppStorage } from '../persistence/storage';
+import { decodeJson, type AppStorage } from '../persistence/storage';
 import { getCurrentWordIndex, getCurrentWordRange, getHintWordIndex, isHintAvailable } from './hint';
 import { analyzeSession } from './analysis';
 import { BrowserSessionHistoryRepository } from './session-history';
@@ -116,6 +116,7 @@ export function initGameControllers(
   });
   let campaignChunk: CampaignChunk | null = null;
   let campaignHooks: {
+    jump: (chunk: CampaignChunk, verses: ChapterVerse[]) => void;
     checkpoint: (chunk: CampaignChunk, next: CampaignChunk) => void;
     savePassage: (passage: PassageReference, stars: number) => void;
     progress: () => CampaignProgress;
@@ -148,7 +149,62 @@ export function initGameControllers(
   let campaignAutoAdvance = false;
   let verseBoundaries: { end: number; verse: number }[] = [];
   let savedVerses = 0;
+  let restoredProgress = 0;
   let campaignRun: CampaignRunStats | null = null;
+
+  function chunkAt(verse: number): CampaignChunk {
+    const { book, chapter } = campaignChunk!;
+    return { book, chapter, startVerse: verse, endVerse: verse, id: `${book}:${chapter}:${verse}-${verse}` };
+  }
+
+  function currentDraft() {
+    const previous = verseBoundaries[savedVerses - 1];
+    const start = previous ? previous.end + 1 : 0;
+    const end = verseBoundaries[savedVerses]?.end ?? game.text.length;
+    const chunk = chunkAt(campaignChunk!.startVerse + savedVerses);
+    return {
+      start,
+      key: `verseTypeJourneyDraft:${chunk.id}`,
+      decode: decodeJson((value): value is { typed: string; first: boolean[] } =>
+        typeof value === 'object' && value !== null && 'typed' in value && typeof value.typed === 'string'
+        && value.typed.length > 0 && value.typed.length <= end - start
+        && 'first' in value && Array.isArray(value.first) && value.first.length === value.typed.length
+        && value.first.every(item => typeof item === 'boolean'))
+    };
+  }
+
+  function restoreDraft() {
+    const draft = currentDraft();
+    const data = storage.read(draft, null);
+    if (!data) return;
+    const before = getTypingProgressLength(game);
+    data.first.forEach((correct, i) => {
+      game.attempted[draft.start + i] = true;
+      game.firstAttemptCorrect[draft.start + i] = correct;
+      game.accuracyTotal++;
+      if (correct) game.accuracyCorrect++;
+    });
+    game.typed.push(...data.typed.split(''));
+    inputEl.value = game.typed.join('');
+    updateJourneyInput(game, inputEl.value, requireCorrections);
+    restoredProgress += getTypingProgressLength(game) - before;
+    const gap = game.typed.indexOf(blank);
+    if (gap >= 0) selectCharacter(gap);
+    updateCorrectionPrompt();
+  }
+
+  function syncDraft() {
+    const draft = currentDraft();
+    if (game.typed.length < draft.start) return;
+    if (game.typed.length === draft.start) {
+      storage.remove(draft);
+      return;
+    }
+    storage.write(draft, {
+      typed: game.typed.slice(draft.start).join(''),
+      first: game.firstAttemptCorrect.slice(draft.start, game.typed.length)
+    });
+  }
 
   function updateVerseProgress(verseNumber?: number) {
     if (!campaignChunk || !campaignHooks) return;
@@ -240,7 +296,7 @@ export function initGameControllers(
     document.getElementById('playlist-library')?.classList.toggle('is-hidden', mode === 'defense');
     practiceLibrary.setContext(mode, activePassage);
     renderDefense();
-    if (chapterReader && mode !== 'defense') {
+    if (chapterReader && !campaignChunk && mode !== 'defense') {
       updateUI(false);
       queueReaderPosition();
     }
@@ -307,7 +363,13 @@ export function initGameControllers(
     readerPositionScheduler.reschedule();
   }
 
-  function restartGame() {
+  function restartGame(resume = false) {
+    if (campaignChunk && !resume) {
+      const draft = currentDraft();
+      if (game.typed.length > draft.start) storage.remove(draft);
+    }
+    savedVerses = 0;
+    restoredProgress = 0;
     game.typed = [];
     game.errors = 0;
     game.attempted = [];
@@ -335,6 +397,7 @@ export function initGameControllers(
     if (campaignChunk) inputEl.maxLength = game.chars.length;
     else inputEl.removeAttribute('maxlength');
     inputEl.disabled = false;
+    if (campaignChunk && resume) restoreDraft();
     caretMovement = 'teleport';
     resultsEl.classList.add('is-hidden');
     document.getElementById('next-passage')?.classList.remove('is-hidden');
@@ -362,7 +425,8 @@ export function initGameControllers(
     let stats = calculateStats(game);
     if (campaignChunk && campaignHooks) {
       campaignRun ??= emptyCampaignRun(campaignChunk);
-      campaignRun.chars += game.text.length;
+      storage.remove(currentDraft());
+      campaignRun.chars += game.text.length - restoredProgress;
       campaignRun.accuracyCorrect += game.accuracyCorrect;
       campaignRun.accuracyTotal += game.accuracyTotal;
       campaignRun.verses += activePassage
@@ -449,6 +513,18 @@ export function initGameControllers(
     return game.typed.findIndex((letter, index) => letter !== blank && letter !== game.chars[index]);
   }
 
+  function updateCorrectionPrompt() {
+    const error = firstMismatch();
+    if (requireCorrections && error >= 0) selectCharacter(error);
+    fixButton?.classList.toggle('is-hidden', error < 0);
+    if (fixButton && error >= 0) {
+      const label = (char: string) => char === ' ' ? 'space' : `“${char}”`;
+      const remaining = game.typed.filter((letter, i) => letter !== blank && letter !== game.chars[i]).length;
+      const message = `${remaining} uncorrected · Fix ${label(game.typed[error]!)} → ${label(game.chars[error]!)}`;
+      if (fixButton.textContent !== message) fixButton.textContent = message;
+    }
+  }
+
   function selectCharacter(index: number) {
     if (!campaignChunk || inputEl.disabled || index < 0) return;
     focusInput();
@@ -500,29 +576,24 @@ export function initGameControllers(
         inputEl.setSelectionRange(next, next);
       }
       correctionIndex = null;
-      const error = firstMismatch();
-      if (requireCorrections && error >= 0) selectCharacter(error);
-      else if (inputEl.selectionStart === game.chars.length && !inputUpdate.completed) {
+      updateCorrectionPrompt();
+      if (inputEl.selectionStart === game.chars.length && !inputUpdate.completed) {
         selectCharacter(game.typed.indexOf(blank));
-      }
-      fixButton?.classList.toggle('is-hidden', error < 0);
-      if (fixButton && error >= 0) {
-        const label = (char: string) => char === ' ' ? 'space' : `“${char}”`;
-        const remaining = game.typed.filter((letter, i) => letter !== blank && letter !== game.chars[i]).length;
-        const message = `${remaining} uncorrected · Fix ${label(game.typed[error]!)} → ${label(game.chars[error]!)}`;
-        if (fixButton.textContent !== message) fixButton.textContent = message;
       }
       const now = Date.now();
       campaignRun.activeTyping.recordInput(now);
       campaignRun.speed.record(now, game.accuracyTotal - attemptsBefore);
       const validated = inputUpdate.validatedLength;
       while (savedVerses < verseBoundaries.length && validated >= verseBoundaries[savedVerses]!.end) {
-        const { book, chapter } = campaignChunk;
+        storage.remove(currentDraft());
         const verse = verseBoundaries[savedVerses++]!.verse;
-        const chunkAt = (v: number) => ({ book, chapter, startVerse: v, endVerse: v, id: `${book}:${chapter}:${v}-${v}` });
         campaignHooks?.checkpoint(chunkAt(verse), chunkAt(verse + 1));
         updateVerseProgress(verse);
       }
+      const previous = verseBoundaries[savedVerses - 1];
+      if (previous && inputUpdate.previousLength <= previous.end + 1 && game.typed.length === previous.end + 1) {
+        if (validated === game.typed.length) restoreDraft();
+      } else if (!inputUpdate.completed) syncDraft();
     }
     if (game.typed.length >= revealedHintEnd) {
       revealedHintWordIndex = null;
@@ -553,6 +624,13 @@ export function initGameControllers(
   });
 
   textEl.addEventListener('click', event => {
+    const row = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-verse]') : null;
+    if (campaignChunk && chapterReader && row && !inputEl.disabled && !row.classList.contains('is-current-verse')) {
+      saveJourneySpeed();
+      campaignHooks?.jump(chunkAt(Number(row.dataset.verse)), chapterReader.verses);
+      readerPositionScheduler.cancel();
+      return;
+    }
     const char = event.target instanceof Element ? event.target.closest<HTMLElement>('.char[data-index]') : null;
     if (!campaignChunk || !char) return focusInput();
     const error = firstMismatch();
@@ -750,7 +828,6 @@ export function initGameControllers(
       };
       chapterReader = createChapterReader(verses, activePassage);
       let offset = 0;
-      savedVerses = 0;
       verseBoundaries = chapterReader.verses.filter(verse => verse.isActive).slice(0, -1).map(verse => {
         offset += verse.text.length + 1;
         return { end: offset - 1, verse: verse.verse };
@@ -761,7 +838,7 @@ export function initGameControllers(
       statusEl.textContent = '';
       gameModeEl.value = 'practice';
       setMode();
-      restartGame();
+      restartGame(true);
       updateVerseProgress();
       campaignAutoAdvance = false;
     },
@@ -814,7 +891,7 @@ export function initGameControllers(
 
   function journeyWpm(run: CampaignRunStats, now: number): number | null {
     const duration = run.activeTyping.snapshot(now).activeMs;
-    const chars = run.chars + (hasCompleted ? 0 : getTypingProgressLength(game));
+    const chars = run.chars + (hasCompleted ? 0 : Math.max(0, getTypingProgressLength(game) - restoredProgress));
     return duration >= 1000 ? Math.round(chars * 12000 / duration) : null;
   }
 

@@ -275,13 +275,17 @@ export function createCampaignController(
     }
   }
 
+  function setPosition(chunk: CampaignChunk): void {
+    continuation = chunk;
+    stateRepository.writeJourneyPosition(chunk);
+  }
+
   function checkpoint(chunk: CampaignChunk, next: CampaignChunk): void {
     if (!progress[chunk.id]) {
       progress[chunk.id] = 1;
       stateRepository.writeCampaignProgress(progress);
     }
-    continuation = next;
-    stateRepository.writeJourneyPosition(next);
+    setPosition(next);
   }
 
   function savePassage(
@@ -351,5 +355,5 @@ export function createCampaignController(
     if (!selectedBook) renderBookResults();
     renderSummary();
   }
-  return { renderBooks, renderBook, checkpoint, savePassage, celebrateBook, setChapterCounts, getProgress: () => progress };
+  return { renderBooks, renderBook, setPosition, checkpoint, savePassage, celebrateBook, setChapterCounts, getProgress: () => progress };
 }
