@@ -8,8 +8,11 @@ import { practiceWorkspaceMarkup } from './practice-workspace.ts';
 import { multiplayerWorkspaceMarkup } from '../multiplayer/ui/workspace.ts';
 import { strongholdWorkspaceMarkup } from '../stronghold/ui/workspace.ts';
 import { menuNavigationMarkup } from './menu-navigation.ts';
+import { journeyFonts } from '../persistence/app-state';
 
 export function initControls(config: AppConfig) {
+  const fontOptions = Object.entries(journeyFonts)
+    .map(([value, name]) => `<option value="${value}">${name}</option>`).join('');
   const developerControls = config.isDevelopment ? `
     <button id="dev-complete-passage" class="dev-complete-btn" type="button">Dev: Complete passage</button>` : '';
   const journeyDeveloperToggle = config.isDevelopment
@@ -50,7 +53,7 @@ export function initControls(config: AppConfig) {
                 <strong>Smooth Cursor</strong>
                 <button id="cursor-smoothing-toggle" class="sound-switch" aria-label="Smooth Cursor" aria-pressed="true"><i></i><span>On</span></button>
               </div>
-              <div class="setting-row" title="Enable sound effects when clicking buttons and typing.">
+              <div class="setting-row">
                 <strong>Sound Effects</strong>
                 <button id="sound-toggle" class="sound-switch" aria-label="Sound Effects" aria-pressed="true"><i></i><span>On</span></button>
               </div>
@@ -58,15 +61,15 @@ export function initControls(config: AppConfig) {
                 <strong>Require Corrections</strong>
                 <button id="journey-corrections" class="sound-switch" aria-label="Require Corrections" aria-pressed="false"><i></i><span>Off</span></button>
               </div>
-              <div class="setting-row" title="Show how much of each book you've completed.">
+              <div class="setting-row" title="On the chapter select page, show how much of each book you have completed.">
                 <strong>Show Chapter Progress</strong>
                 <button id="journey-counts" class="sound-switch" aria-label="Show Chapter Progress" aria-pressed="false"><i></i><span>Off</span></button>
               </div>
-              <div class="setting-row journey-reader-settings" title="Change the font of the text.">
-                <strong>Font</strong>
+              <div class="setting-row journey-reader-settings">
                 <div class="journey-reader-options">
-                  <label><span class="sr-only">Journey text size</span><select id="journey-font-size"><option value="very-small">Very small</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option><option value="very-large">Very large</option></select></label>
-                  <label><span class="sr-only">Journey font style</span><select id="journey-font-style"><option value="serif">Serif</option><option value="sans">Sans</option><option value="mono">Mono</option></select></label>
+                  <label>Font Size<select id="journey-font-size"><option value="very-small">Very Small</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option><option value="very-large">Very Large</option></select></label>
+                  <label title="Change the font of the passage.">Passage Font<select id="journey-font-style">${fontOptions}</select></label>
+                  <label title="Change the font of what you type above the passage.">Typed Text Font<select id="journey-typed-font">${fontOptions}</select></label>
                 </div>
               </div>
               <div class="setting-row music-setting" title="Play music while you type. Use the slider to change the volume."><div id="music-slot"></div></div>

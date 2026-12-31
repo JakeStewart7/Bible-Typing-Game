@@ -99,9 +99,9 @@
 .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 7px 18px; border-top: 1px solid #edf2ef; }
 .setting-row strong { font-size: .875rem; }
 .settings-menu { max-height: calc(100dvh - 8rem); overflow-y: auto; }
-.journey-reader-settings { flex-wrap: wrap; gap: .5rem; }
-.journey-reader-options { display: flex; gap: .4rem; }
-.journey-reader-options select { width: 6.5rem; min-height: 2.5rem; height: 2.5rem; padding-inline: .5rem; font-size: .78rem; }
+.journey-reader-options { display: grid; width: 100%; gap: .4rem; }
+.journey-reader-options label { display: grid; grid-template-columns: 1fr minmax(0, 48%); gap: .5rem; align-items: center; margin: 0; color: var(--ink); font-size: .875rem; text-transform: none; letter-spacing: normal; }
+.journey-reader-options select { width: 100%; min-width: 0; min-height: 2.5rem; height: 2.5rem; padding-inline: .5rem; font-size: .8rem; }
 .sound-switch { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border: 0; border-radius: 99px; color: white; background: var(--green); font-size: var(--text-small); font-weight: 800; }
 .sound-switch i { display: block; width: 21px; height: 21px; border-radius: 50%; background: white; box-shadow: 0 2px 6px #173f3830; }
 .sound-switch[aria-pressed="false"] { color: var(--muted); background: #dfe7e3; }

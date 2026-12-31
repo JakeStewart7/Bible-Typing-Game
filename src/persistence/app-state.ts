@@ -71,6 +71,17 @@ const cursorSmoothingValue: StoredValue<boolean> = {
 };
 
 export type JourneyFontSize = 'very-small' | 'small' | 'medium' | 'large' | 'very-large';
+export const journeyFonts = {
+  mono: 'DM Mono',
+  consolas: 'Consolas',
+  courier: 'Courier New',
+  lucida: 'Lucida Console'
+};
+export type JourneyFont = keyof typeof journeyFonts;
+
+export function isJourneyFont(value: unknown): value is JourneyFont {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(journeyFonts, value);
+}
 
 const journeyOptions = {
   chapterCounts: { decode: cursorSmoothingValue.decode, key: 'verseTypeJourneyChapterCounts' },
@@ -83,10 +94,9 @@ const journeyReaderFontSizeValue: StoredValue<JourneyFontSize> = {
     value === 'very-small' || value === 'small' || value === 'medium' || value === 'large' || value === 'very-large')
 };
 
-const journeyReaderFontStyleValue: StoredValue<'serif' | 'sans' | 'mono'> = {
-  key: 'verseTypeJourneyReaderFontStyle',
-  decode: decodeJson((value): value is 'serif' | 'sans' | 'mono' =>
-    value === 'serif' || value === 'sans' || value === 'mono')
+const journeyFontValues = {
+  passage: { key: 'verseTypeJourneyReaderFontStyle', decode: decodeJson(isJourneyFont) },
+  typed: { key: 'verseTypeJourneyTypedFontStyle', decode: decodeJson(isJourneyFont) }
 };
 
 export class AppStateRepository {
@@ -171,12 +181,12 @@ export class AppStateRepository {
     this.storage.write(journeyReaderFontSizeValue, value);
   }
 
-  readJourneyReaderFontStyle(): 'serif' | 'sans' | 'mono' {
-    return this.storage.read(journeyReaderFontStyleValue, 'mono');
+  readJourneyFont(line: keyof typeof journeyFontValues): JourneyFont {
+    return this.storage.read(journeyFontValues[line], 'mono');
   }
 
-  writeJourneyReaderFontStyle(value: 'serif' | 'sans' | 'mono'): void {
-    this.storage.write(journeyReaderFontStyleValue, value);
+  writeJourneyFont(line: keyof typeof journeyFontValues, value: JourneyFont): void {
+    this.storage.write(journeyFontValues[line], value);
   }
 }
 

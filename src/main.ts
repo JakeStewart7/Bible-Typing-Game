@@ -13,11 +13,11 @@ import type { CampaignChunk } from './campaign';
 import { fetchChapter } from './bible-api';
 import { normalizeChapterVerses, type ChapterVerse } from './typing/chapter-reader';
 import { appConfig } from './config';
-import { AppStateRepository, type JourneyFontSize } from './persistence/app-state';
+import { AppStateRepository, isJourneyFont, journeyFonts, type JourneyFontSize } from './persistence/app-state';
 import { AppStorage } from './persistence/storage';
 import { ProfileRepository } from './persistence/profile-repository';
 import { applyPageTheme, themeForWorkspace } from './ui/page-theme';
-import { setCaretSmoothingEnabled } from './ui/caret';
+import { setCaretSmoothingEnabled, updateCaretPosition } from './ui/caret';
 import { createPlaylistController } from './memory/ui/playlist-controller.ts';
 import { createMultiplayerController } from './multiplayer/ui/controller.ts';
 import { MockMultiplayerClient } from './multiplayer/infrastructure/mock-multiplayer-client.ts';
@@ -42,7 +42,10 @@ const profileRepository = new ProfileRepository(storage);
 const appShell = document.querySelector<HTMLElement>('.app-shell');
 const cursorSmoothingToggle = document.getElementById('cursor-smoothing-toggle');
 const journeyFontSize = document.getElementById('journey-font-size') as HTMLSelectElement | null;
-const journeyFontStyle = document.getElementById('journey-font-style') as HTMLSelectElement | null;
+const fontSelectors = {
+  passage: document.querySelector<HTMLSelectElement>('#journey-font-style'),
+  typed: document.querySelector<HTMLSelectElement>('#journey-typed-font')
+};
 let cursorSmoothingEnabled = stateRepository.readCursorSmoothing();
 applyCursorSmoothing();
 const multiplayerController = createMultiplayerController(
@@ -122,20 +125,33 @@ journeyFontSize?.addEventListener('change', () => {
   stateRepository.writeJourneyReaderFontSize(value);
   applyJourneyReaderPreferences();
 });
-journeyFontStyle?.addEventListener('change', () => {
-  const value = journeyFontStyle.value as 'serif' | 'sans' | 'mono';
-  stateRepository.writeJourneyReaderFontStyle(value);
-  applyJourneyReaderPreferences();
-});
+for (const line of ['passage', 'typed'] as const) {
+  const select = fontSelectors[line];
+  select?.addEventListener('change', () => {
+    if (!isJourneyFont(select.value)) throw new Error('Unknown Journey font');
+    stateRepository.writeJourneyFont(line, select.value);
+    applyJourneyReaderPreferences();
+  });
+}
 
 function applyJourneyReaderPreferences(): void {
   const size = stateRepository.readJourneyReaderFontSize();
-  const style = stateRepository.readJourneyReaderFontStyle();
   if (journeyFontSize) journeyFontSize.value = size;
-  if (journeyFontStyle) journeyFontStyle.value = style;
   appShell?.setAttribute('data-journey-font-size', size);
-  appShell?.setAttribute('data-journey-font-style', style);
+  for (const line of ['passage', 'typed'] as const) {
+    const font = stateRepository.readJourneyFont(line);
+    const select = fontSelectors[line];
+    if (select) select.value = font;
+    appShell?.style.setProperty(`--journey-${line}-font`, `"${journeyFonts[font]}", monospace`);
+  }
+  refreshJourneyCaret();
 }
+
+function refreshJourneyCaret() {
+  if (controls.textEl.closest('.campaign-play')) updateCaretPosition(controls.textEl, game, 'teleport');
+}
+document.fonts.addEventListener('loadingdone', refreshJourneyCaret);
+window.addEventListener('resize', refreshJourneyCaret);
 
 async function fetchCampaignChunk(chunk: CampaignChunk): Promise<void> {
   const data = await fetchChapter(chunk.book, chunk.chapter, 'kjv', false);
