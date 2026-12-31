@@ -7,11 +7,14 @@ document.body.insertAdjacentHTML('beforeend', `
   <button id="review-open" aria-keyshortcuts="F2" title="Review this screen">Feedback · F2</button>
   <dialog id="review" aria-label="Local development feedback">
     <div id="review-preview" inert aria-hidden="true"></div>
+    <canvas id="review-photo" hidden></canvas>
     <canvas id="review-layer"></canvas>
     <form id="review-bar">
       <button type="button" id="review-circle" aria-pressed="true">Circle</button>
       <button type="button" id="review-highlight" aria-pressed="false">Highlight</button>
       <button type="button" id="review-undo" disabled>Undo</button>
+      <input id="review-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <button type="button" id="review-attach">Attach image</button>
       <button type="button" id="review-move" title="Move toolbar" aria-label="Move toolbar">&#8645;</button>
       <textarea id="review-note" aria-label="Feedback" rows="1" maxlength="2000" required placeholder="What should change?"></textarea>
       <button type="submit" id="review-save">Save</button>
@@ -24,6 +27,9 @@ const open = requireElement('review-open', HTMLButtonElement);
 const dialog = requireElement('review', HTMLDialogElement);
 const preview = requireElement('review-preview', HTMLElement).attachShadow({ mode: 'closed' });
 const layer = requireElement('review-layer', HTMLCanvasElement);
+const photo = requireElement('review-photo', HTMLCanvasElement);
+const file = requireElement('review-file', HTMLInputElement);
+const attach = requireElement('review-attach', HTMLButtonElement);
 const bar = requireElement('review-bar', HTMLFormElement);
 const note = requireElement('review-note', HTMLTextAreaElement);
 const status = requireElement('review-status', HTMLElement);
@@ -132,24 +138,82 @@ function begin() {
   note.value = '';
   status.textContent = 'Preparing preview...';
   save.disabled = true;
+  attach.disabled = true;
   const image = capture();
   note.focus();
   dialog.onclose = () => {
     image.onload = image.onerror = null;
     preview.replaceChildren();
     snapshot = undefined;
+    photo.hidden = true;
+    photo.width = 0;
+    attach.textContent = 'Attach image';
   };
   image.onload = () => {
-    save.disabled = false;
+    save.disabled = attach.disabled = false;
     snapshot = image;
     draw();
-    status.textContent = 'Drag to mark. Enter saves this preview and note locally.';
+    status.textContent = 'App image included. Paste a screenshot to replace it. Enter saves locally.';
   };
   image.onerror = () => {
-    save.disabled = false;
-    status.textContent = 'Preview unavailable. Only the note and mark coordinates will be saved.';
+    save.disabled = attach.disabled = false;
+    status.textContent = 'No app image available. Paste or attach a screenshot to include it.';
   };
 }
+
+async function attachImage(source: File) {
+  if (save.disabled || start) return;
+  if (marks.length) {
+    status.textContent = 'Undo the marks before changing images.';
+    return;
+  }
+  save.disabled = attach.disabled = cancel.disabled = true;
+  try {
+    const bitmap = await createImageBitmap(source);
+    photo.width = layer.width;
+    photo.height = layer.height;
+    const ctx = photo.getContext('2d')!;
+    const scale = Math.min(photo.width / bitmap.width, photo.height / bitmap.height);
+    const width = bitmap.width * scale;
+    const height = bitmap.height * scale;
+    ctx.fillStyle = '#173f38';
+    ctx.fillRect(0, 0, photo.width, photo.height);
+    ctx.drawImage(bitmap, (photo.width - width) / 2, (photo.height - height) / 2, width, height);
+    bitmap.close();
+    photo.hidden = false;
+    attach.textContent = 'Remove image';
+    status.textContent = 'Screenshot attached. Drag to mark it. Enter saves the image and note locally.';
+  } catch (error) {
+    status.textContent = `Image not attached: ${error instanceof Error ? error.message : String(error)}`;
+  } finally {
+    save.disabled = attach.disabled = cancel.disabled = false;
+    note.focus();
+  }
+}
+
+attach.onclick = () => {
+  if (marks.length) {
+    status.textContent = 'Undo the marks before changing images.';
+  } else if (photo.hidden) {
+    file.click();
+  } else {
+    photo.hidden = true;
+    attach.textContent = 'Attach image';
+    status.textContent = snapshot ? 'App image included.' : 'No image attached.';
+    note.focus();
+  }
+};
+file.onchange = () => {
+  const selected = file.files?.[0];
+  if (selected) void attachImage(selected);
+  file.value = '';
+};
+dialog.onpaste = event => {
+  const image = Array.from(event.clipboardData?.files ?? []).find(item => item.type.startsWith('image/'));
+  if (!image) return;
+  event.preventDefault();
+  void attachImage(image);
+};
 
 open.onpointerdown = event => {
   event.preventDefault();
@@ -213,12 +277,13 @@ layer.onpointermove = layer.onpointerup = event => {
 layer.onpointercancel = () => { start = undefined; draw(); };
 
 function annotatedImage() {
-  if (!snapshot) return null;
+  const background = photo.hidden ? snapshot : photo;
+  if (!background) return null;
   const output = document.createElement('canvas');
   output.width = layer.width;
   output.height = layer.height;
   const ctx = output.getContext('2d')!;
-  ctx.drawImage(snapshot, 0, 0);
+  ctx.drawImage(background, 0, 0);
   ctx.drawImage(layer, 0, 0);
   return output.toDataURL('image/jpeg', 0.85);
 }
@@ -230,7 +295,7 @@ bar.onsubmit = async event => {
     status.textContent = 'Write a comment before saving.';
     return;
   }
-  save.disabled = cancel.disabled = true;
+  save.disabled = cancel.disabled = attach.disabled = true;
   try {
     const response = await fetch(`${import.meta.env.BASE_URL}__feedback`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -246,6 +311,6 @@ bar.onsubmit = async event => {
   } catch (error) {
     status.textContent = `Not saved. ${error instanceof Error ? error.message : String(error)}. Retry Save.`;
   } finally {
-    save.disabled = cancel.disabled = false;
+    save.disabled = cancel.disabled = attach.disabled = false;
   }
 };
