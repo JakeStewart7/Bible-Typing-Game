@@ -41,6 +41,7 @@
   --journey-numbers: "DM Mono", monospace;
 }
 .app-shell[data-theme="journey"] :is(.brand-mark, .settings-menu header, .progress-track div) { background: var(--button-green); }
+.app-shell[data-theme="journey"] .settings-menu :is(header strong, .font-styles button) { font-family: inherit; }
 .app-shell[data-theme="journey"] :is(.brand-mark, .settings-menu, .sound-switch i, button, input, select, .card, .results-card, .celebration strong),
 body:has(.app-shell[data-theme="journey"]) :is(.game-tooltip, #review-open, #review-bar) { box-shadow: none; }
 :is(.campaign-screen, .campaign-play) :is(.ghost-btn, .secondary-btn, .back-btn) {
