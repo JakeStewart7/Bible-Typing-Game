@@ -1,6 +1,20 @@
 # Bible-Typing-Game
 A typing game for the Bible.
 
+## Local review
+
+Run `npm run dev` on localhost and press **F2** or click **Feedback**.
+Drag to circle or highlight areas, or click to mark a point. **Undo** removes
+the last mark and the arrow moves the toolbar out of the way. Type a note and
+press **Enter** to save, **Shift+Enter** for a new line, or **Esc** to discard.
+
+The dev server appends notes to `logs/feedback/notes.jsonl` with the screen,
+viewport, marks and a filename for the annotated app preview. The preview is
+reconstructed from the page, so fonts and animations may differ. Review it
+before saving; visible text can be included. The folder is ignored by Git.
+Ask Copilot in this worktree to “review my latest feedback” to read the notes
+and images. Saving does not send a chat message or start an agent.
+
 ## Background music
 
 The Bible-typing player uses **Skye Cuillin** by Kevin MacLeod (incompetech.com),

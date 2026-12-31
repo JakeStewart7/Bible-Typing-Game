@@ -33,6 +33,7 @@ import trackSkyeCuillin from '../assets/music/skye-cuillin.mp3';
 (window as Window & { __bundledMusic?: string[] }).__bundledMusic = [trackSkyeCuillin];
 
 const controls = initControls(appConfig);
+if (import.meta.env.DEV) void import('./ui/feedback');
 const tooltips = initTooltips();
 window.addEventListener('beforeunload', () => tooltips.dispose(), { once: true });
 const storage = new AppStorage(window.localStorage);
