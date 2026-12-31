@@ -8,6 +8,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types tests/app.test.ts",
+    "quick": "node dev/quick.js",
     "check": "npm test && npm run build",
     "preview": "vite preview",
     "predeploy": "npm run build",

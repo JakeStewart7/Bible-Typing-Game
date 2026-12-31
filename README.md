@@ -1,6 +1,15 @@
 # Bible-Typing-Game
 A typing game for the Bible.
 
+## Verification
+
+For regular edits, run `npm run quick` once. Vite bundles the app in memory
+with dev tools enabled, catching syntax and import errors without writing
+`dist` or running tests. This does not typecheck or verify runtime behavior.
+For UI changes, try the affected interaction in `npm run dev`.
+
+Before a PR, use `npm run check` for the full test suite and production build.
+
 ## Local review
 
 Run `npm run dev` on localhost and press **F2** or click **Feedback**.

@@ -1,6 +1,13 @@
 # Repository agent instructions
 
-Before completing work, run the smallest existing checks that cover the change.
+## Verification
+
+- Batch regular code changes and run `npm run quick` once per milestone.
+  For UI changes, try the affected interaction once in Vite. Recheck only
+  failures or changes made since the last check. Skip checks for prose edits.
+- Do not maintain or run the test suite for routine iterations. Reserve
+  `npm run check` (all tests and production build) for final PR verification
+  or explicit requests. Do not repeat its individual steps.
 
 Commit verified work frequently:
 
