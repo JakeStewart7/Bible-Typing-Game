@@ -48,10 +48,18 @@ export function updateWordElement(
   }
 }
 
+export function applyJourneyEcho(element: HTMLElement, source: string, typed: string, classes: string[]) {
+  const correct = typed === source;
+  classes.push(correct ? 'correct' : 'error-highlight');
+  const echo = !correct && typed === ' ' ? '␣' : typed;
+  if (element.dataset.typed !== echo) element.dataset.typed = echo;
+}
+
 export function updateCharacterElement(
   element: HTMLElement,
   characterIndex: number,
-  state: TypingRenderState
+  state: TypingRenderState,
+  savedTyped?: string
 ): void {
   const { game } = state;
   const wordIndex = Number(element.dataset.wordIndex);
@@ -61,16 +69,11 @@ export function updateCharacterElement(
   const classes = ['char'];
   if (hidden) classes.push('memory-hidden');
   if (wordIndex === state.caretWordIndex) classes.push('letter-underline');
-  if (characterIndex <= state.lastTypedIndex && !(state.journeyCursor != null && game.typed[characterIndex] === blank)) {
-    const typed = game.typed[characterIndex]!;
-    const correct = state.journeyCursor != null
-      ? typed === sourceCharacter
-      : state.firstErrorIndex === -1 || characterIndex < state.firstErrorIndex;
-    classes.push(correct ? 'correct' : 'error-highlight');
-    if (state.journeyCursor != null) {
-      const echo = !correct && typed === ' ' ? '␣' : typed;
-      if (element.dataset.typed !== echo) element.dataset.typed = echo;
-    }
+  const typed = game.typed[characterIndex] ?? savedTyped;
+  if (state.journeyCursor != null && typed && typed !== blank) {
+    applyJourneyEcho(element, sourceCharacter, typed, classes);
+  } else if (state.journeyCursor == null && characterIndex <= state.lastTypedIndex) {
+    classes.push(state.firstErrorIndex === -1 || characterIndex < state.firstErrorIndex ? 'correct' : 'error-highlight');
   } else if (element.hasAttribute('data-typed')) {
     element.removeAttribute('data-typed');
   }

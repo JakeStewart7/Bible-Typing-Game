@@ -157,20 +157,46 @@ export function initGameControllers(
     return { book, chapter, startVerse: verse, endVerse: verse, id: `${book}:${chapter}:${verse}-${verse}` };
   }
 
+  function verseDraft(verse: number, length: number) {
+    return {
+      key: `verseTypeJourneyDraft:${chunkAt(verse).id}`,
+      decode: decodeJson((value): value is { typed: string; first: boolean[] } =>
+        typeof value === 'object' && value !== null && 'typed' in value && typeof value.typed === 'string'
+        && value.typed.length > 0 && value.typed.length <= length
+        && 'first' in value && Array.isArray(value.first) && value.first.length === value.typed.length
+        && value.first.every(item => typeof item === 'boolean'))
+    };
+  }
+
   function currentDraft() {
     const previous = verseBoundaries[savedVerses - 1];
     const start = previous ? previous.end + 1 : 0;
     const end = verseBoundaries[savedVerses]?.end ?? game.text.length;
-    const chunk = chunkAt(campaignChunk!.startVerse + savedVerses);
+    const verse = campaignChunk!.startVerse + savedVerses;
+    return { start, end, verse, ...verseDraft(verse, end - start) };
+  }
+
+  function completedEcho(verse: number, length: number) {
     return {
-      start,
-      key: `verseTypeJourneyDraft:${chunk.id}`,
-      decode: decodeJson((value): value is { typed: string; first: boolean[] } =>
-        typeof value === 'object' && value !== null && 'typed' in value && typeof value.typed === 'string'
-        && value.typed.length > 0 && value.typed.length <= end - start
-        && 'first' in value && Array.isArray(value.first) && value.first.length === value.typed.length
-        && value.first.every(item => typeof item === 'boolean'))
+      key: `verseTypeJourneyEcho:${chunkAt(verse).id}`,
+      decode: decodeJson((value): value is string => typeof value === 'string' && value.length === length)
     };
+  }
+
+  function finishDraft() {
+    const draft = currentDraft();
+    const typed = game.typed.slice(draft.start, draft.end).join('');
+    const echo = completedEcho(draft.verse, draft.end - draft.start);
+    if (typed === game.text.slice(draft.start, draft.end)) storage.remove(echo);
+    else storage.write(echo, typed);
+    storage.remove(draft);
+  }
+
+  function savedTyping({ verse, text }: ChapterVerse) {
+    const draft = storage.read(verseDraft(verse, text.length), null);
+    if (draft) return draft.typed;
+    if (!campaignHooks?.progress()[chunkAt(verse).id]) return '';
+    return storage.read(completedEcho(verse, text.length), text);
   }
 
   function restoreDraft() {
@@ -317,7 +343,8 @@ export function initGameControllers(
         promptedHintWordIndex,
         animatedRevealWordIndex,
         revealAnimationElapsedMs,
-        renderedCursor
+        renderedCursor,
+        campaignChunk ? savedTyping : undefined
       );
     } else {
       renderText(
@@ -425,7 +452,7 @@ export function initGameControllers(
     let stats = calculateStats(game);
     if (campaignChunk && campaignHooks) {
       campaignRun ??= emptyCampaignRun(campaignChunk);
-      storage.remove(currentDraft());
+      finishDraft();
       campaignRun.chars += game.text.length - restoredProgress;
       campaignRun.accuracyCorrect += game.accuracyCorrect;
       campaignRun.accuracyTotal += game.accuracyTotal;
@@ -585,7 +612,7 @@ export function initGameControllers(
       campaignRun.speed.record(now, game.accuracyTotal - attemptsBefore);
       const validated = inputUpdate.validatedLength;
       while (savedVerses < verseBoundaries.length && validated >= verseBoundaries[savedVerses]!.end) {
-        storage.remove(currentDraft());
+        finishDraft();
         const verse = verseBoundaries[savedVerses++]!.verse;
         campaignHooks?.checkpoint(chunkAt(verse), chunkAt(verse + 1));
         updateVerseProgress(verse);
