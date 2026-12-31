@@ -139,7 +139,8 @@
 .chapter-navigation button, .passage-tile { position: relative; min-height: var(--control-height); padding: .25rem; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid transparent; border-radius: var(--control-radius); color: var(--ink); background: var(--page-surface); }
 .chapter-picker button[aria-pressed="false"]:hover { border-color: var(--journey-accent); background: var(--journey-soft); }
 .chapter-picker button[aria-pressed="true"] { background: var(--journey-ink); color: white; border-color: var(--journey-ink); }
-.chapter-picker .complete::after { content: "✓"; position: absolute; top: .1rem; right: .2rem; color: inherit; font-size: .7rem; -webkit-text-stroke: 1px currentColor; }
+.chapter-picker .complete::after { content: "✓"; position: absolute; top: .1rem; right: .2rem; color: var(--button-green); font-size: .7rem; -webkit-text-stroke: 1px currentColor; }
+.chapter-picker .complete[aria-pressed="true"]::after { color: white; }
 @media (max-width: 44rem) {
   .campaign-screen .campaign-toolbar { gap: .5rem; }
   .campaign-screen .campaign-header { gap: .75rem; }
