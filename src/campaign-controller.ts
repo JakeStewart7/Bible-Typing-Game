@@ -146,29 +146,52 @@ export function createCampaignController(
     if (selectedChapter < 1 || selectedChapter > count) selectedChapter = 1;
     view.contentEl.innerHTML = `
       <section class="campaign-chapter">
-        <div class="chapter-picker">
+        <div class="chapter-heading">
           <h3>${book}</h3>
-          <select class="chapter-navigation" aria-label="Choose chapter"></select>
           <button type="button" class="journey-continue chapter-start"></button>
         </div>
-        <h4 id="verse-heading">Start at verse</h4>
-        <div class="passage-grid" role="group" aria-labelledby="verse-heading"></div>
+        <div class="chapter-picker">
+          <section><h4>Chapter</h4><div class="chapter-navigation" role="group" aria-label="Choose chapter"></div></section>
+          <section><h4>Verse</h4>
+            <div class="passage-grid" role="group" aria-label="Choose starting verse"></div>
+          </section>
+        </div>
       </section>`;
-    const navigation = view.contentEl.querySelector<HTMLSelectElement>('.chapter-navigation')!;
+    const navigation = view.contentEl.querySelector<HTMLElement>('.chapter-navigation')!;
     const start = view.contentEl.querySelector<HTMLButtonElement>('.chapter-start')!;
     const chunkGrid = view.contentEl.querySelector<HTMLElement>('.passage-grid')!;
-    for (let number = 1; number <= count; number++) {
-      navigation.add(new Option(`Chapter ${number}${unfinished.has(number) ? '' : ' ✓'}`, String(number)));
-    }
-    navigation.value = String(selectedChapter);
-    navigation.onchange = () => showChapter(Number(navigation.value));
+    const chapterButtons = Array.from({ length: count }, (_, index) => {
+      const number = index + 1;
+      const button = document.createElement('button');
+      button.textContent = String(number);
+      const complete = !unfinished.has(number);
+      button.classList.toggle('complete', complete);
+      button.setAttribute('aria-label', `Chapter ${number}${complete ? ', completed' : ''}`);
+      button.onclick = () => showChapter(number);
+      button.onkeydown = event => {
+        const target = event.key === 'ArrowRight' ? index + 1 : event.key === 'ArrowLeft' ? index - 1
+          : event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : null;
+        if (target === null || !chapterButtons[target]) return;
+        event.preventDefault();
+        showChapter(target + 1);
+        chapterButtons[target]!.focus();
+      };
+      return button;
+    });
+    navigation.append(...chapterButtons);
     function showChapter(number: number) {
       selectedChapter = number;
+      chapterButtons.forEach((button, index) => {
+        button.setAttribute('aria-pressed', String(index + 1 === number));
+        button.tabIndex = index + 1 === number ? 0 : -1;
+      });
+      chunkGrid.setAttribute('aria-label', `Choose starting verse for ${book} ${number}`);
+      chunkGrid.scrollTop = 0;
       const chapterChunks = chunks.filter(chunk => chunk.chapter === number);
       const first = chapterChunks.find(chunk => !progress[chunk.id]) ?? chapterChunks[0]!;
       const target = resume?.chapter === number ? resume : first;
-      start.textContent = target.startVerse > 1 ? `Continue at verse ${target.startVerse}`
-        : unfinished.has(number) ? 'Start chapter' : 'Retype chapter';
+      start.textContent = target.startVerse > 1 ? `Continue at ${number}:${target.startVerse}`
+        : unfinished.has(number) ? `Start chapter ${number}` : `Retype chapter ${number}`;
       start.onclick = () => void startChunk(target, start);
       chunkGrid.replaceChildren();
       for (const chunk of chapterChunks) {
@@ -183,7 +206,9 @@ export function createCampaignController(
     }
     showChapter(selectedChapter);
     screen?.scrollTo({ top: 0 });
-    navigation.focus({ preventScroll: true });
+    const active = chapterButtons[selectedChapter - 1]!;
+    navigation.scrollTop = active.offsetTop - navigation.clientHeight / 2;
+    active.focus({ preventScroll: true });
     renderSummary();
   }
 
@@ -191,8 +216,6 @@ export function createCampaignController(
     if (loading) return;
     loading = true;
     button.disabled = true;
-    const navigation = view.contentEl.querySelector<HTMLSelectElement>('.chapter-navigation');
-    if (navigation) navigation.disabled = true;
     view.breadcrumbEl.textContent = `Loading ${formatPassageLabel(chunk)}…`;
     try {
       const data = await fetchChapter(chunk.book, chunk.chapter, 'kjv', false);
@@ -208,7 +231,6 @@ export function createCampaignController(
     } finally {
       loading = false;
       button.disabled = false;
-      if (navigation) navigation.disabled = false;
     }
   }
 
