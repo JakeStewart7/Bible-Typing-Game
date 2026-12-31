@@ -6,6 +6,7 @@ type Mark = { tool: 'circle' | 'highlight'; x: number; y: number; width: number;
 document.body.insertAdjacentHTML('beforeend', `
   <button id="review-open" aria-keyshortcuts="F2" title="Review this screen">Feedback · F2</button>
   <dialog id="review" aria-label="Local development feedback">
+    <div id="review-preview" inert aria-hidden="true"></div>
     <canvas id="review-layer"></canvas>
     <form id="review-bar">
       <button type="button" id="review-circle" aria-pressed="true">Circle</button>
@@ -21,6 +22,7 @@ document.body.insertAdjacentHTML('beforeend', `
 
 const open = requireElement('review-open', HTMLButtonElement);
 const dialog = requireElement('review', HTMLDialogElement);
+const preview = requireElement('review-preview', HTMLElement).attachShadow({ mode: 'closed' });
 const layer = requireElement('review-layer', HTMLCanvasElement);
 const bar = requireElement('review-bar', HTMLFormElement);
 const note = requireElement('review-note', HTMLTextAreaElement);
@@ -36,27 +38,61 @@ let start: { x: number; y: number; pointer: number } | undefined;
 let snapshot: HTMLImageElement | undefined;
 let screen = '';
 
-// Render only the app, not the review controls or the rest of the desktop.
 function capture() {
   const app = requireElement('app', HTMLElement);
   const clone = app.cloneNode(true) as HTMLElement;
-  const copies = clone.querySelectorAll<HTMLElement>('*');
+  const copies = clone.querySelectorAll('*');
+  const scrolled: { copy: HTMLElement; top: number; left: number }[] = [];
+  const translated: { child: HTMLElement; original: string }[] = [];
   app.querySelectorAll('*').forEach((element, index) => {
     const copy = copies[index];
-    if (copy && (element.scrollTop || element.scrollLeft)) {
-      for (const child of copy.children) {
-        if (child instanceof HTMLElement) child.style.translate = `${-element.scrollLeft}px ${-element.scrollTop}px`;
+    if (!(copy instanceof HTMLElement)) return;
+    if (element.matches(':focus-within, :hover')) {
+      for (const state of ['focus', 'focus-visible', 'focus-within', 'hover']) {
+        if (element.matches(`:${state}`)) copy.setAttribute(`data-review-${state}`, '');
       }
+    }
+    if (element instanceof HTMLInputElement && copy instanceof HTMLInputElement) {
+      if (element.type === 'password') copy.value = '';
+      if (element.type !== 'file') copy.setAttribute('value', copy.value);
+      copy.toggleAttribute('checked', element.checked);
+    } else if (element instanceof HTMLTextAreaElement) {
+      copy.textContent = element.value;
+    } else if (element instanceof HTMLOptionElement) {
+      copy.toggleAttribute('selected', element.selected);
+    }
+    if (element.scrollTop || element.scrollLeft) {
+      scrolled.push({ copy, top: element.scrollTop, left: element.scrollLeft });
     }
   });
   const style = document.createElement('style');
   style.textContent = Array.from(document.querySelectorAll('style'), el => el.textContent).join('\n')
     .replace(/@import[^;]+;/g, '').replace(/:root/g, 'body')
+    .replace(/:(focus-visible|focus-within|focus|hover)\b/g, '[data-review-$1]')
     + '\n* { animation: none !important; transition: none !important }';
   const body = document.createElement('body');
   body.append(style, clone);
+  const tooltip = document.querySelector('#game-hover-tooltip:popover-open');
+  if (tooltip) {
+    const bubble = tooltip.cloneNode(true) as HTMLElement;
+    bubble.removeAttribute('popover');
+    body.append(bubble);
+  }
+  for (const { copy, top, left } of scrolled) {
+    for (const child of copy.children) {
+      if (!(child instanceof HTMLElement)) continue;
+      translated.push({ child, original: child.style.translate });
+      child.style.translate = `${-left}px ${-top}px`;
+    }
+  }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${layer.width}" height="${layer.height}">
     <foreignObject width="100%" height="100%">${new XMLSerializer().serializeToString(body)}</foreignObject></svg>`;
+  for (const { child, original } of translated) child.style.translate = original;
+  preview.replaceChildren(body);
+  dialog.showModal();
+  for (const { copy, top, left } of scrolled) {
+    copy.scrollTo({ top, left, behavior: 'instant' });
+  }
   const image = new Image();
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   return image;
@@ -65,7 +101,6 @@ function capture() {
 function draw(preview?: Mark) {
   const ctx = layer.getContext('2d')!;
   ctx.clearRect(0, 0, layer.width, layer.height);
-  if (snapshot) ctx.drawImage(snapshot, 0, 0);
   for (const mark of preview ? [...marks, preview] : marks) {
     const { x, y, width, height } = mark;
     if (mark.tool === 'circle') {
@@ -98,9 +133,12 @@ function begin() {
   status.textContent = 'Preparing preview...';
   save.disabled = true;
   const image = capture();
-  dialog.showModal();
   note.focus();
-  dialog.onclose = () => { image.onload = image.onerror = null; };
+  dialog.onclose = () => {
+    image.onload = image.onerror = null;
+    preview.replaceChildren();
+    snapshot = undefined;
+  };
   image.onload = () => {
     save.disabled = false;
     snapshot = image;
@@ -113,7 +151,15 @@ function begin() {
   };
 }
 
-open.onclick = begin;
+open.onpointerdown = event => {
+  event.preventDefault();
+  event.stopPropagation();
+};
+open.onclick = event => {
+  event.stopPropagation();
+  begin();
+};
+dialog.onclick = event => event.stopPropagation();
 window.addEventListener('keydown', event => {
   if (event.key === 'F2' && !event.repeat) {
     event.preventDefault();
@@ -166,6 +212,17 @@ layer.onpointermove = layer.onpointerup = event => {
 };
 layer.onpointercancel = () => { start = undefined; draw(); };
 
+function annotatedImage() {
+  if (!snapshot) return null;
+  const output = document.createElement('canvas');
+  output.width = layer.width;
+  output.height = layer.height;
+  const ctx = output.getContext('2d')!;
+  ctx.drawImage(snapshot, 0, 0);
+  ctx.drawImage(layer, 0, 0);
+  return output.toDataURL('image/jpeg', 0.85);
+}
+
 bar.onsubmit = async event => {
   event.preventDefault();
   if (save.disabled || start) return;
@@ -179,7 +236,7 @@ bar.onsubmit = async event => {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         screen, comment: note.value.trim(), marks, viewport: [layer.width, layer.height],
-        image: snapshot ? layer.toDataURL('image/jpeg', 0.85) : null
+        image: annotatedImage()
       })
     });
     if (response.status !== 204) throw new Error(`Server returned ${response.status}`);
