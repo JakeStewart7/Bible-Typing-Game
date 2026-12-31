@@ -5,6 +5,7 @@
   --muted: #667c77;
   --green: #159a78;
   --green-dark: #0d755c;
+  --button-green: var(--green-dark);
   --mint: #dff8ec;
   --cream: #fffdf7;
   --gold: #f4b83f;

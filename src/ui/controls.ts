@@ -7,7 +7,7 @@ import { formatVerseSelectionLabel } from '../memory/domain/passage.ts';
 import { practiceWorkspaceMarkup } from './practice-workspace.ts';
 import { multiplayerWorkspaceMarkup } from '../multiplayer/ui/workspace.ts';
 import { strongholdWorkspaceMarkup } from '../stronghold/ui/workspace.ts';
-import { menuNavigationMarkup } from './menu-navigation.ts';
+import { backArrow, menuNavigationMarkup } from './menu-navigation.ts';
 import { journeyFonts } from '../persistence/app-state';
 
 export function initControls(config: AppConfig) {
@@ -145,14 +145,14 @@ export function initControls(config: AppConfig) {
         ${menuNavigationMarkup()}
         ${journeyDeveloperPanel}
         <header class="campaign-header">
-          <button id="journey-continue" class="is-hidden" type="button">
+          <button id="journey-continue" class="journey-continue is-hidden" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v18l-7-4.5L5 22Z"/></svg>
             <span></span>
           </button>
           <label class="campaign-search" for="campaign-search"><input id="campaign-search" type="search" aria-label="Search books or passages" placeholder="Search books or passages" autocomplete="off" enterkeyhint="go"></label>
         </header>
         <div class="campaign-toolbar">
-          <button id="campaign-back" class="secondary-btn is-hidden">← All books</button>
+          <button id="campaign-back" class="back-btn is-hidden" type="button">${backArrow}<span>All books</span></button>
           <div id="campaign-breadcrumb" role="status"></div>
           <div id="campaign-total-progress" class="campaign-summary is-hidden"></div>
         </div>

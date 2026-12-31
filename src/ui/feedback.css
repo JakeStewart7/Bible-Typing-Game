@@ -8,7 +8,7 @@
   box-shadow: 0 4px 20px #081f1933;
   font: 600 13px system-ui, sans-serif;
 }
-#review-open { right: 12px; padding: 6px 13px; min-height: 32px; z-index: 10000; }
+#review-open { right: 12px; padding: 6px 13px; min-height: 32px; z-index: 10000; background: var(--button-green); }
 #review { inset: 0; margin: 0; padding: 0; border: 0; background: transparent; max-width: none; max-height: none; }
 #review::backdrop { background: transparent; }
 #review-preview { position: absolute; inset: 0; width: 100%; height: 100%; }

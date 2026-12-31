@@ -43,7 +43,7 @@
 .mode-nav small { margin-top: 2px; color: #71867f; font-size: var(--text-small); line-height: 1.35; }
 .brand { display: flex; align-items: center; gap: 7px; color: var(--ink); font-weight: 800; text-decoration: none; font-size: 1.05rem; letter-spacing: -.04em; }
 .menu-navigation { width: 100%; max-width: var(--content-max); margin: 0 auto 1.5rem; }
-.back-to-menu {
+.back-btn {
   display: inline-flex;
   align-items: center;
   gap: .75rem;
@@ -58,7 +58,7 @@
   white-space: nowrap;
   transition: border-color .15s ease, background .15s ease;
 }
-.back-to-menu svg {
+.back-btn svg {
   width: 1.1rem;
   height: 1.1rem;
   flex-shrink: 0;
@@ -68,11 +68,11 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.back-to-menu:hover, .back-to-menu:focus-visible {
+.back-btn:hover, .back-btn:focus-visible {
   border-color: var(--page-accent);
   background: var(--page-accent-soft);
 }
-.back-to-menu:focus-visible { outline: 3px solid color-mix(in srgb, var(--page-accent) 28%, transparent); outline-offset: 2px; }
+.back-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--page-accent) 28%, transparent); outline-offset: 2px; }
 .brand > span:last-child span { color: var(--green); }
 .brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: white; background: linear-gradient(135deg, #22b88d, #0d8063); box-shadow: 0 5px 13px #159a7835; }
 .desktop-nav { height: 100%; display: flex; justify-content: center; align-items: stretch; gap: 8px; }
@@ -90,8 +90,8 @@
 .speed-summary small { display: grid; gap: 1px; padding: 0 10px; border-left: 1px solid var(--border); text-align: center; }
 .speed-summary strong { color: var(--ink); font-size: var(--text-small); }
 .settings { position: relative; }
-.settings-toggle { display: grid; place-items: center; width: 2.875rem; height: 2.875rem; padding: 0; border: 0; border-radius: .875rem; color: white; background: linear-gradient(135deg, #1ca982, #0b7058); box-shadow: 0 .4rem 1rem #159a7830; }
-.settings-toggle:hover, .settings-toggle[aria-expanded="true"] { background: linear-gradient(135deg, #22b88d, #095d4b); transform: translateY(-1px); }
+.settings-toggle { display: grid; place-items: center; width: 2.875rem; height: 2.875rem; padding: 0; border: 0; border-radius: .875rem; color: white; background: var(--button-green); box-shadow: 0 .4rem 1rem #159a7830; }
+.settings-toggle:hover, .settings-toggle[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--mint); transform: translateY(-1px); }
 .settings-toggle svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .settings-menu { position: absolute; top: calc(100% + .75rem); right: 0; width: min(22rem, calc(100vw - 2rem)); overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: white; box-shadow: 0 24px 70px #173f3830; }
 .settings-menu header { padding: 17px 18px 14px; color: white; background: linear-gradient(135deg, #173f38, #246b5b); }
@@ -108,9 +108,9 @@
 .font-styles { display: flex; gap: .25rem; }
 .settings-menu :is(select, .font-styles button, .music-btn) { min-height: var(--compact-control-height); height: var(--compact-control-height); border-radius: var(--control-radius); }
 .font-styles button { width: var(--compact-control-height); border: 1px solid var(--border); background: white; color: var(--ink); font: 1.1rem Georgia, serif; font-synthesis: weight style; }
-.font-styles button[aria-pressed="true"] { color: white; background: var(--green-dark); border-color: var(--green-dark); }
+.font-styles button[aria-pressed="true"] { color: white; background: var(--button-green); border-color: var(--button-green); }
 .settings-menu select { width: 100%; min-width: 0; padding-inline: .5rem; font-size: var(--text-control); font-weight: 500; }
-.sound-switch { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border: 0; border-radius: 99px; color: white; background: var(--green); font-size: var(--text-small); font-weight: 800; }
+.sound-switch { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border: 0; border-radius: 99px; color: white; background: var(--button-green); font-size: var(--text-small); font-weight: 800; }
 .sound-switch i { display: block; width: 21px; height: 21px; border-radius: 50%; background: white; box-shadow: 0 2px 6px #173f3830; }
 .sound-switch[aria-pressed="false"] { color: var(--muted); background: #dfe7e3; }
 .music-setting { display: grid; grid-template-columns: 1fr; align-items: stretch; }

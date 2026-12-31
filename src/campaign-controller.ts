@@ -86,7 +86,7 @@ export function createCampaignController(
     if (reference) {
       const jump = document.createElement('button');
       jump.className = 'journey-continue';
-      jump.textContent = `Start typing at ${formatPassageLabel(reference)} →`;
+      jump.textContent = `Start typing at ${formatPassageLabel(reference)}`;
       jump.onclick = () => void startChunk(reference, jump);
       view.contentEl.replaceChildren(jump);
       return;

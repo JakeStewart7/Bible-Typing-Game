@@ -1,4 +1,5 @@
 import { RECALL_VISIBILITY_PRESETS } from '../memory/domain/visibility.ts';
+import { backArrow } from './menu-navigation.ts';
 
 export function practiceWorkspaceMarkup(developerControls: string): string {
   return `
@@ -80,7 +81,7 @@ export function practiceWorkspaceMarkup(developerControls: string): string {
         <article id="typing-card" class="typing-card card">
           <div class="passage-heading">
             <div class="passage-heading-copy"><small>NOW TYPING</small><div><h3 id="passage-title">John 3:16</h3></div></div>
-            <button id="journey-chapters" class="ghost-btn" type="button">← Chapters</button>
+            <button id="journey-chapters" class="back-btn" type="button">${backArrow}<span>Chapters</span></button>
             <div class="reader-tools">
               <fieldset class="text-visibility">
                 <legend>Memory mode</legend>
