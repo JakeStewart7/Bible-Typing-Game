@@ -108,17 +108,16 @@
 .book-tile:hover, .book-tile:focus-visible { background: var(--page-accent-soft); }
 .book-tile strong { font-size: 1rem; overflow-wrap: anywhere; }
 .book-tile span { color: var(--journey-muted); font-size: var(--text-small); }
-.campaign-chapter { padding: 1.25rem; border: 1px solid var(--border); border-radius: 17px; background: white; }
-.chapter-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.campaign-chapter { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: 17px; background: white; }
+.chapter-start { grid-area: 1 / 2; min-width: 10rem; }
+.chapter-picker, .verse-preview { grid-column: 1 / -1; }
 .book-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; }
 .book-heading .text-badge { color: var(--journey-ink); background: var(--journey-soft); }
 .campaign-chapter h3 { margin: 0; font: 700 1.65rem var(--journey-heading); }
 .campaign-chapter h4 { margin: 1rem 0 .65rem; font: 700 1.3rem var(--journey-heading); color: var(--journey-muted); }
-.verse-preview { display: flex; align-items: center; gap: 1rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--page-border); }
-.verse-preview > div { flex: 1; }
+.verse-preview { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--page-border); }
 .verse-preview h4 { margin: 0; color: var(--journey-ink); font: 800 var(--text-control) Manrope, sans-serif; }
 .verse-preview p { margin: .35rem 0 0; line-height: 1.6; }
-.verse-preview .chapter-start { min-width: 8rem; }
 .campaign-play .verse-number::before {
   content: "";
   display: inline-grid;
@@ -145,10 +144,10 @@
   .campaign-screen .campaign-toolbar { gap: .5rem; }
   .campaign-screen .campaign-header { gap: .75rem; }
   #journey-continue { max-width: 50%; padding-inline: .5rem 1.25rem; gap: .35rem; font-size: var(--text-control); overflow-wrap: anywhere; }
-  .campaign-chapter { padding: .75rem; }
+  .campaign-chapter { grid-template-columns: minmax(0, 1fr); padding: .75rem; }
   .chapter-picker { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   .chapter-navigation { max-height: 26dvh; }
-  .verse-preview { flex-direction: column; align-items: stretch; }
+  .chapter-start { grid-area: auto; margin-top: 1rem; }
   .passage-grid { max-height: 32dvh; }
   .campaign-screen .campaign-toolbar { flex-direction: row; align-items: center; }
   .campaign-search input { padding-inline: .65rem; font-size: var(--text-control); text-overflow: ellipsis; }
