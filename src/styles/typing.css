@@ -224,7 +224,7 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
 .campaign-play .status { position: absolute; inset: auto 0 .25rem; padding-left: 1rem; pointer-events: none; }
 .journey-advanced-stats {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: 1fr 1fr 1.5fr 1fr 1fr;
   margin: 0 0 .7rem;
   overflow: hidden;
   border: 1px solid var(--page-border);
@@ -240,10 +240,11 @@ select:focus, input:focus { border-color: var(--green); box-shadow: 0 0 0 3px va
 .journey-advanced-stats > div:nth-child(-n+2) dd { color: #825507; }
 @media (max-width: 44rem) {
   .game-screen.campaign-play { padding: .5rem; }
-  .journey-advanced-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .journey-advanced-stats > div { padding: .35rem .5rem; }
-  .journey-advanced-stats > div:nth-child(4) { border-left: 0; }
-  .journey-advanced-stats > div:nth-child(n+4) { border-top: 1px solid #eee6d6; }
+  .journey-advanced-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .journey-advanced-stats > div { grid-column: span 2; padding: .35rem .5rem; }
+  .journey-advanced-stats > div:nth-child(-n+2) { grid-column: span 3; }
+  .journey-advanced-stats > div:nth-child(3) { border-left: 0; }
+  .journey-advanced-stats > div:nth-child(n+3) { border-top: 1px solid #eee6d6; }
   .journey-advanced-stats dd { font-size: 1rem; }
   .journey-advanced-stats dt { font-size: .68rem; }
   .campaign-play .passage-heading, .campaign-play .typed-area { padding: .5rem; }

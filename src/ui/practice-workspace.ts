@@ -72,8 +72,7 @@ export function practiceWorkspaceMarkup(developerControls: string): string {
             <dd>0</dd>
           </div>
           <div title="How often you get it right the first time."><dt>Accuracy</dt><dd>100%</dd></div>
-          <div title="Verses you’ve finished this session."><dt>Verses</dt><dd>0</dd></div>
-          <div title="Characters you got right on the first try."><dt>Correct</dt><dd>0</dd></div>
+          <div title="Includes mistakes. Fixing a character doesn’t count it twice."><dt>Characters Typed</dt><dd>0</dd></div>
           <div title="Characters you missed, even if you fixed them."><dt>Mistakes</dt><dd>0</dd></div>
           <div title="How far you’ve gotten in this passage."><dt>Complete</dt><dd>0%</dd></div>
         </dl>

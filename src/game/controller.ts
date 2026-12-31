@@ -371,7 +371,7 @@ export function initGameControllers(
     resultStatsEl.innerHTML = [
       [`${stats.wpm}`, 'WPM'],
       [`${stats.accuracy}%`, 'Accuracy'],
-      campaignChunk && campaignRun ? [campaignRun.accuracyCorrect, 'Correct'] : [`${stats.time}s`, 'Time']
+      campaignChunk && campaignRun ? [campaignRun.accuracyTotal, 'Characters Typed'] : [`${stats.time}s`, 'Time']
     ].map(([value, label]) => `<div class="result-stat"><strong>${value}</strong><span>${label}</span></div>`).join('');
     const previousSession = sessionHistory.readPrevious();
     const analysis = analyzeSession(game, stats, previousSession);
@@ -814,9 +814,8 @@ export function initGameControllers(
     const accuracy = accuracyTotal === 0
       ? 100
       : Math.round(accuracyCorrect / accuracyTotal * 100);
-    const verses = campaignRun.verses + (hasCompleted ? 0 : savedVerses);
     const progress = hasCompleted ? 100 : game.maxProgress;
-    const values = [wpm, `${accuracy}%`, verses, accuracyCorrect, accuracyTotal - accuracyCorrect, `${progress}%`];
+    const values = [wpm, `${accuracy}%`, accuracyTotal, accuracyTotal - accuracyCorrect, `${progress}%`];
     journeyAdvancedStatsEl.querySelectorAll('dd').forEach((field, index) => {
       const next = String(values[index]);
       if (field.textContent !== next) field.textContent = next;
