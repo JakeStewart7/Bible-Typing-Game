@@ -7,7 +7,7 @@ import type { Game } from './game/state';
 import { initControls } from './ui/controls';
 import { initGameControllers } from './game/controller';
 import { setupMusic } from './audio/music';
-import { playKey, toggleEffects } from './audio/effects';
+import { playJourneySelection, playKey, toggleEffects } from './audio/effects';
 import { createCampaignController } from './campaign-controller';
 import type { CampaignChunk } from './campaign';
 import { fetchChapter } from './bible-api';
@@ -254,13 +254,14 @@ document.addEventListener('click', event => {
 
 appShell?.addEventListener('click', event => {
   if (event.isTrusted && event.target instanceof Element && event.target.closest('button:enabled:not(#sound-toggle)')) {
-    playKey(true);
+    if (appShell.dataset.theme === 'journey') playJourneySelection();
+    else playKey(true);
   }
 }, true);
 
 const soundToggle = document.getElementById('sound-toggle')!;
 function toggleSound() {
-  const enabled = toggleEffects();
+  const enabled = toggleEffects(appShell?.dataset.theme === 'journey');
   soundToggle.setAttribute('aria-pressed', String(enabled));
   const label = soundToggle.querySelector('span');
   if (label) label.textContent = enabled ? 'On' : 'Off';

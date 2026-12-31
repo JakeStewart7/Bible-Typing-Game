@@ -8,7 +8,7 @@ import { positionReaderAtActiveRange, renderChapterReader } from '../ui/chapter-
 import { renderStats } from '../ui/hud';
 import { calculateStats, getTypingProgressLength } from './stats';
 import { fetchChapter, fetchRange } from '../bible-api';
-import { playComplete, playKey, playReady } from '../audio/effects';
+import { playComplete, playJourneyComplete, playJourneyKey, playKey, playReady } from '../audio/effects';
 import { advanceEnemy, buyUpgrade, completeDefense, createDefenseState, typeCharacter } from './minigame';
 import type { DefenseState, UpgradeId } from './minigame';
 import type { CampaignChunk, CampaignProgress } from '../campaign';
@@ -464,7 +464,7 @@ export function initGameControllers(
       updateVerseProgress();
       const following = nextCampaignChapterChunk(campaignChunk);
       if (following) {
-        playComplete();
+        playJourneyComplete();
         campaignAutoAdvance = true;
         passageTitleEl.textContent = `Continuing to ${following.book} ${following.chapter}`;
         statusEl.textContent = 'Preparing the next chapter…';
@@ -530,7 +530,8 @@ export function initGameControllers(
       updatePickerVerseProgress();
     }
     resultsEl.classList.remove('is-hidden');
-    playComplete();
+    if (campaignChunk) playJourneyComplete();
+    else playComplete();
     sessionHistory.save(stats);
     recordSession(stats.wpm, earnedXp, profileRepository);
     updateProfile();
@@ -633,7 +634,8 @@ export function initGameControllers(
     if (inputUpdate.advanced) {
       lastProgressAt = Date.now();
       const correct = inputUpdate.lastCharacterCorrect ?? false;
-      playKey(correct);
+      if (campaignChunk) playJourneyKey(correct);
+      else playKey(correct);
       if (mode === 'defense') {
         typeCharacter(defense, correct);
         renderDefense();
