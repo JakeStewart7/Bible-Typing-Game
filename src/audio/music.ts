@@ -1,21 +1,41 @@
-import { MUSIC_TRACKS, trackSource } from '../stronghold/audio/catalog';
 import { decodeJson, type AppStorage } from '../persistence/storage';
 
 const FADE_DURATION = 900;
+const publicDomain = { name: 'CC0 1.0', url: 'https://creativecommons.org/publicdomain/zero/1.0/' };
 const defaultTrack = {
+  id: 'USUAN1100346',
   title: 'Skye Cuillin',
   url: new URL('../../assets/music/skye-cuillin.mp3', import.meta.url).href,
-  isrc: 'USUAN1100346'
+  artist: 'Kevin MacLeod (incompetech.com)',
+  source: 'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100346',
+  license: { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' }
 };
-const tracks = [defaultTrack, MUSIC_TRACKS.fallNight, MUSIC_TRACKS.summerNight, MUSIC_TRACKS.winterNight];
+const tracks = [
+  defaultTrack,
+  {
+    id: 'bluebonnet', title: 'Bluebonnet', artist: 'Kistol',
+    url: new URL('../../assets/music/bluebonnet.mp3', import.meta.url).href,
+    source: 'https://opengameart.org/content/bluebonnet', license: publicDomain
+  },
+  {
+    id: 'vaporware', title: 'Vaporware', artist: 'The Cynic Project',
+    url: new URL('../../assets/music/vaporware.mp3', import.meta.url).href,
+    source: 'https://opengameart.org/content/calm-piano-1-vaporware', license: publicDomain
+  },
+  {
+    id: 'calm-track', title: 'Calm Track', artist: 'pmiller',
+    url: new URL('../../assets/music/calm-track.ogg', import.meta.url).href,
+    source: 'https://opengameart.org/content/calm-track', license: publicDomain
+  }
+];
 const musicSettings = {
   key: 'verseTypeMusic',
   decode: decodeJson((value): value is { track: string; volume: number } =>
     typeof value === 'object' && value !== null && 'track' in value && 'volume' in value &&
-    tracks.some(track => track.isrc === value.track) &&
+    typeof value.track === 'string' &&
     typeof value.volume === 'number' && value.volume >= 0 && value.volume <= .5)
 };
-const defaults = { track: defaultTrack.isrc, volume: .12 };
+const defaults = { track: defaultTrack.id, volume: .12 };
 
 export function setupMusic(container: HTMLElement | null, storage: AppStorage) {
   if (!container) return null;
@@ -26,7 +46,7 @@ export function setupMusic(container: HTMLElement | null, storage: AppStorage) {
 
   container.innerHTML = `
     <label class="music-picker">Music<select aria-label="Background music">
-      ${tracks.map(track => `<option value="${track.isrc}">${track.title}</option>`).join('')}
+      ${tracks.map(track => `<option value="${track.id}">${track.title}</option>`).join('')}
     </select></label>
     <div class="music-controls">
       <button class="music-btn ghost-btn" aria-label="Play background music">Play</button>
@@ -35,29 +55,32 @@ export function setupMusic(container: HTMLElement | null, storage: AppStorage) {
     <span role="status"></span>
     <details class="music-credit"><summary>Music Credits</summary>
       <a class="music-source" target="_blank" rel="noopener noreferrer"></a>
-      by Kevin MacLeod (incompetech.com) &middot;
-      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+      by <span class="music-artist"></span> &middot;
+      <a class="music-license" target="_blank" rel="noopener noreferrer"></a>
     </details>`;
   const button = container.querySelector<HTMLButtonElement>('.music-btn')!;
   const volume = container.querySelector<HTMLInputElement>('.volume-slider')!;
   const picker = container.querySelector('select')!;
   const source = container.querySelector<HTMLAnchorElement>('.music-source')!;
+  const artist = container.querySelector<HTMLElement>('.music-artist')!;
+  const license = container.querySelector<HTMLAnchorElement>('.music-license')!;
   const status = container.querySelector<HTMLElement>('[role="status"]')!;
 
-  function selectTrack(isrc: string) {
-    const track = tracks.find(item => item.isrc === isrc);
-    if (!track) throw new Error('Unknown music track');
+  function selectTrack(track: typeof defaultTrack) {
     audio.pause();
     audio.src = track.url;
-    picker.value = track.isrc;
-    source.href = trackSource(track);
+    picker.value = track.id;
+    source.href = track.source;
     source.textContent = track.title;
+    artist.textContent = track.artist;
+    license.href = track.license.url;
+    license.textContent = track.license.name;
     status.textContent = '';
     renderPlayback();
   }
 
   function apply(settings: typeof defaults) {
-    selectTrack(settings.track);
+    selectTrack(tracks.find(track => track.id === settings.track) ?? defaultTrack);
     volume.value = String(settings.volume);
     audio.volume = settings.volume;
   }
@@ -87,7 +110,9 @@ export function setupMusic(container: HTMLElement | null, storage: AppStorage) {
 
   picker.addEventListener('change', () => {
     const resume = !audio.paused;
-    selectTrack(picker.value);
+    const track = tracks.find(item => item.id === picker.value);
+    if (!track) throw new Error('Unknown music track');
+    selectTrack(track);
     persist();
     if (resume) void play();
   });

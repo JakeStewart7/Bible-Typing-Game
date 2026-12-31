@@ -12,3 +12,20 @@ https://incompetech.com/music/royalty-free/mp3-royaltyfree/Skye%20Cuillin.mp3
 
 The recording is unmodified. The player loops it and applies playback volume
 and a fade-in without changing the bundled audio file.
+
+Public domain recordings from OpenGameArt (CC0 1.0)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+"Bluebonnet" by Kistol
+https://opengameart.org/content/bluebonnet
+https://opengameart.org/sites/default/files/bluebonnet_in_b_major_looped_0.mp3
+
+"Vaporware" by The Cynic Project / cynicmusic.com / pixelsphere.org
+https://opengameart.org/content/calm-piano-1-vaporware
+https://opengameart.org/sites/default/files/003_Vaporware_2.mp3
+
+"Calm Track" by pmiller
+https://opengameart.org/content/calm-track
+https://opengameart.org/sites/default/files/calm_track-loop.ogg
+
+These recordings are bundled unmodified and looped during playback.
