@@ -80,7 +80,7 @@
 .nav-item.active { color: var(--green-dark); border-bottom-color: var(--green); }
 .nav-item.disabled { display: flex; align-items: center; opacity: .45; }
 .top-actions, .music-controls { display: flex; align-items: center; gap: 8px; }
-.icon-btn, .music-btn { border: 1px solid var(--border); background: white; color: var(--ink); min-width: 40px; height: 40px; border-radius: 12px; padding: 0 12px; }
+.icon-btn { border: 1px solid var(--border); background: white; color: var(--ink); min-width: 40px; height: 40px; border-radius: 12px; padding: 0 12px; }
 .volume-slider { width: 76px; accent-color: var(--green); }
 .music-credit { display: block; margin-top: 8px; color: var(--muted); font-size: var(--text-small); }
 .header-profile { position: absolute; left: 50%; top: 50%; width: 18rem; transform: translate(-50%, -50%); }
@@ -97,24 +97,24 @@
 .settings-menu header { padding: 17px 18px 14px; color: white; background: linear-gradient(135deg, #173f38, #246b5b); }
 .settings-menu header strong { font: 700 1.15rem Playfair Display; }
 .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 7px 18px; border-top: 1px solid #edf2ef; }
-.setting-row strong { font-size: .875rem; }
-#reset-settings { width: 100%; font-size: .875rem; }
+.setting-row strong, .setting-row label { font-size: var(--text-control); font-weight: 700; }
+.setting-row > .ghost-btn { width: 100%; }
 .settings-menu { max-height: calc(100dvh - 8rem); overflow-y: auto; }
 .journey-reader-options { display: grid; width: 100%; gap: .4rem; }
-.journey-reader-options label, .settings-menu .music-picker { margin: 0; color: var(--ink); font-size: .875rem; text-transform: none; letter-spacing: normal; }
+.journey-reader-options label, .settings-menu .music-picker { margin: 0; color: var(--ink); text-transform: none; letter-spacing: normal; }
 .journey-reader-options > label, .font-choice { display: grid; grid-template-columns: 1fr minmax(0, 48%); gap: .5rem; align-items: center; }
 .font-choice { grid-template-columns: minmax(0, 1fr) auto; padding-block: .35rem; }
 .font-choice label { grid-column: 1 / -1; }
 .font-styles { display: flex; gap: .25rem; }
-.font-styles button { min-height: 2.5rem; width: 2.5rem; border: 1px solid var(--border); border-radius: .6rem; background: white; color: var(--ink); font: 1.1rem Georgia, serif; font-synthesis: weight style; }
+.settings-menu :is(select, .font-styles button, .music-btn) { min-height: var(--compact-control-height); height: var(--compact-control-height); border-radius: var(--control-radius); }
+.font-styles button { width: var(--compact-control-height); border: 1px solid var(--border); background: white; color: var(--ink); font: 1.1rem Georgia, serif; font-synthesis: weight style; }
 .font-styles button[aria-pressed="true"] { color: white; background: var(--green-dark); border-color: var(--green-dark); }
-.journey-reader-options select { width: 100%; min-width: 0; min-height: 2.5rem; height: 2.5rem; padding-inline: .5rem; font-size: .8rem; }
+.settings-menu select { width: 100%; min-width: 0; padding-inline: .5rem; font-size: var(--text-control); font-weight: 500; }
 .sound-switch { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border: 0; border-radius: 99px; color: white; background: var(--green); font-size: var(--text-small); font-weight: 800; }
 .sound-switch i { display: block; width: 21px; height: 21px; border-radius: 50%; background: white; box-shadow: 0 2px 6px #173f3830; }
 .sound-switch[aria-pressed="false"] { color: var(--muted); background: #dfe7e3; }
 .music-setting { display: grid; grid-template-columns: 1fr; align-items: stretch; }
 .settings-menu .music-picker, .settings-menu .music-controls { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; gap: .75rem; }
-.settings-menu .music-picker select { width: 100%; font-size: .875rem; }
 .settings-menu .music-controls { margin-top: .5rem; }
-.settings-menu .music-btn { border-radius: 9px; font-size: .875rem; }
+.music-credit a { color: var(--green-dark); }
 .settings-menu .volume-slider { width: 100%; }

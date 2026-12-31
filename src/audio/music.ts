@@ -29,7 +29,7 @@ export function setupMusic(container: HTMLElement | null, storage: AppStorage) {
       ${tracks.map(track => `<option value="${track.isrc}">${track.title}</option>`).join('')}
     </select></label>
     <div class="music-controls">
-      <button class="music-btn" aria-label="Play background music">Play</button>
+      <button class="music-btn ghost-btn" aria-label="Play background music">Play</button>
       <input class="volume-slider" aria-label="Music volume" type="range" min="0" max="0.5" step="0.01" value="0.12">
     </div>
     <span role="status"></span>

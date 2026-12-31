@@ -26,10 +26,10 @@ export function initControls(config: AppConfig) {
   const journeyDeveloperPanel = config.isDevelopment ? `
     <div id="campaign-dev-tools" class="campaign-dev-tools is-hidden">
       <strong>Journey development tools</strong>
-      <button data-dev-action="complete-book">Complete selected book</button>
-      <button data-dev-action="reset-book">Reset selected book</button>
-      <button data-dev-action="complete-all">Complete all books</button>
-      <button data-dev-action="reset-all">Reset all progress</button>
+      <button class="ghost-btn" data-dev-action="complete-book">Complete selected book</button>
+      <button class="ghost-btn" data-dev-action="reset-book">Reset selected book</button>
+      <button class="ghost-btn" data-dev-action="complete-all">Complete all books</button>
+      <button class="ghost-btn" data-dev-action="reset-all">Reset all progress</button>
     </div>` : '<div id="campaign-dev-tools" class="is-hidden"></div>';
   const app = document.getElementById('app') as HTMLElement;
   app.innerHTML = `
@@ -86,7 +86,7 @@ export function initControls(config: AppConfig) {
                 </div>
               </div>
               <div class="setting-row music-setting" title="Play music while you type. Use the slider to change the volume."><div id="music-slot"></div></div>
-              <div class="setting-row"><button type="button" id="reset-settings">Reset to Defaults</button></div>
+              <div class="setting-row"><button type="button" id="reset-settings" class="ghost-btn">Reset to Defaults</button></div>
             </div>
           </div>
         </div>
