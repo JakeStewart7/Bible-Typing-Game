@@ -1,20 +1,20 @@
 import './feedback.css';
 import { requireElement } from '../shared/dom';
 
-type Mark = { tool: 'circle' | 'highlight'; x: number; y: number; width: number; height: number };
+type Mark = { tool: 'square' | 'highlight'; x: number; y: number; width: number; height: number };
 
 document.body.insertAdjacentHTML('beforeend', `
   <button id="review-open" aria-keyshortcuts="F2" title="Review this screen">Feedback · F2</button>
   <dialog id="review" aria-label="Local development feedback">
     <canvas id="review-preview" aria-hidden="true" hidden></canvas>
-    <canvas id="review-photo" hidden></canvas>
     <canvas id="review-layer"></canvas>
     <form id="review-bar">
-      <button type="button" id="review-circle" aria-pressed="true">Circle</button>
+      <button type="button" id="review-square" aria-pressed="true">Square</button>
       <button type="button" id="review-highlight" aria-pressed="false">Highlight</button>
       <button type="button" id="review-undo" disabled>Undo</button>
       <input id="review-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-      <button type="button" id="review-attach">Attach image</button>
+      <button type="button" id="review-attach" title="Take a screenshot of this tab">Attach image</button>
+      <button type="button" id="review-upload">Upload file</button>
       <button type="button" id="review-move" title="Move toolbar" aria-label="Move toolbar">&#8645;</button>
       <textarea id="review-note" aria-label="Feedback" rows="1" maxlength="2000" required placeholder="What should change?"></textarea>
       <button type="submit" id="review-save">Save</button>
@@ -27,21 +27,20 @@ const open = requireElement('review-open', HTMLButtonElement);
 const dialog = requireElement('review', HTMLDialogElement);
 const preview = requireElement('review-preview', HTMLCanvasElement);
 const layer = requireElement('review-layer', HTMLCanvasElement);
-const photo = requireElement('review-photo', HTMLCanvasElement);
+const upload = requireElement('review-upload', HTMLButtonElement);
 const file = requireElement('review-file', HTMLInputElement);
 const attach = requireElement('review-attach', HTMLButtonElement);
 const bar = requireElement('review-bar', HTMLFormElement);
 const note = requireElement('review-note', HTMLTextAreaElement);
 const status = requireElement('review-status', HTMLElement);
-const circle = requireElement('review-circle', HTMLButtonElement);
+const square = requireElement('review-square', HTMLButtonElement);
 const highlight = requireElement('review-highlight', HTMLButtonElement);
 const undo = requireElement('review-undo', HTMLButtonElement);
 const save = requireElement('review-save', HTMLButtonElement);
 const cancel = requireElement('review-cancel', HTMLButtonElement);
 const marks: Mark[] = [];
-let tool: Mark['tool'] = 'circle';
+let tool: Mark['tool'] = 'square';
 let start: { x: number; y: number; pointer: number } | undefined;
-let capturing = false;
 let screen = '';
 
 async function capture() {
@@ -82,7 +81,6 @@ async function capture() {
     preview.width = Math.round(video.videoWidth * scale);
     preview.height = Math.round(video.videoHeight * scale);
     preview.getContext('2d')!.drawImage(video, 0, 0, preview.width, preview.height);
-    preview.hidden = false;
   } finally {
     clearTimeout(timeout);
     stream.getTracks().forEach(track => track.stop());
@@ -95,12 +93,10 @@ function draw(preview?: Mark) {
   ctx.clearRect(0, 0, layer.width, layer.height);
   for (const mark of preview ? [...marks, preview] : marks) {
     const { x, y, width, height } = mark;
-    if (mark.tool === 'circle') {
-      ctx.beginPath();
-      ctx.ellipse(x + width / 2, y + height / 2, width / 2, height / 2, 0, 0, Math.PI * 2);
+    if (mark.tool === 'square') {
       ctx.strokeStyle = '#f12656';
       ctx.lineWidth = 4;
-      ctx.stroke();
+      ctx.strokeRect(x, y, width, height);
     } else {
       ctx.fillStyle = '#ffda005e';
       ctx.fillRect(x, y, width, height);
@@ -112,28 +108,18 @@ function draw(preview?: Mark) {
   undo.disabled = marks.length === 0;
 }
 
-async function begin() {
-  if (dialog.open || capturing) return;
-  capturing = true;
+function begin() {
+  if (dialog.open) return;
   open.hidden = true;
   layer.width = innerWidth;
   layer.height = innerHeight;
   const shell = requireElement('app', HTMLElement).querySelector<HTMLElement>('.app-shell');
   screen = shell?.classList.contains('home-active') ? 'home' : shell?.dataset.theme || 'unknown';
-  preview.hidden = photo.hidden = true;
+  preview.hidden = true;
   marks.length = 0;
   start = undefined;
   note.value = '';
-  try {
-    await capture();
-    status.textContent = 'Tab screenshot captured. Check the image before saving locally.';
-  } catch (error) {
-    const message = error instanceof DOMException && error.name === 'NotAllowedError'
-      ? 'Tab capture canceled or blocked.' : error instanceof Error ? error.message : String(error);
-    status.textContent = `${message} No screenshot attached. Paste or attach one before marking.`;
-  } finally {
-    capturing = false;
-  }
+  status.textContent = 'Drag to mark the page. Choose Attach image for a tab screenshot, or paste an image.';
   dialog.showModal();
   note.focus();
   draw();
@@ -141,52 +127,67 @@ async function begin() {
 
 dialog.onclose = () => {
   open.hidden = false;
-  preview.width = photo.width = 0;
-  attach.textContent = 'Attach image';
+  preview.width = 0;
+  setAttachment(false);
 };
 
-async function attachImage(source: File) {
+function setAttachment(attached: boolean) {
+  preview.hidden = !attached;
+  upload.hidden = attached;
+  attach.textContent = attached ? 'Remove image' : 'Attach image';
+  attach.title = attached ? 'Remove the attached image' : 'Take a screenshot of this tab';
+}
+
+async function attachImage(source?: File) {
   if (save.disabled || start) return;
-  if (marks.length) {
+  if (source && marks.length) {
     status.textContent = 'Undo the marks before changing images.';
     return;
   }
-  save.disabled = attach.disabled = cancel.disabled = true;
+  save.disabled = attach.disabled = upload.disabled = cancel.disabled = true;
   try {
-    const bitmap = await createImageBitmap(source);
-    photo.width = layer.width;
-    photo.height = layer.height;
-    const ctx = photo.getContext('2d')!;
-    const scale = Math.min(photo.width / bitmap.width, photo.height / bitmap.height);
-    const width = bitmap.width * scale;
-    const height = bitmap.height * scale;
-    ctx.fillStyle = '#173f38';
-    ctx.fillRect(0, 0, photo.width, photo.height);
-    ctx.drawImage(bitmap, (photo.width - width) / 2, (photo.height - height) / 2, width, height);
-    bitmap.close();
-    photo.hidden = false;
-    attach.textContent = 'Remove image';
-    status.textContent = 'Screenshot attached. Drag to mark it. Enter saves the image and note locally.';
+    if (source) {
+      const bitmap = await createImageBitmap(source);
+      preview.width = layer.width;
+      preview.height = layer.height;
+      const ctx = preview.getContext('2d')!;
+      const scale = Math.min(preview.width / bitmap.width, preview.height / bitmap.height);
+      const width = bitmap.width * scale;
+      const height = bitmap.height * scale;
+      ctx.fillStyle = '#173f38';
+      ctx.fillRect(0, 0, preview.width, preview.height);
+      ctx.drawImage(bitmap, (preview.width - width) / 2, (preview.height - height) / 2, width, height);
+      bitmap.close();
+    } else {
+      dialog.style.opacity = '0';
+      await capture();
+    }
+    setAttachment(true);
+    status.textContent = 'Image attached. Drag to mark it. Enter saves the image and note locally.';
   } catch (error) {
-    status.textContent = `Image not attached: ${error instanceof Error ? error.message : String(error)}`;
+    status.textContent = error instanceof DOMException && error.name === 'NotAllowedError'
+      ? 'Tab capture canceled or blocked. You can still save your note.'
+      : `Image not attached: ${error instanceof Error ? error.message : String(error)}`;
   } finally {
-    save.disabled = attach.disabled = cancel.disabled = false;
+    dialog.style.removeProperty('opacity');
+    save.disabled = attach.disabled = upload.disabled = cancel.disabled = false;
     note.focus();
   }
 }
 
 attach.onclick = () => {
-  if (marks.length) {
+  if (start) return;
+  if (preview.hidden) {
+    void attachImage();
+  } else if (marks.length) {
     status.textContent = 'Undo the marks before changing images.';
-  } else if (photo.hidden) {
-    file.click();
   } else {
-    photo.hidden = true;
-    attach.textContent = 'Attach image';
-    status.textContent = preview.hidden ? 'No image attached.' : 'Tab screenshot included.';
+    setAttachment(false);
+    status.textContent = 'No image attached.';
     note.focus();
   }
 };
+upload.onclick = () => file.click();
 file.onchange = () => {
   const selected = file.files?.[0];
   if (selected) void attachImage(selected);
@@ -225,9 +226,9 @@ dialog.onkeydown = event => {
 dialog.oncancel = event => { if (cancel.disabled) event.preventDefault(); };
 cancel.onclick = () => dialog.close();
 requireElement('review-move', HTMLButtonElement).onclick = () => bar.classList.toggle('at-top');
-circle.onclick = highlight.onclick = event => {
-  tool = event.currentTarget === circle ? 'circle' : 'highlight';
-  circle.setAttribute('aria-pressed', String(tool === 'circle'));
+square.onclick = highlight.onclick = event => {
+  tool = event.currentTarget === square ? 'square' : 'highlight';
+  square.setAttribute('aria-pressed', String(tool === 'square'));
   highlight.setAttribute('aria-pressed', String(tool === 'highlight'));
 };
 undo.onclick = () => { marks.pop(); draw(); };
@@ -248,10 +249,19 @@ layer.onpointermove = layer.onpointerup = event => {
   const { x, y } = point(event);
   const width = Math.abs(x - start.x);
   const height = Math.abs(y - start.y);
-  const mark = {
+  const mark: Mark = {
     tool, x: width < 6 ? x - 12 : Math.min(start.x, x), y: height < 6 ? y - 12 : Math.min(start.y, y),
     width: width < 6 ? 24 : width, height: height < 6 ? 24 : height
   };
+  if (tool === 'square') {
+    const side = Math.max(width, height);
+    const size = Math.min(side < 6 ? 24 : side, layer.width, layer.height);
+    const left = side < 6 ? x - 12 : start.x - (x < start.x ? size : 0);
+    const top = side < 6 ? y - 12 : start.y - (y < start.y ? size : 0);
+    mark.x = Math.max(0, Math.min(left, layer.width - size));
+    mark.y = Math.max(0, Math.min(top, layer.height - size));
+    mark.width = mark.height = size;
+  }
   if (event.type === 'pointermove') return draw(mark);
   marks.push(mark);
   start = undefined;
@@ -261,13 +271,12 @@ layer.onpointermove = layer.onpointerup = event => {
 layer.onpointercancel = () => { start = undefined; draw(); };
 
 function annotatedImage() {
-  const background = photo.hidden ? preview : photo;
-  if (background.hidden) return null;
+  if (preview.hidden) return null;
   const output = document.createElement('canvas');
-  output.width = background.width;
-  output.height = background.height;
+  output.width = preview.width;
+  output.height = preview.height;
   const ctx = output.getContext('2d')!;
-  ctx.drawImage(background, 0, 0);
+  ctx.drawImage(preview, 0, 0);
   ctx.drawImage(layer, 0, 0, output.width, output.height);
   return output.toDataURL('image/jpeg', 0.85);
 }
@@ -279,7 +288,7 @@ bar.onsubmit = async event => {
     status.textContent = 'Write a comment before saving.';
     return;
   }
-  save.disabled = cancel.disabled = attach.disabled = true;
+  save.disabled = cancel.disabled = attach.disabled = upload.disabled = true;
   try {
     const response = await fetch(`${import.meta.env.BASE_URL}__feedback`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -295,6 +304,6 @@ bar.onsubmit = async event => {
   } catch (error) {
     status.textContent = `Not saved. ${error instanceof Error ? error.message : String(error)}. Retry Save.`;
   } finally {
-    save.disabled = cancel.disabled = attach.disabled = false;
+    save.disabled = cancel.disabled = attach.disabled = upload.disabled = false;
   }
 };
